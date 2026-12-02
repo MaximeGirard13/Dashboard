@@ -1086,7 +1086,7 @@
 
 // ==================== 3. VOLET SHELLY PLUS 2PM (OUVERTURE 0% -> 100%) ====================
   const SHUTTER_TRAVEL_MS = 32000;
-  let shutterOpenPct = Number(localStorage.getItem('shutter_open_pct') || 0); // 0% = fermé, 100% = ouvert
+  let shutterOpenPct = Number(localStorage.getItem('shutter_open_pct') || 100); // 0% = fermé, 100% = ouvert
   let shutterDir = 0; // +1 = ouverture (monte vers 100%), -1 = fermeture (descend vers 0%)
   let shutterLastTs = 0;
   let shutterRaf = null;
