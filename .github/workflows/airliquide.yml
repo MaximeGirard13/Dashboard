@@ -1,0 +1,26 @@
+name: Maj Cours Air Liquide
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 7-17 * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  update-quote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer AI.PA depuis Yahoo Finance
+        run: |
+          curl -s -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/AI.PA?interval=1h&range=5d&includePrePost=false" -o ai.json
+          grep -q "regularMarketPrice" ai.json
+      - name: Enregistrer ai.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ai.json
+          git diff --staged --quiet || git commit -m "Maj cours AI.PA"
+          git push
