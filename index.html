@@ -1220,9 +1220,8 @@
 
     const strategies = [
       async function() {
-        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(u1), 4500);
-        const wrap = await r.json();
-        return JSON.parse(wrap.contents);
+        const r = await fetchWithTimeout('./ai.json?t=' + Date.now(), 3000);
+        return await r.json();
       },
       async function() {
         const r = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(u2), 4500);
