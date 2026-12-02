@@ -259,7 +259,7 @@
   .shutter-meta { flex: 1; min-width: 0; }
   .shutter-state-label { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shutter-pct-bar { width: 100%; height: 6px; background: #0c0e14; border-radius: 999px; margin: 5px 0 3px; overflow: hidden; }
-  .shutter-pct-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.15s linear; }
+  .shutter-pct-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.1s linear; }
   .shutter-sub { font-size: 0.7rem; color: var(--muted); }
 
   .shelly-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
@@ -268,7 +268,6 @@
   .btn-open { border-color: rgba(74, 222, 128, 0.6); color: var(--green); }
   .btn-stop { border-color: rgba(250, 204, 21, 0.6); color: var(--yellow); }
   .btn-close { border-color: rgba(56, 189, 248, 0.6); color: var(--accent); }
-  .btn.active-move { box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); background: #232b3d; }
 
   .status-msg { font-size: 0.68rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 
@@ -295,7 +294,7 @@
   .fin-stat { background: var(--card-soft); border-radius: 8px; padding: 5px 7px; font-size: 0.66rem; color: var(--muted); min-width: 0; }
   .fin-stat strong { display: block; color: var(--text); font-size: 0.78rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 8 : RADAR WINDY RECADRÉ SANS LOGO (OPTION 2) ==================== */
+  /* ==================== CARTE 8 : RADAR WINDY RECADRÉ SANS LOGO ==================== */
   .radar-native-wrap {
     flex: 1;
     width: 100%;
@@ -621,7 +620,7 @@
             <div class="shutter-pct-bar">
               <div class="shutter-pct-fill" id="shutterBar"></div>
             </div>
-            <div class="shutter-sub" id="shutterPctText">Fermeture : 0 %</div>
+            <div class="shutter-sub" id="shutterPctText">Ouverture : 100 %</div>
           </div>
         </div>
 
@@ -714,7 +713,7 @@
       </div>
     </div>
 
-    <!-- ONGLET MAISON (2/2) : RADAR WINDY RECADRÉ SANS LOGO (OPTION 2) -->
+    <!-- ONGLET MAISON (2/2) : RADAR WINDY RECADRÉ SANS LOGO -->
     <div class="card card-radar" data-group="home">
       <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
       <div class="radar-native-wrap">
@@ -1084,86 +1083,68 @@
     } catch (e) {}
   }
 
-// ==================== 3. VOLET SHELLY PLUS 2PM (OUVERTURE 0% -> 100%) ====================
-  const SHUTTER_TRAVEL_MS = 32000;
-  let shutterOpenPct = Number(localStorage.getItem('shutter_open_pct') || 100); // 0% = fermé, 100% = ouvert
-  let shutterDir = 0; // +1 = ouverture (monte vers 100%), -1 = fermeture (descend vers 0%)
-  let shutterLastTs = 0;
-  let shutterRaf = null;
+  // ==================== 3. VOLET SHELLY PLUS 2PM (AUTONOME 32s) ====================
+  const SHUTTER_DURATION_MS = 32000;
+  let shPct = Number(localStorage.getItem('shutter_open_pct'));
+  if (isNaN(shPct)) shPct = 100;
+  let shMove = 0; // +1 ouverture, -1 fermeture, 0 arrêt
+  let shTimer = null;
 
-  function renderShutterVisual() {
-    const openPct = Math.max(0, Math.min(100, shutterOpenPct));
-    const closedCurtainPct = 100 - openPct; // Le tablier couvre d'autant moins la fenêtre qu'elle est ouverte
-
+  function updateShutterUI() {
+    shPct = Math.max(0, Math.min(100, shPct));
     const curtain = document.getElementById('shutterCurtain');
-    if (curtain) {
-      curtain.style.height = closedCurtainPct.toFixed(1) + '%';
-      curtain.className = shutterDir !== 0 ? 'shutter-curtain moving' : 'shutter-curtain';
-    }
     const bar = document.getElementById('shutterBar');
-    if (bar) bar.style.width = openPct.toFixed(0) + '%';
-
     const pctText = document.getElementById('shutterPctText');
-    if (pctText) pctText.textContent = 'Ouverture : ' + Math.round(openPct) + ' %';
-
     const lbl = document.getElementById('shutterLabel');
+
+    if (curtain) {
+      curtain.style.height = (100 - shPct).toFixed(1) + '%';
+      curtain.className = shMove !== 0 ? 'shutter-curtain moving' : 'shutter-curtain';
+    }
+    if (bar) bar.style.width = Math.round(shPct) + '%';
+    if (pctText) pctText.textContent = 'Ouverture : ' + Math.round(shPct) + ' %';
     if (lbl) {
-      if (shutterDir === 1) lbl.textContent = '▲ Ouverture...';
-      else if (shutterDir === -1) lbl.textContent = '▼ Fermeture...';
-      else if (openPct >= 98) lbl.textContent = '☀️ Volet ouvert';
-      else if (openPct <= 2) lbl.textContent = '🌙 Volet fermé';
+      if (shMove === 1) lbl.textContent = '▲ Ouverture...';
+      else if (shMove === -1) lbl.textContent = '▼ Fermeture...';
+      else if (shPct >= 98) lbl.textContent = '☀️ Volet ouvert';
+      else if (shPct <= 2) lbl.textContent = '🌙 Volet fermé';
       else lbl.textContent = '■ Mi-course';
     }
-
-    const btnOpen = document.getElementById('btnShOpen');
-    const btnClose = document.getElementById('btnShClose');
-    if (btnOpen) btnOpen.classList.toggle('active-move', shutterDir === 1);
-    if (btnClose) btnClose.classList.toggle('active-move', shutterDir === -1);
   }
 
-  function stepShutterAnim(ts) {
-    if (!shutterLastTs) shutterLastTs = ts;
-    const dt = ts - shutterLastTs;
-    shutterLastTs = ts;
-
-    if (shutterDir !== 0) {
-      shutterOpenPct += shutterDir * (dt / SHUTTER_TRAVEL_MS) * 100;
-      if (shutterOpenPct >= 100) {
-        shutterOpenPct = 100;
-        shutterDir = 0;
-      } else if (shutterOpenPct <= 0) {
-        shutterOpenPct = 0;
-        shutterDir = 0;
-      }
-      localStorage.setItem('shutter_open_pct', String(Math.round(shutterOpenPct)));
-      renderShutterVisual();
+  function setShutterDirection(dir) {
+    shMove = dir;
+    if (shTimer) {
+      clearInterval(shTimer);
+      shTimer = null;
     }
+    updateShutterUI();
 
-    if (shutterDir !== 0) {
-      shutterRaf = requestAnimationFrame(stepShutterAnim);
-    } else {
-      shutterRaf = null;
-      renderShutterVisual();
-    }
-  }
-
-  function startShutterAnimation(action) {
-    if (shutterRaf) cancelAnimationFrame(shutterRaf);
-    shutterLastTs = 0;
-    if (action === 'Open') shutterDir = 1;
-    else if (action === 'Close') shutterDir = -1;
-    else shutterDir = 0;
-
-    localStorage.setItem('shutter_open_pct', String(Math.round(shutterOpenPct)));
-    renderShutterVisual();
-    if (shutterDir !== 0) {
-      shutterRaf = requestAnimationFrame(stepShutterAnim);
+    if (shMove !== 0) {
+      const stepPct = (100 / (SHUTTER_DURATION_MS / 100)) * shMove;
+      shTimer = setInterval(function() {
+        shPct += stepPct;
+        if (shPct >= 100) {
+          shPct = 100;
+          shMove = 0;
+          clearInterval(shTimer);
+          shTimer = null;
+        } else if (shPct <= 0) {
+          shPct = 0;
+          shMove = 0;
+          clearInterval(shTimer);
+          shTimer = null;
+        }
+        localStorage.setItem('shutter_open_pct', String(Math.round(shPct)));
+        updateShutterUI();
+      }, 100);
     }
   }
 
   function updateShellyStatusText() {
     const ip = localStorage.getItem('shelly_ip');
-    document.getElementById('shellyStatus').textContent = ip ? 'Shelly prêt (' + ip + ')' : '⚙️ pour entrer l\'IP du Shelly';
+    const el = document.getElementById('shellyStatus');
+    if (el) el.textContent = ip ? 'Shelly prêt (' + ip + ')' : '⚙️ pour entrer l\'IP du Shelly';
   }
 
   function configureShelly() {
@@ -1171,44 +1152,23 @@
     if (ip && ip.trim()) {
       localStorage.setItem('shelly_ip', ip.trim());
       updateShellyStatusText();
-      syncShellyPosition();
-    }
-  }
-
-  async function syncShellyPosition() {
-    const ip = localStorage.getItem('shelly_ip');
-    if (!ip) return;
-    try {
-      const res = await fetch('http://' + ip + '/rpc/Cover.GetStatus?id=0', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (typeof data.current_pos === 'number') {
-        shutterOpenPct = Math.max(0, Math.min(100, data.current_pos));
-        if (data.state === 'opening') shutterDir = 1;
-        else if (data.state === 'closing') shutterDir = -1;
-        else shutterDir = 0;
-        localStorage.setItem('shutter_open_pct', String(Math.round(shutterOpenPct)));
-        if (shutterRaf) cancelAnimationFrame(shutterRaf);
-        shutterLastTs = 0;
-        renderShutterVisual();
-        if (shutterDir !== 0) shutterRaf = requestAnimationFrame(stepShutterAnim);
-      }
-    } catch (e) {
-      // Sur une page HTTPS (GitHub Pages), le navigateur bloque parfois les lectures HTTP locales directes (Mixed Content)
     }
   }
 
   async function controlShelly(action) {
-    startShutterAnimation(action);
+    if (action === 'Open') setShutterDirection(1);
+    else if (action === 'Close') setShutterDirection(-1);
+    else setShutterDirection(0);
+
     const ip = localStorage.getItem('shelly_ip');
     if (!ip) { configureShelly(); return; }
     const el = document.getElementById('shellyStatus');
-    el.textContent = 'Envoi : ' + action + '...';
+    if (el) el.textContent = 'Envoi : ' + action + '...';
     try {
       await fetch('http://' + ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
-      el.textContent = '✅ "' + action + '" (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
+      if (el) el.textContent = '✅ "' + action + '" (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
     } catch (e) {
-      el.textContent = '❌ Erreur IP (' + ip + ')';
+      if (el) el.textContent = '❌ Erreur IP (' + ip + ')';
     }
   }
 
@@ -1640,7 +1600,7 @@
   initAnalogClockFace();
   updateClockAndTrash();
   updateShellyStatusText();
-  renderShutterVisual();
+  updateShutterUI();
   renderAcUnit(0);
   renderAcUnit(1);
   renderPacBtn();
