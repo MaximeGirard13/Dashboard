@@ -7,8 +7,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dashboard - Mi 10 Lite 5G</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
   :root {
     --bg: #000000;
@@ -297,7 +295,7 @@
   .fin-stat { background: var(--card-soft); border-radius: 8px; padding: 5px 7px; font-size: 0.66rem; color: var(--muted); min-width: 0; }
   .fin-stat strong { display: block; color: var(--text); font-size: 0.78rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 8 : RADAR NATIF SOMBRE SANS LOGO ==================== */
+  /* ==================== CARTE 8 : RADAR WINDY RECADRÉ SANS LOGO (OPTION 2) ==================== */
   .radar-native-wrap {
     flex: 1;
     width: 100%;
@@ -308,32 +306,14 @@
     border: 1px solid var(--border);
     background: #080a0f;
   }
-  #radarMap {
-    width: 100%;
-    height: 100%;
-    background: #080a0f;
-  }
-  .leaflet-control-container { display: none !important; }
-  .radar-overlay-pill {
+  .radar-crop-frame {
     position: absolute;
-    bottom: 7px;
-    left: 7px;
-    right: 7px;
-    z-index: 500;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(8, 10, 15, 0.86);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 8px;
-    padding: 5px 9px;
-    font-size: 0.68rem;
-    color: var(--text);
-    pointer-events: none;
+    top: -46px;
+    left: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% + 88px);
+    border: 0;
   }
-  .radar-legend { display: flex; align-items: center; gap: 5px; font-size: 0.62rem; color: var(--muted); }
-  .radar-grad { width: 48px; height: 5px; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15, #fb923c, #f87171, #c084fc); }
 
   /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 4x2 COMPACTE) ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
@@ -414,10 +394,6 @@
     .spark-caption { font-size: 0.48rem; }
     .fin-stat { padding: 2px 4px; font-size: 0.48rem; border-radius: 5px; }
     .fin-stat strong { font-size: 0.56rem; }
-
-    .radar-overlay-pill { padding: 2px 5px; font-size: 0.5rem; bottom: 4px; left: 4px; right: 4px; }
-    .radar-legend { font-size: 0.48rem; }
-    .radar-grad { width: 28px; height: 4px; }
   }
 
   /* ==================== MODAL ONECTA ==================== */
@@ -738,25 +714,13 @@
       </div>
     </div>
 
-    <!-- ONGLET MAISON (2/2) : RADAR DE PLUIE NATIF SOMBRE SANS LOGO -->
+    <!-- ONGLET MAISON (2/2) : RADAR WINDY RECADRÉ SANS LOGO (OPTION 2) -->
     <div class="card card-radar" data-group="home">
-      <div class="card-title">
-        <span>Radar Pluie Direct (Cugnaux)</span>
-        <div>
-          <button class="cfg-btn" onclick="toggleRadarPlay()" id="radarPlayBtn" title="Lecture / Pause">⏸</button>
-          <button class="cfg-btn" onclick="recenterRadar()" title="Recentrer Cugnaux">🎯</button>
-        </div>
-      </div>
+      <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
       <div class="radar-native-wrap">
-        <div id="radarMap"></div>
-        <div class="radar-overlay-pill">
-          <span id="radarTimeLabel">Chargement radar...</span>
-          <div class="radar-legend">
-            <span>Faible</span>
-            <span class="radar-grad"></span>
-            <span>Fort</span>
-          </div>
-        </div>
+        <iframe class="radar-crop-frame"
+          src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=9&overlay=radar&product=radar&level=surface&lat=43.539&lon=1.346&message=true"
+          loading="lazy"></iframe>
       </div>
     </div>
 
@@ -824,7 +788,6 @@
   const LON = 1.3456;
   const REDIRECT_URI = 'https://localhost';
   const TABS = ['home', 'meteo', 'domo', 'fin'];
-  let radarMap = null;
 
   function pick(arr, idx) {
     return arr ? Reflect.get(arr, idx) : undefined;
@@ -837,9 +800,6 @@
       btn.classList.toggle('active', btn.getAttribute('data-target') === tabName);
     });
     localStorage.setItem('mi10_active_tab', tabName);
-    if (tabName === 'home' && radarMap) {
-      setTimeout(function() { radarMap.invalidateSize(); }, 80);
-    }
   }
 
   (function initSwipe() {
@@ -851,9 +811,9 @@
     shell.addEventListener('touchstart', function(e) {
       const tag = e.target.tagName ? e.target.tagName.toLowerCase() : '';
       ignoreSwipe = Boolean(
-        tag === 'input' || tag === 'select' ||
+        tag === 'iframe' || tag === 'input' || tag === 'select' ||
         e.target.closest('.modal') ||
-        e.target.closest('#radarMap')
+        e.target.closest('.radar-native-wrap')
       );
       const t = pick(e.changedTouches, 0);
       if (t) { startX = t.screenX; startY = t.screenY; }
@@ -1225,6 +1185,11 @@
         return await r.json();
       },
       async function() {
+        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(u1), 4500);
+        const wrap = await r.json();
+        return JSON.parse(wrap.contents);
+      },
+      async function() {
         const r = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(u2), 4500);
         return await r.json();
       },
@@ -1349,105 +1314,7 @@
     }
   }
 
-  // ==================== 5. RADAR NATIF SOMBRE (LEAFLET + RAINVIEWER) ====================
-  let radarLayers = [];
-  let radarFrames = [];
-  let radarIdx = 0;
-  let radarPlaying = true;
-  let radarTimer = null;
-
-  function initNativeRadar() {
-    if (typeof L === 'undefined') return;
-    radarMap = L.map('radarMap', {
-      center: [LAT, LON],
-      zoom: 8,
-      zoomControl: false,
-      attributionControl: false
-    });
-
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 14
-    }).addTo(radarMap);
-
-    L.circleMarker([LAT, LON], {
-      radius: 5,
-      color: '#38bdf8',
-      weight: 2,
-      fillColor: '#38bdf8',
-      fillOpacity: 0.9
-    }).addTo(radarMap);
-
-    loadRainViewerFrames();
-    setTimeout(function() { radarMap.invalidateSize(); }, 150);
-  }
-
-  function recenterRadar() {
-    if (radarMap) radarMap.setView([LAT, LON], 8);
-  }
-
-  async function loadRainViewerFrames() {
-    if (!radarMap) return;
-    try {
-      const res = await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' });
-      const data = await res.json();
-      const host = data.host || 'https://tilecache.rainviewer.com';
-      const past = (data.radar && data.radar.past) ? data.radar.past.slice(-6) : [];
-      if (!past.length) return;
-
-      radarLayers.forEach(function(l) { radarMap.removeLayer(l); });
-      radarLayers = [];
-      radarFrames = past;
-
-      radarFrames.forEach(function(frame) {
-        const layer = L.tileLayer(host + frame.path + '/256/{z}/{x}/{y}/1/1_1.png', {
-          opacity: 0,
-          zIndex: 10,
-          maxNativeZoom: 6,
-          maxZoom: 12
-        });
-        layer.addTo(radarMap);
-        radarLayers.push(layer);
-      });
-
-      radarIdx = radarLayers.length - 1;
-      showRadarFrame(radarIdx);
-      startRadarLoop();
-    } catch (e) {
-      document.getElementById('radarTimeLabel').textContent = 'Radar indisponible';
-    }
-  }
-
-  function showRadarFrame(idx) {
-    if (!radarLayers.length) return;
-    radarLayers.forEach(function(l, i) { l.setOpacity(i === idx ? 0.72 : 0); });
-    const frame = pick(radarFrames, idx);
-    if (frame) {
-      const t = new Date(frame.time * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      const isLast = idx === radarFrames.length - 1;
-      document.getElementById('radarTimeLabel').textContent = (isLast ? '🟢 Direct • ' : '⏪ ') + t;
-    }
-  }
-
-  function startRadarLoop() {
-    if (radarTimer) clearInterval(radarTimer);
-    radarTimer = setInterval(function() {
-      if (!radarPlaying || !radarLayers.length) return;
-      radarIdx = (radarIdx + 1) % radarLayers.length;
-      showRadarFrame(radarIdx);
-    }, 900);
-  }
-
-  function toggleRadarPlay() {
-    radarPlaying = !radarPlaying;
-    document.getElementById('radarPlayBtn').textContent = radarPlaying ? '⏸' : '▶️';
-    if (!radarPlaying && radarLayers.length) {
-      radarIdx = radarLayers.length - 1;
-      showRadarFrame(radarIdx);
-    }
-  }
-
-  // ==================== 6. DAIKIN ONECTA ====================
+  // ==================== 5. DAIKIN ONECTA ====================
   const acState = [
     { power: 'off', mode: 'heating', target: 20.0 },
     { power: 'off', mode: 'heating', target: 20.0 }
@@ -1727,7 +1594,6 @@
   renderAcUnit(0);
   renderAcUnit(1);
   renderPacBtn();
-  initNativeRadar();
 
   fetchWeather();
   fetchAirAndPollen();
@@ -1735,15 +1601,10 @@
   fetchAirLiquide();
   refreshOnectaStates();
 
-  window.addEventListener('resize', function() {
-    if (radarMap) setTimeout(function() { radarMap.invalidateSize(); }, 100);
-  });
-
   setInterval(updateClockAndTrash, 1000);
   setInterval(fetchBitcoin, 60 * 1000);
   setInterval(fetchAirLiquide, 5 * 60 * 1000);
   setInterval(fetchWeather, 10 * 60 * 1000);
-  setInterval(loadRainViewerFrames, 10 * 60 * 1000);
   setInterval(fetchAirAndPollen, 30 * 60 * 1000);
   setInterval(refreshOnectaStates, 20 * 60 * 1000);
 </script>
