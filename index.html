@@ -593,14 +593,17 @@
     <!-- ==================== 4. PAC AIR/EAU & VOLET ANIMÉ 32s ==================== -->
     <div class="card card-pac" data-group="domo">
       <div>
-        <div class="card-title">
+        <!-- Ligne 1 : Titre + Ballon ECS -->
+        <div class="card-title" style="margin-bottom:3px">
           <span>PAC Air/Eau (ECS)</span>
-          <div>
-            <span id="dhwTemp" style="color:var(--orange);font-weight:700;margin-right:4px">Ballon : --°C</span>
-            <button class="cfg-btn" onclick="refreshOnectaStates()" title="Actualiser PAC">🔄</button>
-            <button class="cfg-btn" onclick="openOnectaApp()" title="App Onecta">📱</button>
-            <button class="cfg-btn" onclick="openOnectaModal()" title="Configurer Onecta">⚙️</button>
-          </div>
+          <span id="dhwTemp" style="color:var(--orange);font-weight:700;white-space:nowrap">Ballon : --°C</span>
+        </div>
+
+        <!-- Ligne 2 : Les 3 icônes sur une seule ligne -->
+        <div style="display:flex;justify-content:flex-end;gap:4px;margin-bottom:5px;flex-shrink:0">
+          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="refreshOnectaStates()" title="Actualiser PAC">🔄</button>
+          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="openOnectaApp()" title="App Onecta">📱</button>
+          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="openOnectaModal()" title="Configurer Onecta">⚙️</button>
         </div>
         <button class="pac-card-btn" id="pacPowerfulBtn" onclick="togglePacPowerful()">
           <div class="pac-left">
