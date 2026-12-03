@@ -344,7 +344,6 @@
   .fin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
   .fin-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .fin-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.92rem; flex-shrink: 0; }
-  .logo-ai { background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); }
   .logo-btc { background: rgba(251, 146, 60, 0.16); color: var(--orange); border: 1px solid rgba(251, 146, 60, 0.4); font-size: 1.1rem; }
   .fin-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
   .fin-ticker { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -363,7 +362,7 @@
   .fin-stat { background: var(--card-soft); border-radius: 8px; padding: 5px 7px; font-size: 0.66rem; color: var(--muted); min-width: 0; }
   .fin-stat strong { display: block; color: var(--text); font-size: 0.78rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 7 : RADAR WINDY RECADRÉ SANS ROGNER PLAY / + ==================== */
+  /* ==================== CARTE 7 : METEOBLUE RADAR PLEIN CADRE ==================== */
   .radar-native-wrap {
     flex: 1;
     width: 100%;
@@ -374,16 +373,21 @@
     border: 1px solid var(--border);
     background: #080a0f;
   }
-  .radar-crop-frame
+  .radar-embed-clean {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
 
-  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 20 FRACTIONS SUR MESURE) ==================== */
+  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 24 FRACTIONS SUR MESURE) ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)); gap: 0; }
     .bottom-nav { display: none !important; }
 
-    /* Grille sur 20 unités :
-       Ligne 1 : Horloge (3 = 15%) + Météo (7 = 35%) + Prévisions (10 = 50%)
-       Ligne 2 : PAC/Volet (5) + Air Liquide (5) + Bitcoin (5) + Radar (5) = 25% chacun */
+    /* Grille sur 24 unités :
+       Ligne 1 : Horloge (3 = 12,5%) + Météo (9 = 37,5%) + Prévisions (12 = 50%)
+       Ligne 2 : PAC/Volet (6) + Air Liquide (6) + Bitcoin (6) + Radar (6) = 25% chacun */
     .grid {
       display: grid;
       grid-template-columns: repeat(24, minmax(0, 1fr));
@@ -423,7 +427,7 @@
     .trash-sub { font-size: 0.49rem; }
     .trash-pill { font-size: 0.52rem; padding: 1px 6px; margin-top: 1px; }
 
-    /* Carte 2 élargie (Météo & Pluie 1h sur 35% de la largeur) */
+    /* Carte 2 élargie (Météo & Pluie 1h sur 37,5% de la largeur) */
     .today-main { padding: 4px 8px; border-radius: 8px; }
     .temp-now { font-size: 1.32rem; }
     .temp-feels, .temp-hi-lo, .weather-desc { font-size: 0.56rem; margin-top: 0; }
@@ -624,7 +628,7 @@
       </div>
 
       <div class="shutter-block">
-        <div class="card-title" style="margin-bottom:6px">
+        <div class="card-title" style="margin-bottom:4px">
           <span>Volet Roulant séjour</span>
           <button class="cfg-btn" onclick="configureShelly()" title="Configurer IP">⚙️</button>
         </div>
@@ -716,7 +720,7 @@
       </div>
     </div>
 
-    <!-- ==================== 7. RADAR WINDY RECADRÉ SANS ROGNER PLAY / + ==================== -->
+    <!-- ==================== 7. METEOBLUE RADAR MODE SOMBRE ==================== -->
     <div class="card card-radar" data-group="home">
       <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
       <div class="radar-native-wrap">
@@ -814,7 +818,8 @@
       ignoreSwipe = Boolean(
         tag === 'iframe' || tag === 'input' || tag === 'select' ||
         e.target.closest('.modal') ||
-        e.target.closest('.radar-native-wrap')
+        e.target.closest('.radar-native-wrap') ||
+        e.target.closest('.tradingview-widget-container')
       );
       const t = pick(e.changedTouches, 0);
       if (t) { startX = t.screenX; startY = t.screenY; }
@@ -843,7 +848,7 @@
     }
   }
 
-  // ==================== SPARKLINE SVG ====================
+  // ==================== SPARKLINE SVG (BITCOIN) ====================
   function renderSparkline(svgId, values, isPositive) {
     const svg = document.getElementById(svgId);
     if (!svg || !values || values.length < 2) return;
@@ -1161,140 +1166,7 @@
     }
   }
 
-  // ==================== 4. AIR LIQUIDE (ANTI-CACHE 15m) & BITCOIN ====================
-  async function fetchWithTimeout(url, ms) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(function() { ctrl.abort(); }, ms);
-    try {
-      const res = await fetch(url, { signal: ctrl.signal });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function fetchYahooChart(symbol) {
-    const bust = Date.now();
-    // Intervalle 15m + anti-cache directement dans l'URL Yahoo pour contourner le cache des proxys
-    const u1 = 'https://query1.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=15m&range=5d&includePrePost=false&_ts=' + bust;
-    const u2 = 'https://query2.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=15m&range=5d&includePrePost=false&_ts=' + bust;
-
-    const now = new Date();
-    const day = now.getDay();
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const isEuronextOpen = day >= 1 && day <= 5 && mins >= 540 && mins <= 1065;
-
-    const strategies = [
-      async function() {
-        const r = await fetchWithTimeout('./ai.json?t=' + bust, 2500);
-        const j = await r.json();
-        const res = j && j.chart && j.chart.result ? pick(j.chart.result, 0) : null;
-        // Si la bourse est ouverte et que ai.json a plus de 25 min, on passe aux relais direct
-        if (res && res.meta && isEuronextOpen) {
-          const ageSec = (Date.now() / 1000) - (res.meta.regularMarketTime || 0);
-          if (ageSec > 1500) throw new Error('ai.json périmé');
-        }
-        return j;
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u2), 5000);
-        return await r.json();
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(u1), 5000);
-        return await r.json();
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(u2), 5500);
-        const wrap = await r.json();
-        return JSON.parse(wrap.contents);
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(u1), 5000);
-        return await r.json();
-      }
-    ];
-
-    for (let i = 0; i < strategies.length; i++) {
-      try {
-        const data = await pick(strategies, i)();
-        const result = data && data.chart && data.chart.result ? pick(data.chart.result, 0) : null;
-        if (result && result.meta && typeof result.meta.regularMarketPrice === 'number') {
-          return result;
-        }
-      } catch (e) {}
-    }
-    throw new Error('Relais indisponibles');
-  }
-
-  function renderAirLiquideData(res, fromCache) {
-    const meta = res.meta;
-    const quotes = (res.indicators && res.indicators.quote) ? pick(res.indicators.quote, 0) : {};
-    const closes = (quotes.close || []).filter(function(v) { return typeof v === 'number' && !isNaN(v); });
-
-    const price = meta.regularMarketPrice;
-    const prev = meta.chartPreviousClose || meta.previousClose || pick(closes, 0) || price;
-    const diff = price - prev;
-    const pct = prev ? (diff / prev) * 100 : 0;
-    const isUp = diff >= 0;
-
-    document.getElementById('aiPrice').textContent = price.toFixed(2).replace('.', ',') + ' €';
-    const chgEl = document.getElementById('aiChange');
-    chgEl.textContent = (isUp ? '+' : '') + pct.toFixed(2) + ' %';
-    chgEl.className = 'fin-change ' + (isUp ? 'chg-up' : 'chg-down');
-
-    const dayLow = meta.regularMarketDayLow || Math.min.apply(null, closes.slice(-26));
-    const dayHigh = meta.regularMarketDayHigh || Math.max.apply(null, closes.slice(-26));
-    document.getElementById('aiLow').textContent = Number(dayLow).toFixed(2) + ' €';
-    document.getElementById('aiHigh').textContent = Number(dayHigh).toFixed(2) + ' €';
-    document.getElementById('aiPrev').textContent = Number(prev).toFixed(2) + ' €';
-
-    if (closes.length > 1) {
-      const min5 = Math.min.apply(null, closes);
-      const max5 = Math.max.apply(null, closes);
-      document.getElementById('aiRange5d').textContent = min5.toFixed(1) + '€ – ' + max5.toFixed(1) + '€';
-      renderSparkline('aiSpark', closes, isUp);
-    }
-
-    const quoteTime = meta.regularMarketTime
-      ? new Date(meta.regularMarketTime * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-      : '';
-
-    const stEl = document.getElementById('aiMarketState');
-    if (fromCache) {
-      stEl.textContent = '● Cache ' + quoteTime;
-      stEl.style.color = 'var(--yellow)';
-    } else {
-      const now = new Date();
-      const day = now.getDay();
-      const mins = now.getHours() * 60 + now.getMinutes();
-      const isOpen = day >= 1 && day <= 5 && mins >= 540 && mins <= 1055;
-      stEl.textContent = (isOpen ? '● ' : '● Fermé ') + quoteTime;
-      stEl.style.color = isOpen ? 'var(--green)' : 'var(--muted)';
-    }
-  }
-
-  async function fetchAirLiquide() {
-    const stEl = document.getElementById('aiMarketState');
-    if (stEl) stEl.textContent = '● Maj...';
-    const cached = localStorage.getItem('ai_last_quote');
-    if (cached && document.getElementById('aiPrice').textContent.indexOf('--') !== -1) {
-      try { renderAirLiquideData(JSON.parse(cached), true); } catch (e) {}
-    }
-    try {
-      const res = await fetchYahooChart('AI.PA');
-      localStorage.setItem('ai_last_quote', JSON.stringify(res));
-      renderAirLiquideData(res, false);
-    } catch (e) {
-      if (cached) {
-        try { renderAirLiquideData(JSON.parse(cached), true); } catch (err) {}
-      } else if (stEl) {
-        stEl.textContent = '⚠️ Indispo';
-      }
-    }
-  }
-
+  // ==================== 4. BITCOIN (TEMPS RÉEL) ====================
   async function fetchBitcoin() {
     try {
       const [tEurRes, tUsdRes, kRes] = await Promise.all([
