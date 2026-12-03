@@ -76,22 +76,19 @@
 
   .app-shell[data-tab="home"] .card[data-group="home"],
   .app-shell[data-tab="meteo"] .card[data-group="meteo"],
+  .app-shell[data-tab="prev"] .card[data-group="prev"],
   .app-shell[data-tab="domo"] .card[data-group="domo"],
   .app-shell[data-tab="fin"] .card[data-group="fin"] {
     display: flex;
   }
 
-  .app-shell[data-tab="home"] .card-clock { flex: 0.96; }
-  .app-shell[data-tab="home"] .card-radar { flex: 1.04; }
-  .app-shell[data-tab="meteo"] .card-today { flex: 1.05; }
-  .app-shell[data-tab="meteo"] .card-forecast { flex: 0.95; }
-  .app-shell[data-tab="domo"] .card-ac { flex: 1.12; }
-  .app-shell[data-tab="domo"] .card-pac { flex: 0.88; }
+  .app-shell[data-tab="home"] .card-clock { flex: 0.72; }
+  .app-shell[data-tab="home"] .card-radar { flex: 1.28; }
 
   .bottom-nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
     background: #0b0d13;
     border: 1px solid var(--border);
     border-radius: 15px;
@@ -104,8 +101,8 @@
     background: transparent;
     color: var(--muted);
     border-radius: 11px;
-    padding: 7px 4px;
-    font-size: 0.7rem;
+    padding: 6px 2px;
+    font-size: 0.65rem;
     font-weight: 700;
     display: flex;
     flex-direction: column;
@@ -114,8 +111,9 @@
     gap: 2px;
     cursor: pointer;
     transition: all 0.2s ease;
+    white-space: nowrap;
   }
-  .nav-btn span.ico { font-size: 1.05rem; line-height: 1; }
+  .nav-btn span.ico { font-size: 1rem; line-height: 1; }
   .nav-btn.active {
     background: rgba(56, 189, 248, 0.16);
     color: var(--accent);
@@ -148,15 +146,20 @@
   }
   .cfg-btn:active { transform: scale(0.93); }
 
-  /* ==================== CARTE 1 : HORLOGE & POUBELLE ==================== */
-  .clock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1; min-height: 0; }
-  .clock-digital { flex: 1; min-width: 0; }
-  .time { font-size: clamp(2.1rem, 6vw, 2.75rem); font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
+  /* ==================== CARTE 1 : HORLOGE NUMÉRIQUE SEULE & POUBELLE ==================== */
+  .clock-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+    min-height: 0;
+  }
+  .clock-digital { width: 100%; min-width: 0; }
+  .time { font-size: clamp(2.3rem, 7vw, 3rem); font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
   .sec { font-size: 1.05rem; color: var(--accent); font-weight: 600; margin-left: 3px; }
-  .date { font-size: 0.82rem; color: var(--muted); margin-top: 4px; text-transform: capitalize; }
-
-  .analog-wrap { height: 100%; max-height: 112px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .analog-svg { height: 100%; max-height: 108px; width: auto; aspect-ratio: 1 / 1; }
+  .date { font-size: 0.82rem; color: var(--muted); margin-top: 5px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .trash-card {
     flex-shrink: 0; padding: 9px 11px; border-radius: 12px;
@@ -175,103 +178,169 @@
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.76; } }
 
   /* ==================== CARTE 2 : MÉTÉO DU JOUR ==================== */
-  .today-main { display: flex; align-items: center; justify-content: space-between; background: var(--card-soft); padding: 8px 11px; border-radius: 12px; border: 1px solid var(--border); flex-shrink: 0; }
-  .temp-now { font-size: 2rem; font-weight: 800; line-height: 1; }
-  .temp-feels { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-  .temp-hi-lo { font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-top: 1px; }
+  .today-main { display: flex; align-items: center; justify-content: space-between; background: var(--card-soft); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); flex-shrink: 0; }
+  .temp-now { font-size: 2.35rem; font-weight: 800; line-height: 1; }
+  .temp-feels { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .temp-hi-lo { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
   .weather-right { text-align: right; min-width: 0; }
-  .weather-emoji { font-size: 2rem; line-height: 1; }
-  .weather-desc { font-size: 0.76rem; color: var(--text); font-weight: 600; margin-top: 3px; }
+  .weather-emoji { font-size: 2.4rem; line-height: 1; }
+  .weather-desc { font-size: 0.82rem; color: var(--text); font-weight: 600; margin-top: 4px; }
 
-  .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0; flex: 1; min-height: 0; }
-  .metric-pill { background: var(--card-soft); padding: 6px 9px; border-radius: 10px; font-size: 0.7rem; color: var(--muted); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-  .metric-pill strong { font-size: 0.86rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .metric-pill span.sub { color: var(--accent); font-weight: 600; font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; flex: 1; min-height: 0; }
+  .metric-pill { background: var(--card-soft); padding: 8px 11px; border-radius: 11px; font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .metric-pill strong { font-size: 1rem; color: var(--text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .metric-pill span.sub { color: var(--accent); font-weight: 600; font-size: 0.74rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .rain-box { background: var(--card-soft); border-radius: 10px; padding: 6px 9px; flex-shrink: 0; }
-  .rain-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 4px; text-align: center; }
-  .rain-slot { background: #0c0e14; padding: 4px 2px; border-radius: 7px; font-size: 0.68rem; border: 1px solid var(--border); }
-  .rain-val { font-weight: 700; color: var(--accent); display: block; }
+  .rain-box { background: var(--card-soft); border-radius: 11px; padding: 9px 11px; flex-shrink: 0; }
+  .rain-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; text-align: center; }
+  .rain-slot { background: #0c0e14; padding: 6px 2px; border-radius: 8px; font-size: 0.72rem; border: 1px solid var(--border); }
+  .rain-val { font-weight: 700; color: var(--accent); display: block; font-size: 0.8rem; }
 
-  /* ==================== CARTE 3 : PRÉVISIONS 4J & POLLENS ==================== */
-  .forecast-list { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; flex: 1; min-height: 0; }
-  .forecast-row { display: grid; grid-template-columns: minmax(62px, 1.1fr) 22px auto minmax(78px, 1.2fr); gap: 6px; align-items: center; padding: 5px 8px; background: var(--card-soft); border-radius: 9px; font-size: 0.76rem; flex: 1; min-height: 0; }
-  .day-col { min-width: 0; }
-  .day-name { text-transform: capitalize; font-weight: 700; font-size: 0.78rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .day-cond { font-size: 0.65rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  .f-badges { display: flex; gap: 4px; align-items: center; }
-  .mini-badge { font-size: 0.65rem; padding: 2px 5px; border-radius: 5px; background: #0c0e14; color: var(--accent); white-space: nowrap; font-weight: 600; }
-  .wind-strong { color: var(--orange); border: 1px solid rgba(251, 146, 60, 0.4); }
-  .temp-range-wrap { display: flex; align-items: center; gap: 4px; font-size: 0.74rem; }
-  .t-min { color: var(--muted); width: 22px; text-align: right; font-size: 0.7rem; }
-  .t-max { font-weight: 700; width: 25px; text-align: left; font-size: 0.74rem; }
-  .t-bar-bg { flex: 1; height: 5px; background: #252a38; border-radius: 999px; position: relative; overflow: hidden; min-width: 26px; }
-  .t-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #facc15, #fb923c); }
+  /* ==================== CARTE 3 : PRÉVISIONS MATIN / MIDI / SOIRÉE + AIR 1 LIGNE ==================== */
+  .mms-head {
+    display: grid;
+    grid-template-columns: minmax(76px, 1.05fr) repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 6px 3px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .mms-head span:first-child { text-align: left; }
 
-  .pollen-section { margin-top: 6px; flex-shrink: 0; }
-  .aqi-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.68rem; }
-  .pollen-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 0.72rem; }
-  .pollen-item { background: var(--card-soft); padding: 5px 8px; border-radius: 7px; display: flex; justify-content: space-between; }
+  .forecast-mms-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+  }
 
-  /* ==================== CARTE 4 : CLIMATISATIONS ONECTA ==================== */
-  .ac-stack { display: flex; flex-direction: column; justify-content: space-evenly; gap: 7px; flex: 1; min-height: 0; }
-  .ac-unit { background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; }
-  .ac-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .ac-title-wrap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ac-name { font-weight: 700; font-size: 0.88rem; }
-  .ac-room { font-size: 0.76rem; color: var(--muted); margin-left: 5px; }
-  .power-pill { flex-shrink: 0; border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.74rem; font-weight: 700; background: #222733; color: var(--muted); cursor: pointer; }
-  .power-on { background: rgba(74, 222, 128, 0.18); border-color: var(--green); color: var(--green); }
+  .mms-row {
+    display: grid;
+    grid-template-columns: minmax(76px, 1.05fr) repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+    background: var(--card-soft);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 11px;
+    padding: 7px 8px;
+    flex: 1;
+    min-height: 0;
+  }
 
-  .mode-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 5px 0; }
-  .mode-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; border: 1px solid var(--border); background: #0c0e14; color: var(--muted); border-radius: 8px; padding: 7px 3px; font-size: 0.72rem; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; }
-  .mode-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-  .mode-active { border-color: var(--accent); color: var(--text); background: rgba(56, 189, 248, 0.22); }
+  .mms-day { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .mms-day-name { font-weight: 800; font-size: 0.82rem; text-transform: capitalize; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mms-day-extremes { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .mms-day-extremes strong { color: var(--text); }
+  .mms-day-wind { font-size: 0.64rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .mms-day-wind.wind-strong { color: var(--orange); }
 
-  .temp-stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; background: #0c0e14; border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
-  .step-btn { width: 100%; height: 30px; border-radius: 7px; border: none; background: #222733; color: var(--text); font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .step-btn:active { background: #2d3548; }
-  .target-val { font-weight: 700; font-size: 0.94rem; text-align: center; color: var(--accent); }
+  .mms-slot {
+    background: #0c0e14;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: 100%;
+    min-width: 0;
+  }
+  .mms-ico { font-size: 1.15rem; line-height: 1.1; }
+  .mms-temp { font-weight: 800; font-size: 0.84rem; color: var(--text); line-height: 1.1; }
+  .mms-rain { font-size: 0.62rem; color: var(--accent); font-weight: 600; line-height: 1; }
+  .mms-rain.dry { color: var(--muted); opacity: 0.7; }
 
-  /* ==================== CARTE 5 : PAC AIR/EAU & VOLET ANIMÉ ==================== */
-  .pac-card-btn { width: 100%; padding: 9px 11px; border-radius: 12px; border: 1.5px solid rgba(251, 146, 60, 0.45); background: linear-gradient(135deg, rgba(251, 146, 60, 0.14), rgba(22, 25, 36, 0.95)); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; flex-shrink: 0; }
+  .air-single-line {
+    margin-top: 7px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .aqi-badge {
+    padding: 3px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.66rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pollen-inline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+  .p-chip {
+    background: #0c0e14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 4px;
+    font-size: 0.62rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .p-chip span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
+  /* ==================== CARTE 4 : PAC AIR/EAU & VOLET ANIMÉ ==================== */
+  .pac-card-btn { width: 100%; padding: 12px 13px; border-radius: 13px; border: 1.5px solid rgba(251, 146, 60, 0.45); background: linear-gradient(135deg, rgba(251, 146, 60, 0.14), rgba(22, 25, 36, 0.95)); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; flex-shrink: 0; }
   .pac-card-btn:active { transform: scale(0.98); }
-  .pac-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .pac-icon-wrap { width: 34px; height: 34px; border-radius: 9px; background: rgba(251, 146, 60, 0.2); border: 1px solid rgba(251, 146, 60, 0.45); color: var(--orange); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .pac-title { font-size: 0.84rem; font-weight: 700; color: var(--text); display: block; white-space: nowrap; }
-  .pac-sub { font-size: 0.68rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pac-pill { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: #0c0e14; border: 1px solid var(--border); font-size: 0.7rem; font-weight: 800; color: var(--muted); flex-shrink: 0; }
-  .pac-dot { width: 7px; height: 7px; border-radius: 50%; background: #4b5563; }
+  .pac-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pac-icon-wrap { width: 38px; height: 38px; border-radius: 10px; background: rgba(251, 146, 60, 0.2); border: 1px solid rgba(251, 146, 60, 0.45); color: var(--orange); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pac-title { font-size: 0.92rem; font-weight: 700; color: var(--text); display: block; white-space: nowrap; }
+  .pac-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pac-pill { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #0c0e14; border: 1px solid var(--border); font-size: 0.74rem; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+  .pac-dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5563; }
   .pac-active { border-color: var(--orange); background: linear-gradient(135deg, rgba(251, 146, 60, 0.32), rgba(60, 28, 10, 0.9)); box-shadow: 0 0 14px rgba(251, 146, 60, 0.22); }
   .pac-active .pac-pill { border-color: var(--orange); color: #ffedd5; background: rgba(251, 146, 60, 0.25); }
   .pac-active .pac-dot { background: var(--orange); box-shadow: 0 0 6px var(--orange); animation: pulse 1.2s infinite; }
 
-  .shutter-block { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; margin-top: 8px; }
-  .shutter-stage-wrap { display: flex; align-items: center; gap: 11px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 11px; padding: 7px 10px; flex: 1; min-height: 0; margin-bottom: 7px; }
-  .window-frame { width: 62px; height: 52px; border: 2.5px solid #374151; border-radius: 6px; position: relative; overflow: hidden; flex-shrink: 0; background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #166534 72%, #14532d 100%); }
+  .shutter-block { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; margin-top: 12px; }
+  .shutter-stage-wrap { display: flex; align-items: center; gap: 14px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; flex: 1; min-height: 0; margin-bottom: 10px; }
+  .window-frame { width: 82px; height: 74px; border: 3px solid #374151; border-radius: 7px; position: relative; overflow: hidden; flex-shrink: 0; background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #166534 72%, #14532d 100%); }
   .window-frame.night { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 75%, #090d16 75%, #090d16 100%); }
-  .window-sun { position: absolute; top: 6px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #fde047; box-shadow: 0 0 6px #fde047; }
+  .window-sun { position: absolute; top: 8px; right: 10px; width: 12px; height: 12px; border-radius: 50%; background: #fde047; box-shadow: 0 0 6px #fde047; }
   .window-frame.night .window-sun { background: #e2e8f0; box-shadow: 0 0 5px #e2e8f0; }
   .window-panes { position: absolute; inset: 0; border-right: 2px solid rgba(55, 65, 81, 0.65); width: 50%; pointer-events: none; z-index: 2; }
-  .shutter-hood { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: #4b5563; z-index: 4; }
-  .shutter-curtain { position: absolute; top: 5px; left: 0; right: 0; height: 0%; max-height: calc(100% - 5px); background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 4px, #1e293b 4px, #1e293b 6px); border-bottom: 2px solid #94a3b8; z-index: 3; }
-  .shutter-curtain.moving { background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 4px, #38bdf8 4px, #1e293b 6px); }
+  .shutter-hood { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #4b5563; z-index: 4; }
+  .shutter-curtain { position: absolute; top: 6px; left: 0; right: 0; height: 0%; max-height: calc(100% - 6px); background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 5px, #1e293b 5px, #1e293b 7px); border-bottom: 2px solid #94a3b8; z-index: 3; }
+  .shutter-curtain.moving { background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 5px, #38bdf8 5px, #1e293b 7px); }
   .shutter-meta { flex: 1; min-width: 0; }
-  .shutter-state-label { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shutter-pct-bar { width: 100%; height: 6px; background: #0c0e14; border-radius: 999px; margin: 5px 0 3px; overflow: hidden; }
+  .shutter-state-label { font-size: 0.96rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shutter-pct-bar { width: 100%; height: 8px; background: #0c0e14; border-radius: 999px; margin: 8px 0 5px; overflow: hidden; }
   .shutter-pct-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.1s linear; }
-  .shutter-sub { font-size: 0.7rem; color: var(--muted); }
+  .shutter-sub { font-size: 0.8rem; color: var(--muted); }
 
-  .shelly-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
-  .btn { border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; font-size: 0.84rem; font-weight: 700; color: var(--text); background: #1b202b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .shelly-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex-shrink: 0; }
+  .btn { border: 1px solid var(--border); border-radius: 11px; padding: 13px 6px; font-size: 0.9rem; font-weight: 700; color: var(--text); background: #1b202b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
   .btn:active { transform: scale(0.96); background: #2d3548; }
   .btn-open { border-color: rgba(74, 222, 128, 0.6); color: var(--green); }
   .btn-stop { border-color: rgba(250, 204, 21, 0.6); color: var(--yellow); }
   .btn-close { border-color: rgba(56, 189, 248, 0.6); color: var(--accent); }
 
-  .status-msg { font-size: 0.68rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .status-msg { font-size: 0.72rem; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 
-  /* ==================== CARTES 6 & 7 : FINANCE ==================== */
+  /* ==================== CARTES 5 & 6 : FINANCE ==================== */
   .fin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
   .fin-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .fin-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.92rem; flex-shrink: 0; }
@@ -294,7 +363,7 @@
   .fin-stat { background: var(--card-soft); border-radius: 8px; padding: 5px 7px; font-size: 0.66rem; color: var(--muted); min-width: 0; }
   .fin-stat strong { display: block; color: var(--text); font-size: 0.78rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 8 : RADAR WINDY RECADRÉ SANS LOGO ==================== */
+  /* ==================== CARTE 7 : RADAR WINDY RECADRÉ SANS ROGNER PLAY / + ==================== */
   .radar-native-wrap {
     flex: 1;
     width: 100%;
@@ -307,68 +376,96 @@
   }
   .radar-crop-frame {
     position: absolute;
-    top: -46px;
-    left: -10px;
-    width: calc(100% + 20px);
-    height: calc(100% + 88px);
+    top: -42px;               /* Masque uniquement le logo Windy.com en haut */
+    left: 0;                  /* Aucun rognage gauche : bouton Play intact */
+    width: 100%;              /* Aucun rognage droit : boutons + / - intacts */
+    height: calc(100% + 42px);/* Conserve la marge basse native de la barre Play */
     border: 0;
   }
 
-  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 4x2 COMPACTE) ==================== */
+  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 20 FRACTIONS SUR MESURE) ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)); gap: 0; }
     .bottom-nav { display: none !important; }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px; }
-    .card { display: flex !important; padding: 6px 7px; border-radius: 11px; }
+
+    /* Grille sur 20 unités :
+       Ligne 1 : Horloge (3 = 15%) + Météo (7 = 35%) + Prévisions (10 = 50%)
+       Ligne 2 : PAC/Volet (5) + Air Liquide (5) + Bitcoin (5) + Radar (5) = 25% chacun */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .card { display: flex !important; padding: 6px 7px; border-radius: 11px; grid-column: span 5; }
+    .card-clock { grid-column: span 3; padding: 6px 5px; }
+    .card-today { grid-column: span 7; }
+    .card-forecast-wide { grid-column: span 10; }
+
     .card-title { font-size: 0.56rem; margin-bottom: 3px; }
     .cfg-btn { font-size: 0.62rem; padding: 1px 4px; }
 
-    .time { font-size: 1.35rem; }
-    .sec { font-size: 0.72rem; }
-    .date { font-size: 0.58rem; margin-top: 1px; }
-    .analog-svg { max-height: 62px; }
-    .trash-card { padding: 4px 6px; gap: 6px; margin-top: 3px; border-radius: 8px; }
-    .trash-icon-box { width: 22px; height: 22px; border-radius: 6px; }
-    .trash-icon-box svg { width: 13px; height: 13px; }
+    /* Carte 1 compacte (Horloge numérique + Poubelle) */
+    .card-clock .card-title { font-size: 0.5rem; gap: 2px; }
+    .city-zip { display: none; }
+    .sync-txt { display: none; }
+    .time { font-size: 1.42rem; letter-spacing: -1px; }
+    .sec { font-size: 0.68rem; margin-left: 2px; }
+    .date { font-size: 0.54rem; margin-top: 2px; }
+
+    .trash-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 4px;
+      gap: 2px;
+      margin-top: 3px;
+      border-radius: 8px;
+    }
+    .trash-icon-box { display: none; }
     .trash-kicker { display: none; }
-    .trash-main { font-size: 0.62rem; }
-    .trash-sub { font-size: 0.54rem; }
-    .trash-pill { font-size: 0.54rem; padding: 2px 5px; }
+    .trash-info { width: 100%; }
+    .trash-main { font-size: 0.56rem; }
+    .trash-sub { font-size: 0.49rem; }
+    .trash-pill { font-size: 0.52rem; padding: 1px 6px; margin-top: 1px; }
 
-    .today-main { padding: 4px 6px; border-radius: 8px; }
-    .temp-now { font-size: 1.2rem; }
-    .temp-feels, .temp-hi-lo, .weather-desc { font-size: 0.55rem; margin-top: 0; }
-    .weather-emoji { font-size: 1.25rem; }
-    .metrics-grid { gap: 3px; margin: 3px 0; }
-    .metric-pill { padding: 2px 5px; font-size: 0.52rem; border-radius: 6px; }
-    .metric-pill strong { font-size: 0.62rem; }
-    .metric-pill span.sub { font-size: 0.5rem; }
-    .rain-box { padding: 3px 5px; border-radius: 7px; }
-    .rain-slot { padding: 1px; font-size: 0.52rem; }
+    /* Carte 2 élargie (Météo & Pluie 1h sur 35% de la largeur) */
+    .today-main { padding: 4px 8px; border-radius: 8px; }
+    .temp-now { font-size: 1.32rem; }
+    .temp-feels, .temp-hi-lo, .weather-desc { font-size: 0.56rem; margin-top: 0; }
+    .weather-emoji { font-size: 1.35rem; }
+    .metrics-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin: 3px 0;
+    }
+    .metric-pill { padding: 3px 5px; font-size: 0.52rem; border-radius: 6px; text-align: center; align-items: center; }
+    .metric-pill strong { font-size: 0.64rem; margin-top: 1px; }
+    .metric-pill span.sub { font-size: 0.5rem; margin-top: 0; }
+    .rain-box { padding: 3px 6px; border-radius: 7px; }
+    .rain-bars { margin-top: 2px; gap: 4px; }
+    .rain-slot { padding: 2px; font-size: 0.52rem; }
+    .rain-val { font-size: 0.56rem; }
 
-    .forecast-list { gap: 2px; }
-    .forecast-row { padding: 2px 4px; font-size: 0.56rem; grid-template-columns: minmax(42px, 1fr) 14px auto minmax(50px, 1fr); gap: 3px; border-radius: 6px; }
-    .day-name { font-size: 0.58rem; }
-    .day-cond { display: none; }
-    .mini-badge { font-size: 0.5rem; padding: 1px 3px; }
-    .temp-range-wrap, .t-max, .t-min { font-size: 0.55rem; }
-    .pollen-section { margin-top: 3px; }
-    .aqi-badge { font-size: 0.52rem; padding: 1px 5px; }
-    .pollen-list { gap: 2px; font-size: 0.54rem; }
-    .pollen-item { padding: 2px 5px; }
+    /* Carte 3 (Prévisions Matin/Midi/Soir sur 50% de la largeur) */
+    .mms-head { font-size: 0.5rem; padding: 0 4px 1px; gap: 4px; grid-template-columns: 95px repeat(3, minmax(0, 1fr)); }
+    .forecast-mms-list { gap: 2px; }
+    .mms-row { padding: 2px 5px; gap: 4px; border-radius: 6px; grid-template-columns: 95px repeat(3, minmax(0, 1fr)); }
+    .mms-day { flex-direction: row; align-items: center; justify-content: space-between; gap: 3px; }
+    .mms-day-name { font-size: 0.58rem; }
+    .mms-day-extremes { font-size: 0.52rem; }
+    .mms-day-wind { display: none; }
+    .mms-slot { flex-direction: row; justify-content: space-around; padding: 1px 4px; border-radius: 5px; gap: 2px; }
+    .mms-ico { font-size: 0.78rem; }
+    .mms-temp { font-size: 0.6rem; }
+    .mms-rain { font-size: 0.5rem; }
 
-    .ac-stack { gap: 3px; }
-    .ac-unit { padding: 4px 5px; border-radius: 8px; }
-    .ac-name { font-size: 0.64rem; }
-    .ac-room { font-size: 0.56rem; }
-    .power-pill { padding: 1px 6px; font-size: 0.55rem; }
-    .mode-group { gap: 2px; margin: 2px 0; }
-    .mode-btn { padding: 3px 1px; font-size: 0.52rem; gap: 2px; border-radius: 5px; }
-    .mode-btn svg { width: 9px; height: 9px; }
-    .temp-stepper { grid-template-columns: 24px 1fr 24px; padding: 1px; border-radius: 6px; }
-    .step-btn { height: 17px; font-size: 0.8rem; }
-    .target-val { font-size: 0.66rem; }
+    .air-single-line { margin-top: 3px; padding: 2px 5px; border-radius: 6px; gap: 4px; }
+    .aqi-badge { font-size: 0.5rem; padding: 1px 5px; }
+    .p-chip { font-size: 0.49rem; padding: 1px 3px; border-radius: 4px; }
 
+    /* Ligne 2 : PAC & Volet + Bourse + Radar */
     .pac-card-btn { padding: 4px 6px; border-radius: 8px; }
     .pac-icon-wrap { width: 20px; height: 20px; }
     .pac-title { font-size: 0.62rem; }
@@ -376,9 +473,11 @@
     .pac-pill { padding: 2px 6px; font-size: 0.54rem; }
     .shutter-block { margin-top: 4px; }
     .shutter-stage-wrap { padding: 3px 6px; margin-bottom: 3px; border-radius: 7px; gap: 6px; }
-    .window-frame { width: 36px; height: 30px; }
+    .window-frame { width: 36px; height: 30px; border-width: 2px; }
     .shutter-state-label { font-size: 0.6rem; }
+    .shutter-pct-bar { height: 4px; margin: 3px 0 2px; }
     .shutter-sub { font-size: 0.52rem; }
+    .shelly-btns { gap: 4px; }
     .btn { padding: 4px 2px; font-size: 0.6rem; border-radius: 6px; }
     .status-msg { display: none; }
 
@@ -395,7 +494,7 @@
     .fin-stat strong { font-size: 0.56rem; }
   }
 
-  /* ==================== MODAL ONECTA ==================== */
+  /* ==================== MODAL ONECTA (PAC UNIQUEMENT) ==================== */
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
   .modal { background: #151821; border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-width: 440px; width: 100%; max-height: 90dvh; overflow-y: auto; user-select: text; }
   .modal h3 { margin-bottom: 8px; font-size: 1rem; }
@@ -410,12 +509,12 @@
 
   <div class="grid" id="appGrid">
 
-    <!-- ONGLET MAISON (1/2) : HORLOGE & POUBELLE -->
+    <!-- ==================== 1. HORLOGE NUMÉRIQUE COMPACTE & POUBELLE ==================== -->
     <div class="card card-clock" data-group="home">
       <div class="card-title">
-        <span>Cugnaux (31270)</span>
+        <span>Cugnaux<span class="city-zip"> (31270)</span></span>
         <div>
-          <span id="syncStatus" style="color:var(--green)">● À jour</span>
+          <span id="syncStatus" style="color:var(--green)">●<span class="sync-txt"> À jour</span></span>
           <button class="cfg-btn" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
         </div>
       </div>
@@ -424,18 +523,6 @@
         <div class="clock-digital">
           <div class="time"><span id="hm">--:--</span><span class="sec" id="sec">--</span></div>
           <div class="date" id="fullDate">Chargement...</div>
-        </div>
-        <div class="analog-wrap">
-          <svg class="analog-svg" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="94" fill="#141722" stroke="#2c3240" stroke-width="2.5"/>
-            <g id="clockTicks"></g>
-            <g id="clockNumbers"></g>
-            <line id="hourHand" x1="100" y1="100" x2="100" y2="52" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round"/>
-            <line id="minHand" x1="100" y1="100" x2="100" y2="30" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
-            <line id="secHand" x1="100" y1="115" x2="100" y2="22" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="100" cy="100" r="5" fill="#38bdf8"/>
-            <circle cx="100" cy="100" r="2" fill="#000000"/>
-          </svg>
         </div>
       </div>
 
@@ -456,7 +543,7 @@
       </div>
     </div>
 
-    <!-- ONGLET MÉTÉO (1/2) : MÉTÉO DU JOUR -->
+    <!-- ==================== 2. MÉTÉO DU JOUR & PLUIE 1H (ÉLARGIE EN PAYSAGE) ==================== -->
     <div class="card card-today" data-group="meteo">
       <div class="card-title">
         <span>Météo & Pluie 1h</span>
@@ -483,112 +570,49 @@
       </div>
 
       <div class="rain-box">
-        <div style="font-size:0.7rem;color:var(--muted);font-weight:600" id="rainSummary">Pluie dans l'heure :</div>
+        <div style="font-size:0.74rem;color:var(--muted);font-weight:600" id="rainSummary">Pluie dans l'heure :</div>
         <div class="rain-bars" id="rainBars"></div>
       </div>
     </div>
 
-    <!-- ONGLET MÉTÉO (2/2) : PRÉVISIONS 4J & POLLENS -->
-    <div class="card card-forecast" data-group="meteo">
-      <div class="card-title"><span>Prévisions 4 jours</span></div>
-      <div class="forecast-list" id="forecast4d">Chargement...</div>
-
-      <div class="pollen-section">
-        <div class="card-title" style="margin-bottom:4px">
-          <span>Air & Pollens</span>
-          <span class="aqi-badge" id="aqiBadge">AQI --</span>
-        </div>
-        <div class="pollen-list" id="pollenList"></div>
-      </div>
-    </div>
-
-    <!-- ONGLET DOMOTIQUE (1/2) : CLIMATISATIONS CHAMBRES -->
-    <div class="card card-ac" data-group="domo">
+    <!-- ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
+    <div class="card card-forecast-wide" data-group="prev">
       <div class="card-title">
-        <span>Climatisations Chambres</span>
-        <div>
-          <button class="cfg-btn" onclick="refreshOnectaStates()" title="Actualiser">🔄</button>
-          <button class="cfg-btn" onclick="openOnectaApp()" title="App Onecta">📱</button>
-          <button class="cfg-btn" onclick="openOnectaModal()" title="Configurer">⚙️</button>
-        </div>
+        <span>Prévisions 4 jours • Matin / Midi / Soir</span>
+        <button class="cfg-btn" onclick="fetchWeather();fetchAirAndPollen()" title="Actualiser météo">🔄</button>
       </div>
 
-      <div class="ac-stack">
-        <div class="ac-unit">
-          <div class="ac-top">
-            <div class="ac-title-wrap"><span class="ac-name" id="ac0Name">Clim Ch. Evan</span><span class="ac-room" id="ac0Room">(--°C)</span></div>
-            <button class="power-pill" id="ac0Power" onclick="toggleAcPower(0)">OFF</button>
-          </div>
-          <div class="mode-group">
-            <button class="mode-btn" id="ac0_heating" onclick="setAcMode(0,'heating')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-              <span>Chaud</span>
-            </button>
-            <button class="mode-btn" id="ac0_cooling" onclick="setAcMode(0,'cooling')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M12 2v20M2 12h20m-3.5-6.5L5.5 18.5m0-13l13 13"/></svg>
-              <span>Froid</span>
-            </button>
-            <button class="mode-btn" id="ac0_auto" onclick="setAcMode(0,'auto')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5m-5 4a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              <span>Auto</span>
-            </button>
-            <button class="mode-btn" id="ac0_dry" onclick="setAcMode(0,'dry')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              <span>Sec</span>
-            </button>
-          </div>
-          <div class="temp-stepper">
-            <button class="step-btn" onclick="stepAcTemp(0, -0.5)">−</button>
-            <span class="target-val" id="ac0Target">20.0 °C</span>
-            <button class="step-btn" onclick="stepAcTemp(0, 0.5)">+</button>
-          </div>
-        </div>
-
-        <div class="ac-unit">
-          <div class="ac-top">
-            <div class="ac-title-wrap"><span class="ac-name" id="ac1Name">Clim Bureau</span><span class="ac-room" id="ac1Room">(--°C)</span></div>
-            <button class="power-pill" id="ac1Power" onclick="toggleAcPower(1)">OFF</button>
-          </div>
-          <div class="mode-group">
-            <button class="mode-btn" id="ac1_heating" onclick="setAcMode(1,'heating')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-              <span>Chaud</span>
-            </button>
-            <button class="mode-btn" id="ac1_cooling" onclick="setAcMode(1,'cooling')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M12 2v20M2 12h20m-3.5-6.5L5.5 18.5m0-13l13 13"/></svg>
-              <span>Froid</span>
-            </button>
-            <button class="mode-btn" id="ac1_auto" onclick="setAcMode(1,'auto')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5m-5 4a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              <span>Auto</span>
-            </button>
-            <button class="mode-btn" id="ac1_dry" onclick="setAcMode(1,'dry')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.3"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              <span>Sec</span>
-            </button>
-          </div>
-          <div class="temp-stepper">
-            <button class="step-btn" onclick="stepAcTemp(1, -0.5)">−</button>
-            <span class="target-val" id="ac1Target">20.0 °C</span>
-            <button class="step-btn" onclick="stepAcTemp(1, 0.5)">+</button>
-          </div>
-        </div>
+      <div class="mms-head">
+        <span>Jour</span>
+        <span>🌅 Matin</span>
+        <span>☀️ Midi</span>
+        <span>🌙 Soir</span>
       </div>
 
-      <div class="status-msg" id="onectaStatus">⚙️ pour lier ton compte Onecta</div>
+      <div class="forecast-mms-list" id="forecastMms">Chargement des prévisions...</div>
+
+      <div class="air-single-line">
+        <span class="aqi-badge" id="aqiBadge">Air --</span>
+        <div class="pollen-inline" id="pollenInline"></div>
+      </div>
     </div>
 
-    <!-- ONGLET DOMOTIQUE (2/2) : PAC & VOLET ANIMÉ (32s) -->
+    <!-- ==================== 4. PAC AIR/EAU & VOLET ANIMÉ 32s ==================== -->
     <div class="card card-pac" data-group="domo">
       <div>
         <div class="card-title">
           <span>PAC Air/Eau (ECS)</span>
-          <span id="dhwTemp" style="color:var(--orange);font-weight:700">Ballon : --°C</span>
+          <div>
+            <span id="dhwTemp" style="color:var(--orange);font-weight:700;margin-right:4px">Ballon : --°C</span>
+            <button class="cfg-btn" onclick="refreshOnectaStates()" title="Actualiser PAC">🔄</button>
+            <button class="cfg-btn" onclick="openOnectaApp()" title="App Onecta">📱</button>
+            <button class="cfg-btn" onclick="openOnectaModal()" title="Configurer Onecta">⚙️</button>
+          </div>
         </div>
         <button class="pac-card-btn" id="pacPowerfulBtn" onclick="togglePacPowerful()">
           <div class="pac-left">
             <div class="pac-icon-wrap">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
             </div>
             <div style="min-width:0">
               <span class="pac-title">Mode Puissant ECS</span>
@@ -600,10 +624,11 @@
             <span id="pacPowerfulState">ARRÊT</span>
           </div>
         </button>
+        <div class="status-msg" id="onectaStatus">⚙️ pour lier la PAC Onecta</div>
       </div>
 
       <div class="shutter-block">
-        <div class="card-title" style="margin-bottom:4px">
+        <div class="card-title" style="margin-bottom:6px">
           <span>Volet Roulant séjour</span>
           <button class="cfg-btn" onclick="configureShelly()" title="Configurer IP">⚙️</button>
         </div>
@@ -633,7 +658,7 @@
       </div>
     </div>
 
-    <!-- ONGLET BOURSE (1/2) : ACTION AIR LIQUIDE -->
+    <!-- ==================== 5. ACTION AIR LIQUIDE ==================== -->
     <div class="card" data-group="fin">
       <div class="card-title">
         <span>Euronext Paris</span>
@@ -673,7 +698,7 @@
       </div>
     </div>
 
-    <!-- ONGLET BOURSE (2/2) : BITCOIN -->
+    <!-- ==================== 6. BITCOIN ==================== -->
     <div class="card" data-group="fin">
       <div class="card-title">
         <span>Crypto • Temps réel</span>
@@ -713,7 +738,7 @@
       </div>
     </div>
 
-    <!-- ONGLET MAISON (2/2) : RADAR WINDY RECADRÉ SANS LOGO -->
+    <!-- ==================== 7. RADAR WINDY RECADRÉ SANS ROGNER PLAY / + ==================== -->
     <div class="card card-radar" data-group="home">
       <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
       <div class="radar-native-wrap">
@@ -725,7 +750,7 @@
 
   </div>
 
-  <!-- BARRE D'ONGLETS TACTILE -->
+  <!-- BARRE D'ONGLETS TACTILE (MODE PORTRAIT UNIQUEMENT) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="home" onclick="switchTab('home')">
       <span class="ico">🏠</span><span>Maison</span>
@@ -733,8 +758,11 @@
     <button class="nav-btn" data-target="meteo" onclick="switchTab('meteo')">
       <span class="ico">⛅</span><span>Météo</span>
     </button>
+    <button class="nav-btn" data-target="prev" onclick="switchTab('prev')">
+      <span class="ico">📅</span><span>Prévisions</span>
+    </button>
     <button class="nav-btn" data-target="domo" onclick="switchTab('domo')">
-      <span class="ico">❄️</span><span>Domotique</span>
+      <span class="ico">⚡</span><span>Domotique</span>
     </button>
     <button class="nav-btn" data-target="fin" onclick="switchTab('fin')">
       <span class="ico">📈</span><span>Bourse</span>
@@ -743,10 +771,10 @@
 
 </div>
 
-<!-- MODAL CONFIGURATION DAIKIN ONECTA -->
+<!-- MODAL CONFIGURATION DAIKIN ONECTA (PAC UNIQUEMENT) -->
 <div class="modal-backdrop" id="onectaModal">
   <div class="modal">
-    <h3>⚙️ Liaison Daikin Onecta</h3>
+    <h3>⚙️ Liaison PAC Daikin Onecta</h3>
     <p style="font-size:0.76rem;color:var(--muted);line-height:1.35">
       App sur <strong>developer.cloud.daikineurope.com</strong> • Redirect URI : <strong>https://localhost</strong>
     </p>
@@ -766,11 +794,7 @@
     </div>
 
     <div id="deviceMappingBox" style="margin-top:10px;display:none">
-      <label>Climatisation 1</label>
-      <select id="selAc0"></select>
-      <label>Climatisation 2</label>
-      <select id="selAc1"></select>
-      <label>PAC Air/Eau (Mode Puissant)</label>
+      <label>PAC Air/Eau (Ballon ECS / Mode Puissant)</label>
       <select id="selPac"></select>
     </div>
 
@@ -786,7 +810,7 @@
   const LAT = 43.5386;
   const LON = 1.3456;
   const REDIRECT_URI = 'https://localhost';
-  const TABS = ['home', 'meteo', 'domo', 'fin'];
+  const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
 
   function pick(arr, idx) {
     return arr ? Reflect.get(arr, idx) : undefined;
@@ -868,46 +892,21 @@
       + '<path d="M' + pts.join(' L') + '" fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
   }
 
-  // ==================== 1. HORLOGES & POUBELLE JAUNE ====================
-  function initAnalogClockFace() {
-    let ticksHtml = '';
-    let numsHtml = '';
-    for (let i = 0; i < 60; i++) {
-      const angle = (i * 6) * Math.PI / 180;
-      const isHour = i % 5 === 0;
-      const rIn = isHour ? 81 : 85;
-      ticksHtml += '<line x1="' + (100 + rIn * Math.sin(angle)).toFixed(1) + '" y1="' + (100 - rIn * Math.cos(angle)).toFixed(1) + '" x2="' + (100 + 89 * Math.sin(angle)).toFixed(1) + '" y2="' + (100 - 89 * Math.cos(angle)).toFixed(1) + '" stroke="' + (isHour ? '#9ca3af' : '#374151') + '" stroke-width="' + (isHour ? '2' : '1') + '"/>';
-    }
-    for (let n = 1; n <= 12; n++) {
-      const angle = (n * 30) * Math.PI / 180;
-      numsHtml += '<text x="' + (100 + 67 * Math.sin(angle)).toFixed(1) + '" y="' + (100 - 67 * Math.cos(angle)).toFixed(1) + '" fill="#f3f4f6" font-size="15" font-weight="600" text-anchor="middle" dy="0.36em">' + n + '</text>';
-    }
-    document.getElementById('clockTicks').innerHTML = ticksHtml;
-    document.getElementById('clockNumbers').innerHTML = numsHtml;
-  }
-
+  // ==================== 1. HORLOGE NUMÉRIQUE & POUBELLE JAUNE (10 DÉCEMBRE 2026) ====================
   function updateClockAndTrash() {
     const now = new Date();
     const h = now.getHours();
-    const m = now.getMinutes();
     const s = now.getSeconds();
 
     document.getElementById('hm').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     document.getElementById('sec').textContent = String(s).padStart(2, '0');
-    document.getElementById('fullDate').textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-
-    const hourDeg = ((h % 12) + m / 60 + s / 3600) * 30;
-    const minDeg = (m + s / 60) * 6;
-    const secDeg = s * 6;
-    document.getElementById('hourHand').setAttribute('transform', 'rotate(' + hourDeg + ' 100 100)');
-    document.getElementById('minHand').setAttribute('transform', 'rotate(' + minDeg + ' 100 100)');
-    document.getElementById('secHand').setAttribute('transform', 'rotate(' + secDeg + ' 100 100)');
+    document.getElementById('fullDate').textContent = now.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 
     const wf = document.getElementById('windowFrame');
     if (wf) wf.className = (h >= 7 && h < 19) ? 'window-frame' : 'window-frame night';
 
     const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const refUTC = Date.UTC(2026, 11, 10);
+    const refUTC = Date.UTC(2026, 11, 10); // Jeudi 10 décembre 2026
     const diffDays = Math.round((todayUTC - refUTC) / 86400000);
     const daysUntil = (14 - (((diffDays % 14) + 14) % 14)) % 14;
 
@@ -921,18 +920,18 @@
 
     if (daysUntil === 0) {
       card.className = 'trash-card trash-urgent';
-      main.textContent = 'Ramassage aujourd\'hui !';
-      sub.textContent = 'Bac jaune • ' + nextStr;
+      main.textContent = 'Bac aujourd\'hui';
+      sub.textContent = nextStr;
       pill.textContent = 'JOUR J';
     } else if (daysUntil === 1) {
       card.className = 'trash-card trash-urgent';
-      main.textContent = 'Sortir la poubelle ce soir !';
-      sub.textContent = 'Collecte demain (' + nextStr + ')';
-      pill.textContent = 'J-' + daysUntil;
+      main.textContent = 'Sortir ce soir !';
+      sub.textContent = nextStr;
+      pill.textContent = 'DEMAIN';
     } else {
       card.className = 'trash-card';
-      main.textContent = 'Bac jaune dans ' + daysUntil + ' jours';
-      sub.textContent = 'Prochaine : ' + nextStr;
+      main.textContent = 'Bac jaune';
+      sub.textContent = nextStr;
       pill.textContent = 'J-' + daysUntil;
     }
   }
@@ -943,10 +942,10 @@
     document.getElementById('appGrid').style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
   }, 60000);
 
-  // ==================== 2. MÉTÉO, PRÉVISIONS 4J & POLLENS ====================
-  function getWeatherInfo(code) {
-    if (code === 0) return { icon: '☀️', label: 'Dégagé' };
-    if (code === 1) return { icon: '🌤️', label: 'Peu nuageux' };
+  // ==================== 2. MÉTÉO, PRÉVISIONS MATIN/MIDI/SOIR & POLLENS 1 LIGNE ====================
+  function getWeatherInfo(code, isNight) {
+    if (code === 0) return { icon: isNight ? '🌙' : '☀️', label: 'Dégagé' };
+    if (code === 1) return { icon: isNight ? '🌙' : '🌤️', label: 'Peu nuageux' };
     if (code === 2) return { icon: '⛅', label: 'Part. nuageux' };
     if (code === 3) return { icon: '☁️', label: 'Couvert' };
     if (code <= 48) return { icon: '🌫️', label: 'Brouillard' };
@@ -963,11 +962,35 @@
     return pick(dirs, Math.round(((deg || 0) % 360) / 45) % 8);
   }
 
+  function extractSlotData(hourly, dateStr, hourStr, isNight) {
+    const target = dateStr + 'T' + hourStr + ':00';
+    const idx = hourly.time ? hourly.time.indexOf(target) : -1;
+    if (idx === -1) return { icon: '⛅', temp: '--', rain: 0 };
+    const code = pick(hourly.weather_code, idx);
+    const temp = Math.round(pick(hourly.temperature_2m, idx));
+    const rain = Math.round(pick(hourly.precipitation_probability, idx) || 0);
+    return {
+      icon: getWeatherInfo(code, isNight).icon,
+      temp: temp,
+      rain: rain
+    };
+  }
+
+  function renderSlotHtml(slot) {
+    const rainCls = slot.rain >= 20 ? 'mms-rain' : 'mms-rain dry';
+    return '<div class="mms-slot">'
+      + '<span class="mms-ico">' + slot.icon + '</span>'
+      + '<span class="mms-temp">' + slot.temp + '°</span>'
+      + '<span class="' + rainCls + '">💧' + slot.rain + '%</span>'
+      + '</div>';
+  }
+
   async function fetchWeather() {
     try {
       const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON
         + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
         + '&minutely_15=precipitation'
+        + '&hourly=temperature_2m,weather_code,precipitation_probability'
         + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
         + '&timezone=Europe%2FParis&forecast_days=5';
 
@@ -975,7 +998,8 @@
       const data = await res.json();
       const c = data.current;
       const d = data.daily;
-      const cur = getWeatherInfo(c.weather_code);
+      const hData = data.hourly;
+      const cur = getWeatherInfo(c.weather_code, false);
 
       document.getElementById('tempNow').textContent = Math.round(c.temperature_2m) + '°C';
       document.getElementById('tempFeels').textContent = 'Ressenti ' + Math.round(c.apparent_temperature) + '°C';
@@ -1014,38 +1038,37 @@
         return '<div class="rain-slot"><span class="rain-val">' + v.toFixed(1) + '</span><span style="color:var(--muted)">' + pick(labels, i) + '</span></div>';
       }).join('');
 
-      const mins = [1, 2, 3, 4].map(function(i) { return pick(d.temperature_2m_min, i); });
-      const maxs = [1, 2, 3, 4].map(function(i) { return pick(d.temperature_2m_max, i); });
-      const weekMin = Math.min.apply(null, mins);
-      const weekMax = Math.max.apply(null, maxs);
-      const weekSpan = (weekMax - weekMin) || 1;
-
-      let fHtml = '';
+      let mmsHtml = '';
       for (let i = 1; i <= 4; i++) {
-        const dDate = new Date(pick(d.time, i) + 'T12:00:00');
+        const dayStr = pick(d.time, i);
+        const dDate = new Date(dayStr + 'T12:00:00');
         const dName = i === 1 ? 'Demain' : dDate.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
-        const w = getWeatherInfo(pick(d.weather_code, i));
-        const windMax = Math.round(pick(d.wind_speed_10m_max, i) || 0);
-        const rainP = Math.round(pick(d.precipitation_probability_max, i) || 0);
         const tMin = Math.round(pick(d.temperature_2m_min, i));
         const tMax = Math.round(pick(d.temperature_2m_max, i));
+        const windMax = Math.round(pick(d.wind_speed_10m_max, i) || 0);
+        const windCls = windMax >= 45 ? 'mms-day-wind wind-strong' : 'mms-day-wind';
 
-        const leftPct = ((pick(d.temperature_2m_min, i) - weekMin) / weekSpan) * 100;
-        const widthPct = Math.max(14, ((pick(d.temperature_2m_max, i) - pick(d.temperature_2m_min, i)) / weekSpan) * 100);
-        const windCls = windMax >= 45 ? 'mini-badge wind-strong' : 'mini-badge';
+        const sMorning = extractSlotData(hData, dayStr, '09', false);
+        const sNoon    = extractSlotData(hData, dayStr, '14', false);
+        const sEvening = extractSlotData(hData, dayStr, '20', true);
 
-        fHtml += '<div class="forecast-row">'
-          + '<div class="day-col"><span class="day-name">' + dName + '</span><span class="day-cond">' + w.label + '</span></div>'
-          + '<span style="font-size:1.05rem;text-align:center">' + w.icon + '</span>'
-          + '<div class="f-badges"><span class="mini-badge">💧' + rainP + '%</span><span class="' + windCls + '">💨' + windMax + '</span></div>'
-          + '<div class="temp-range-wrap"><span class="t-min">' + tMin + '°</span><div class="t-bar-bg"><div class="t-bar-fill" style="left:' + leftPct.toFixed(0) + '%;width:' + widthPct.toFixed(0) + '%"></div></div><span class="t-max">' + tMax + '°</span></div>'
+        mmsHtml += '<div class="mms-row">'
+          + '<div class="mms-day">'
+          +   '<span class="mms-day-name">' + dName + '</span>'
+          +   '<span class="mms-day-extremes">' + tMin + '° / <strong>' + tMax + '°</strong></span>'
+          +   '<span class="' + windCls + '">💨 ' + windMax + ' km/h</span>'
+          + '</div>'
+          + renderSlotHtml(sMorning)
+          + renderSlotHtml(sNoon)
+          + renderSlotHtml(sEvening)
           + '</div>';
       }
-      document.getElementById('forecast4d').innerHTML = fHtml;
-      document.getElementById('syncStatus').textContent = '● À jour';
+      document.getElementById('forecastMms').innerHTML = mmsHtml;
+
+      document.getElementById('syncStatus').innerHTML = '●<span class="sync-txt"> À jour</span>';
       document.getElementById('syncStatus').style.color = 'var(--green)';
     } catch (e) {
-      document.getElementById('syncStatus').textContent = '⚠️ Hors ligne';
+      document.getElementById('syncStatus').innerHTML = '⚠️<span class="sync-txt"> Hors ligne</span>';
       document.getElementById('syncStatus').style.color = 'var(--orange)';
     }
   }
@@ -1063,22 +1086,22 @@
       if (aqi > 20) { label = 'Correct'; color = '#a3e635'; }
       if (aqi > 40) { label = 'Moyen'; color = '#facc15'; }
       if (aqi > 60) { label = 'Mauvais'; color = '#fb923c'; }
-      if (aqi > 80) { label = 'Très mauvais'; color = '#f87171'; }
-      badge.textContent = label + ' (' + aqi + ')';
+      if (aqi > 80) { label = 'Tr. mauvais'; color = '#f87171'; }
+      badge.textContent = 'Air ' + label + ' (' + aqi + ')';
       badge.style.background = color + '22';
       badge.style.color = color;
 
       const pollens = [
-        { name: 'Graminées', val: c.grass_pollen },
-        { name: 'Bouleau', val: c.birch_pollen },
-        { name: 'Aulne', val: c.alder_pollen },
-        { name: 'Ambroisie', val: c.ragweed_pollen }
+        { short: 'Gram.', val: c.grass_pollen },
+        { short: 'Boul.', val: c.birch_pollen },
+        { short: 'Aulne', val: c.alder_pollen },
+        { short: 'Ambr.', val: c.ragweed_pollen }
       ];
-      document.getElementById('pollenList').innerHTML = pollens.map(function(p) {
+      document.getElementById('pollenInline').innerHTML = pollens.map(function(p) {
         const v = p.val ? Math.round(p.val) : 0;
-        const lvl = v === 0 ? 'Nul' : v < 15 ? 'Faible' : v < 50 ? 'Modéré' : 'Élevé';
+        const lvl = v === 0 ? 'Nul' : v < 15 ? 'Bas' : v < 50 ? 'Mod.' : 'Fort';
         const col = v === 0 ? 'var(--muted)' : v < 15 ? 'var(--green)' : v < 50 ? 'var(--yellow)' : 'var(--red)';
-        return '<div class="pollen-item"><span>' + p.name + '</span><strong style="color:' + col + '">' + lvl + '</strong></div>';
+        return '<div class="p-chip"><span>' + p.short + '</span><strong style="color:' + col + '">' + lvl + '</strong></div>';
       }).join('');
     } catch (e) {}
   }
@@ -1087,7 +1110,7 @@
   const SHUTTER_DURATION_MS = 32000;
   let shPct = Number(localStorage.getItem('shutter_open_pct'));
   if (isNaN(shPct)) shPct = 100;
-  let shMove = 0; // +1 ouverture, -1 fermeture, 0 arrêt
+  let shMove = 0;
   let shTimer = null;
 
   function updateShutterUI() {
@@ -1114,27 +1137,15 @@
 
   function setShutterDirection(dir) {
     shMove = dir;
-    if (shTimer) {
-      clearInterval(shTimer);
-      shTimer = null;
-    }
+    if (shTimer) { clearInterval(shTimer); shTimer = null; }
     updateShutterUI();
 
     if (shMove !== 0) {
       const stepPct = (100 / (SHUTTER_DURATION_MS / 100)) * shMove;
       shTimer = setInterval(function() {
         shPct += stepPct;
-        if (shPct >= 100) {
-          shPct = 100;
-          shMove = 0;
-          clearInterval(shTimer);
-          shTimer = null;
-        } else if (shPct <= 0) {
-          shPct = 0;
-          shMove = 0;
-          clearInterval(shTimer);
-          shTimer = null;
-        }
+        if (shPct >= 100) { shPct = 100; shMove = 0; clearInterval(shTimer); shTimer = null; }
+        else if (shPct <= 0) { shPct = 0; shMove = 0; clearInterval(shTimer); shTimer = null; }
         localStorage.setItem('shutter_open_pct', String(Math.round(shPct)));
         updateShutterUI();
       }, 100);
@@ -1172,7 +1183,7 @@
     }
   }
 
-  // ==================== 4. AIR LIQUIDE (ROBUSTE MOBILE) & BITCOIN ====================
+  // ==================== 4. AIR LIQUIDE (ANTI-CACHE 15m) & BITCOIN ====================
   async function fetchWithTimeout(url, ms) {
     const ctrl = new AbortController();
     const timer = setTimeout(function() { ctrl.abort(); }, ms);
@@ -1186,29 +1197,43 @@
   }
 
   async function fetchYahooChart(symbol) {
-    const u1 = 'https://query1.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=1h&range=5d&includePrePost=false';
-    const u2 = 'https://query2.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=1h&range=5d&includePrePost=false';
+    const bust = Date.now();
+    // Intervalle 15m + anti-cache directement dans l'URL Yahoo pour contourner le cache des proxys
+    const u1 = 'https://query1.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=15m&range=5d&includePrePost=false&_ts=' + bust;
+    const u2 = 'https://query2.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=15m&range=5d&includePrePost=false&_ts=' + bust;
+
+    const now = new Date();
+    const day = now.getDay();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const isEuronextOpen = day >= 1 && day <= 5 && mins >= 540 && mins <= 1065;
 
     const strategies = [
       async function() {
-        const r = await fetchWithTimeout('./ai.json?t=' + Date.now(), 3000);
+        const r = await fetchWithTimeout('./ai.json?t=' + bust, 2500);
+        const j = await r.json();
+        const res = j && j.chart && j.chart.result ? pick(j.chart.result, 0) : null;
+        // Si la bourse est ouverte et que ai.json a plus de 25 min, on passe aux relais direct
+        if (res && res.meta && isEuronextOpen) {
+          const ageSec = (Date.now() / 1000) - (res.meta.regularMarketTime || 0);
+          if (ageSec > 1500) throw new Error('ai.json périmé');
+        }
+        return j;
+      },
+      async function() {
+        const r = await fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u2), 5000);
         return await r.json();
       },
       async function() {
-        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(u1), 4500);
+        const r = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(u1), 5000);
+        return await r.json();
+      },
+      async function() {
+        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(u2), 5500);
         const wrap = await r.json();
         return JSON.parse(wrap.contents);
       },
       async function() {
-        const r = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(u2), 4500);
-        return await r.json();
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(u1), 4500);
-        return await r.json();
-      },
-      async function() {
-        const r = await fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + u2, 4500);
+        const r = await fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(u1), 5000);
         return await r.json();
       }
     ];
@@ -1241,8 +1266,8 @@
     chgEl.textContent = (isUp ? '+' : '') + pct.toFixed(2) + ' %';
     chgEl.className = 'fin-change ' + (isUp ? 'chg-up' : 'chg-down');
 
-    const dayLow = meta.regularMarketDayLow || Math.min.apply(null, closes.slice(-8));
-    const dayHigh = meta.regularMarketDayHigh || Math.max.apply(null, closes.slice(-8));
+    const dayLow = meta.regularMarketDayLow || Math.min.apply(null, closes.slice(-26));
+    const dayHigh = meta.regularMarketDayHigh || Math.max.apply(null, closes.slice(-26));
     document.getElementById('aiLow').textContent = Number(dayLow).toFixed(2) + ' €';
     document.getElementById('aiHigh').textContent = Number(dayHigh).toFixed(2) + ' €';
     document.getElementById('aiPrev').textContent = Number(prev).toFixed(2) + ' €';
@@ -1254,21 +1279,27 @@
       renderSparkline('aiSpark', closes, isUp);
     }
 
+    const quoteTime = meta.regularMarketTime
+      ? new Date(meta.regularMarketTime * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      : '';
+
     const stEl = document.getElementById('aiMarketState');
     if (fromCache) {
-      stEl.textContent = '● Cache';
+      stEl.textContent = '● Cache ' + quoteTime;
       stEl.style.color = 'var(--yellow)';
     } else {
       const now = new Date();
       const day = now.getDay();
       const mins = now.getHours() * 60 + now.getMinutes();
-      const isOpen = day >= 1 && day <= 5 && mins >= 540 && mins <= 1050;
-      stEl.textContent = isOpen ? '● Ouvert' : '● Fermé';
+      const isOpen = day >= 1 && day <= 5 && mins >= 540 && mins <= 1055;
+      stEl.textContent = (isOpen ? '● ' : '● Fermé ') + quoteTime;
       stEl.style.color = isOpen ? 'var(--green)' : 'var(--muted)';
     }
   }
 
   async function fetchAirLiquide() {
+    const stEl = document.getElementById('aiMarketState');
+    if (stEl) stEl.textContent = '● Maj...';
     const cached = localStorage.getItem('ai_last_quote');
     if (cached && document.getElementById('aiPrice').textContent.indexOf('--') !== -1) {
       try { renderAirLiquideData(JSON.parse(cached), true); } catch (e) {}
@@ -1278,7 +1309,11 @@
       localStorage.setItem('ai_last_quote', JSON.stringify(res));
       renderAirLiquideData(res, false);
     } catch (e) {
-      if (!cached) document.getElementById('aiMarketState').textContent = '⚠️ Indispo';
+      if (cached) {
+        try { renderAirLiquideData(JSON.parse(cached), true); } catch (err) {}
+      } else if (stEl) {
+        stEl.textContent = '⚠️ Indispo';
+      }
     }
   }
 
@@ -1324,14 +1359,9 @@
     }
   }
 
-  // ==================== 5. DAIKIN ONECTA ====================
-  const acState = [
-    { power: 'off', mode: 'heating', target: 20.0 },
-    { power: 'off', mode: 'heating', target: 20.0 }
-  ];
+  // ==================== 5. DAIKIN ONECTA (PAC AIR/EAU UNIQUEMENT) ====================
   let pacPowerful = 'off';
   let tokenLock = null;
-  let discoveredPoints = [];
 
   function openOnectaApp() {
     window.location.href = 'intent://#Intent;package=eu.daikin.remoapp;end';
@@ -1425,52 +1455,31 @@
       headers: { Authorization: 'Bearer ' + token }
     });
     const devices = await res.json();
-    discoveredPoints = [];
+    const discoveredPoints = [];
     devices.forEach(function(dev) {
       (dev.managementPoints || []).forEach(function(mp) {
-        if (mp.managementPointType === 'climateControl' || mp.managementPointType === 'domesticHotWaterTank') {
+        if (mp.managementPointType === 'domesticHotWaterTank' || mp.managementPointType === 'climateControl') {
           const mpName = mp.name && mp.name.value ? mp.name.value : (dev.deviceModel || 'Unité Daikin');
           discoveredPoints.push({ key: dev.id + '|' + mp.embeddedId, label: mpName + ' (' + mp.embeddedId + ')', type: mp.managementPointType });
         }
       });
     });
 
-    const acList = discoveredPoints.filter(function(p) { return p.type === 'climateControl'; });
-    const acOpts = acList.map(function(p) { return '<option value="' + p.key + '">' + p.label + '</option>'; }).join('');
     const pacOpts = discoveredPoints.map(function(p) { return '<option value="' + p.key + '">' + p.label + '</option>'; }).join('');
-    document.getElementById('selAc0').innerHTML = acOpts;
-    document.getElementById('selAc1').innerHTML = acOpts;
     document.getElementById('selPac').innerHTML = pacOpts;
 
-    if (acList.length > 1) document.getElementById('selAc1').value = pick(acList, 1).key;
     const dhw = discoveredPoints.find(function(p) { return p.type === 'domesticHotWaterTank'; });
     if (dhw) document.getElementById('selPac').value = dhw.key;
 
     document.getElementById('deviceMappingBox').style.display = 'block';
-    document.getElementById('modalMsg').textContent = '✅ Choisis tes unités puis clique sur Enregistrer.';
+    document.getElementById('modalMsg').textContent = '✅ Sélectionne ta PAC puis clique sur Enregistrer.';
   }
 
   function saveOnectaMapping() {
-    const ac0 = document.getElementById('selAc0').value;
-    const ac1 = document.getElementById('selAc1').value;
     const pac = document.getElementById('selPac').value;
-    if (ac0) localStorage.setItem('dk_map_ac0', ac0);
-    if (ac1) localStorage.setItem('dk_map_ac1', ac1);
     if (pac) localStorage.setItem('dk_map_pac', pac);
     closeOnectaModal();
     refreshOnectaStates();
-  }
-
-  function renderAcUnit(idx) {
-    const st = pick(acState, idx);
-    const pBtn = document.getElementById('ac' + idx + 'Power');
-    pBtn.textContent = st.power === 'on' ? 'ON' : 'OFF';
-    pBtn.className = st.power === 'on' ? 'power-pill power-on' : 'power-pill';
-    ['heating', 'cooling', 'auto', 'dry'].forEach(function(m) {
-      const b = document.getElementById('ac' + idx + '_' + m);
-      if (b) b.className = st.mode === m ? 'mode-btn mode-active' : 'mode-btn';
-    });
-    document.getElementById('ac' + idx + 'Target').textContent = st.target.toFixed(1) + ' °C';
   }
 
   function renderPacBtn() {
@@ -1490,30 +1499,6 @@
         headers: { Authorization: 'Bearer ' + token }
       });
       const devices = await res.json();
-
-      [0, 1].forEach(function(idx) {
-        const map = localStorage.getItem('dk_map_ac' + idx);
-        if (!map) return;
-        const parts = map.split('|');
-        const dev = devices.find(function(d) { return d.id === pick(parts, 0); });
-        const mp = dev && dev.managementPoints ? dev.managementPoints.find(function(m) { return m.embeddedId === pick(parts, 1); }) : null;
-        if (!mp) return;
-
-        if (mp.name && mp.name.value) document.getElementById('ac' + idx + 'Name').textContent = mp.name.value;
-        const roomT = mp.sensoryData && mp.sensoryData.value && mp.sensoryData.value.roomTemperature ? mp.sensoryData.value.roomTemperature.value : undefined;
-        if (roomT !== undefined) document.getElementById('ac' + idx + 'Room').textContent = '(' + Number(roomT).toFixed(1) + '°C)';
-
-        const st = pick(acState, idx);
-        st.power = (mp.onOffMode && mp.onOffMode.value) ? mp.onOffMode.value : 'off';
-        st.mode = (mp.operationMode && mp.operationMode.value) ? mp.operationMode.value : 'heating';
-        const validModes = ['heating', 'cooling', 'auto'];
-        const modeKey = validModes.indexOf(st.mode) !== -1 ? st.mode : 'heating';
-        const opModes = (mp.temperatureControl && mp.temperatureControl.value) ? mp.temperatureControl.value.operationModes : null;
-        const modeObj = opModes ? Reflect.get(opModes, modeKey) : null;
-        const setp = (modeObj && modeObj.setpoints && modeObj.setpoints.roomTemperature) ? modeObj.setpoints.roomTemperature.value : undefined;
-        if (setp !== undefined) st.target = Math.round(setp * 2) / 2;
-        renderAcUnit(idx);
-      });
 
       const pacMap = localStorage.getItem('dk_map_pac');
       if (pacMap) {
@@ -1556,35 +1541,6 @@
     }
   }
 
-  async function toggleAcPower(idx) {
-    const st = pick(acState, idx);
-    const next = st.power === 'on' ? 'off' : 'on';
-    if (await patchDaikin('dk_map_ac' + idx, 'onOffMode', { value: next })) {
-      st.power = next;
-      renderAcUnit(idx);
-    }
-  }
-
-  async function setAcMode(idx, mode) {
-    const st = pick(acState, idx);
-    if (await patchDaikin('dk_map_ac' + idx, 'operationMode', { value: mode })) {
-      st.mode = mode;
-      renderAcUnit(idx);
-    }
-  }
-
-  async function stepAcTemp(idx, delta) {
-    const st = pick(acState, idx);
-    const validModes = ['heating', 'cooling', 'auto'];
-    const modeKey = validModes.indexOf(st.mode) !== -1 ? st.mode : 'heating';
-    const nextTemp = Math.round((st.target + delta) * 2) / 2;
-    const payload = { value: nextTemp, path: '/operationModes/' + modeKey + '/setpoints/roomTemperature' };
-    if (await patchDaikin('dk_map_ac' + idx, 'temperatureControl', payload)) {
-      st.target = nextTemp;
-      renderAcUnit(idx);
-    }
-  }
-
   async function togglePacPowerful() {
     const next = pacPowerful === 'on' ? 'off' : 'on';
     if (await patchDaikin('dk_map_pac', 'powerfulMode', { value: next })) {
@@ -1597,12 +1553,9 @@
   const savedTab = localStorage.getItem('mi10_active_tab');
   if (savedTab && TABS.indexOf(savedTab) !== -1) switchTab(savedTab);
 
-  initAnalogClockFace();
   updateClockAndTrash();
   updateShellyStatusText();
   updateShutterUI();
-  renderAcUnit(0);
-  renderAcUnit(1);
   renderPacBtn();
 
   fetchWeather();
