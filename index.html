@@ -374,14 +374,7 @@
     border: 1px solid var(--border);
     background: #080a0f;
   }
-  .radar-crop-frame {
-    position: absolute;
-    top: -42px;               /* Masque uniquement le logo Windy.com en haut */
-    left: 0;                  /* Aucun rognage gauche : bouton Play intact */
-    width: 100%;              /* Aucun rognage droit : boutons + / - intacts */
-    height: calc(100% + 42px);/* Conserve la marge basse native de la barre Play */
-    border: 0;
-  }
+  .radar-crop-frame
 
   /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 20 FRACTIONS SUR MESURE) ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
@@ -393,15 +386,15 @@
        Ligne 2 : PAC/Volet (5) + Air Liquide (5) + Bitcoin (5) + Radar (5) = 25% chacun */
     .grid {
       display: grid;
-      grid-template-columns: repeat(20, minmax(0, 1fr));
+      grid-template-columns: repeat(24, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 5px;
     }
 
-    .card { display: flex !important; padding: 6px 7px; border-radius: 11px; grid-column: span 5; }
-    .card-clock { grid-column: span 3; padding: 6px 5px; }
-    .card-today { grid-column: span 7; }
-    .card-forecast-wide { grid-column: span 10; }
+    .card { display: flex !important; padding: 6px 7px; border-radius: 11px; grid-column: span 6; }
+    .card-clock { grid-column: span 3; padding: 5px 4px; }
+    .card-today { grid-column: span 9; }
+    .card-forecast-wide { grid-column: span 12; }
 
     .card-title { font-size: 0.56rem; margin-bottom: 3px; }
     .cfg-btn { font-size: 0.62rem; padding: 1px 4px; }
@@ -410,9 +403,9 @@
     .card-clock .card-title { font-size: 0.5rem; gap: 2px; }
     .city-zip { display: none; }
     .sync-txt { display: none; }
-    .time { font-size: 1.42rem; letter-spacing: -1px; }
-    .sec { font-size: 0.68rem; margin-left: 2px; }
-    .date { font-size: 0.54rem; margin-top: 2px; }
+    .time { font-size: 1.22rem; letter-spacing: -1px; }
+    .sec { font-size: 0.6rem; margin-left: 1px; }
+    .date { font-size: 0.5rem; margin-top: 2px; }
 
     .trash-card {
       flex-direction: column;
@@ -724,8 +717,8 @@
     <div class="card card-radar" data-group="home">
       <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
       <div class="radar-native-wrap">
-        <iframe class="radar-crop-frame"
-          src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=9&overlay=radar&product=radar&level=surface&lat=43.539&lon=1.346&message=true"
+        <iframe class="radar-embed-clean"
+          src="https://www.meteoblue.com/fr/meteo/cartes/widget/cugnaux_france_3022245?windAnimation=0&gust=0&satellite=0&cloudsAndPrecipitation=1&temperature=0&sunshine=0&extremeForecastIndex=0&geoloc=fixed&tempunit=C&windunit=km%252Fh&lengthunit=metric&zoom=8&autowidth=auto#coords=8.5/43.539/1.346&map=radar~hourly~auto~sfc~none"
           loading="lazy"></iframe>
       </div>
     </div>
