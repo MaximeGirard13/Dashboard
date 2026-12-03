@@ -658,43 +658,25 @@
       </div>
     </div>
 
-    <!-- ==================== 5. ACTION AIR LIQUIDE ==================== -->
-    <div class="card" data-group="fin">
-      <div class="card-title">
-        <span>Euronext Paris</span>
-        <div>
-          <span id="aiMarketState">● --</span>
-          <button class="cfg-btn" onclick="fetchAirLiquide()" title="Actualiser">🔄</button>
-        </div>
-      </div>
-
-      <div class="fin-top">
-        <div class="fin-brand">
-          <div class="fin-logo logo-ai">AI</div>
-          <div style="min-width:0">
-            <div class="fin-name">Air Liquide</div>
-            <div class="fin-ticker">EPA : AI.PA • Action</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="fin-price-row">
-        <div class="fin-price" id="aiPrice">--,-- €</div>
-        <div class="fin-change chg-up" id="aiChange">-- %</div>
-      </div>
-
-      <div class="spark-box">
-        <svg class="spark-svg" id="aiSpark" viewBox="0 0 260 70" preserveAspectRatio="none"></svg>
-        <div class="spark-caption">
-          <span>Tendance 5 jours</span>
-          <span id="aiRange5d">-- € / -- €</span>
-        </div>
-      </div>
-
-      <div class="fin-stats">
-        <div class="fin-stat">Bas j.<strong id="aiLow">-- €</strong></div>
-        <div class="fin-stat">Haut j.<strong id="aiHigh">-- €</strong></div>
-        <div class="fin-stat">Veille<strong id="aiPrev">-- €</strong></div>
+    <!-- ==================== 5. ACTION AIR LIQUIDE (TRADINGVIEW NATIF) ==================== -->
+    <div class="card" data-group="fin" style="padding:6px">
+      <div class="tradingview-widget-container" style="width:100%;height:100%;border-radius:10px;overflow:hidden">
+        <div class="tradingview-widget-container__widget" style="width:100%;height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+        {
+          "symbol": "EURONEXT:AI",
+          "width": "100%",
+          "height": "100%",
+          "locale": "fr",
+          "dateRange": "1D",
+          "colorTheme": "dark",
+          "isTransparent": true,
+          "autosize": true,
+          "largeChartUrl": "",
+          "chartOnly": false,
+          "noTimeScale": false
+        }
+        </script>
       </div>
     </div>
 
@@ -1561,12 +1543,10 @@
   fetchWeather();
   fetchAirAndPollen();
   fetchBitcoin();
-  fetchAirLiquide();
   refreshOnectaStates();
 
   setInterval(updateClockAndTrash, 1000);
   setInterval(fetchBitcoin, 60 * 1000);
-  setInterval(fetchAirLiquide, 5 * 60 * 1000);
   setInterval(fetchWeather, 10 * 60 * 1000);
   setInterval(fetchAirAndPollen, 30 * 60 * 1000);
   setInterval(refreshOnectaStates, 20 * 60 * 1000);
