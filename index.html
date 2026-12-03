@@ -907,7 +907,7 @@
     if (wf) wf.className = (h >= 7 && h < 19) ? 'window-frame' : 'window-frame night';
 
     const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const refUTC = Date.UTC(2026, 11, 3);
+    const refUTC = Date.UTC(2026, 11, 10);
     const diffDays = Math.round((todayUTC - refUTC) / 86400000);
     const daysUntil = (14 - (((diffDays % 14) + 14) % 14)) % 14;
 
