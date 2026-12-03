@@ -20,6 +20,7 @@
     --orange: #fb923c;
     --green: #4ade80;
     --red: #f87171;
+    --pink: #f472b6;
   }
 
   * {
@@ -81,9 +82,6 @@
   .app-shell[data-tab="fin"] .card[data-group="fin"] {
     display: flex;
   }
-
-  .app-shell[data-tab="home"] .card-clock { flex: 0.72; }
-  .app-shell[data-tab="home"] .card-radar { flex: 1.28; }
 
   .bottom-nav {
     display: grid;
@@ -302,43 +300,101 @@
   }
   .p-chip span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 4 : PAC AIR/EAU & VOLET ANIMÉ ==================== */
-  .pac-card-btn { width: 100%; padding: 12px 13px; border-radius: 13px; border: 1.5px solid rgba(251, 146, 60, 0.45); background: linear-gradient(135deg, rgba(251, 146, 60, 0.14), rgba(22, 25, 36, 0.95)); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; flex-shrink: 0; }
-  .pac-card-btn:active { transform: scale(0.98); }
-  .pac-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .pac-icon-wrap { width: 38px; height: 38px; border-radius: 10px; background: rgba(251, 146, 60, 0.2); border: 1px solid rgba(251, 146, 60, 0.45); color: var(--orange); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .pac-title { font-size: 0.92rem; font-weight: 700; color: var(--text); display: block; white-space: nowrap; }
-  .pac-sub { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pac-pill { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #0c0e14; border: 1px solid var(--border); font-size: 0.74rem; font-weight: 800; color: var(--muted); flex-shrink: 0; }
-  .pac-dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5563; }
-  .pac-active { border-color: var(--orange); background: linear-gradient(135deg, rgba(251, 146, 60, 0.32), rgba(60, 28, 10, 0.9)); box-shadow: 0 0 14px rgba(251, 146, 60, 0.22); }
-  .pac-active .pac-pill { border-color: var(--orange); color: #ffedd5; background: rgba(251, 146, 60, 0.25); }
-  .pac-active .pac-dot { background: var(--orange); box-shadow: 0 0 6px var(--orange); animation: pulse 1.2s infinite; }
-
-  .shutter-block { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; margin-top: 12px; }
-  .shutter-stage-wrap { display: flex; align-items: center; gap: 14px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; flex: 1; min-height: 0; margin-bottom: 10px; }
-  .window-frame { width: 82px; height: 74px; border: 3px solid #374151; border-radius: 7px; position: relative; overflow: hidden; flex-shrink: 0; background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #166534 72%, #14532d 100%); }
+  /* ==================== CARTE 4 : VOLET RÉDUIT AVEC JAUGE VERTICALE 0-100% ==================== */
+  .shutter-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    min-height: 0;
+  }
+  .shutter-stage-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 7px 8px;
+    flex: 1;
+    min-height: 0;
+    margin-bottom: 6px;
+  }
+  .window-frame {
+    width: 56px;
+    height: 100%;
+    min-height: 46px;
+    border: 2.5px solid #374151;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #166534 72%, #14532d 100%);
+  }
   .window-frame.night { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 75%, #090d16 75%, #090d16 100%); }
-  .window-sun { position: absolute; top: 8px; right: 10px; width: 12px; height: 12px; border-radius: 50%; background: #fde047; box-shadow: 0 0 6px #fde047; }
-  .window-frame.night .window-sun { background: #e2e8f0; box-shadow: 0 0 5px #e2e8f0; }
+  .window-sun { position: absolute; top: 6px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #fde047; box-shadow: 0 0 5px #fde047; }
+  .window-frame.night .window-sun { background: #e2e8f0; box-shadow: 0 0 4px #e2e8f0; }
   .window-panes { position: absolute; inset: 0; border-right: 2px solid rgba(55, 65, 81, 0.65); width: 50%; pointer-events: none; z-index: 2; }
-  .shutter-hood { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #4b5563; z-index: 4; }
-  .shutter-curtain { position: absolute; top: 6px; left: 0; right: 0; height: 0%; max-height: calc(100% - 6px); background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 5px, #1e293b 5px, #1e293b 7px); border-bottom: 2px solid #94a3b8; z-index: 3; }
-  .shutter-curtain.moving { background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 5px, #38bdf8 5px, #1e293b 7px); }
-  .shutter-meta { flex: 1; min-width: 0; }
-  .shutter-state-label { font-size: 0.96rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .shutter-pct-bar { width: 100%; height: 8px; background: #0c0e14; border-radius: 999px; margin: 8px 0 5px; overflow: hidden; }
-  .shutter-pct-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.1s linear; }
-  .shutter-sub { font-size: 0.8rem; color: var(--muted); }
+  .shutter-hood { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: #4b5563; z-index: 4; }
+  .shutter-curtain { position: absolute; top: 5px; left: 0; right: 0; height: 0%; max-height: calc(100% - 5px); background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 4px, #1e293b 4px, #1e293b 6px); border-bottom: 2px solid #94a3b8; z-index: 3; }
+  .shutter-curtain.moving { background: repeating-linear-gradient(180deg, #64748b 0px, #64748b 4px, #38bdf8 4px, #1e293b 6px); }
 
-  .shelly-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex-shrink: 0; }
-  .btn { border: 1px solid var(--border); border-radius: 11px; padding: 13px 6px; font-size: 0.9rem; font-weight: 700; color: var(--text); background: #1b202b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .shutter-meta {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .shutter-state-label { font-size: 0.78rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shutter-pct-num { font-size: 1.05rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .shutter-sub { font-size: 0.65rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Barre de progression verticale 0 - 100% */
+  .v-gauge-col {
+    height: 100%;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 1px 2px;
+  }
+  .v-gauge-mark { font-size: 0.52rem; font-weight: 700; color: var(--muted); line-height: 1; }
+  .v-gauge-track {
+    position: relative;
+    width: 10px;
+    flex: 1;
+    min-height: 30px;
+    background: #0c0e14;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .v-gauge-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(180deg, var(--green), var(--accent));
+    border-radius: 999px;
+    transition: height 0.1s linear;
+  }
+
+  .shelly-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+  .btn { border: 1px solid var(--border); border-radius: 10px; padding: 9px 4px; font-size: 0.8rem; font-weight: 700; color: var(--text); background: #1b202b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; }
   .btn:active { transform: scale(0.96); background: #2d3548; }
   .btn-open { border-color: rgba(74, 222, 128, 0.6); color: var(--green); }
   .btn-stop { border-color: rgba(250, 204, 21, 0.6); color: var(--yellow); }
   .btn-close { border-color: rgba(56, 189, 248, 0.6); color: var(--accent); }
 
-  .status-msg { font-size: 0.72rem; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .status-msg { font-size: 0.68rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 
   /* ==================== CARTES 5 & 6 : FINANCE ==================== */
   .fin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
@@ -362,36 +418,67 @@
   .fin-stat { background: var(--card-soft); border-radius: 8px; padding: 5px 7px; font-size: 0.66rem; color: var(--muted); min-width: 0; }
   .fin-stat strong { display: block; color: var(--text); font-size: 0.78rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== CARTE 7 : METEOBLUE RADAR PLEIN CADRE ==================== */
-  .radar-native-wrap {
-    flex: 1;
-    width: 100%;
-    min-height: 0;
+  /* ==================== CARTE 7 : AGENDA ANNIVERSAIRES ==================== */
+  .bday-hero {
+    flex-shrink: 0;
+    padding: 8px 10px;
     border-radius: 11px;
-    overflow: hidden;
-    position: relative;
-    border: 1px solid var(--border);
-    background: #080a0f;
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.14), rgba(22, 25, 36, 0.96));
+    border: 1px solid rgba(244, 114, 182, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 9px;
   }
-  .radar-embed-clean {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: calc(100% + 28px); /* Masque le petit pied de page pour laisser toute la place à la carte */
-    border: 0;
-    display: block;
-    filter: contrast(1.18) saturate(1.25); /* Renforce la lisibilité des routes, villes et pluies */
+  .bday-hero.bday-today {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.25), rgba(250, 204, 21, 0.22));
+    border: 1.5px solid var(--yellow);
+    animation: pulse 2s infinite;
+  }
+  .bday-hero.bday-soon {
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(22, 25, 36, 0.96));
+    border-color: var(--orange);
+  }
+  .bday-ico {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: rgba(244, 114, 182, 0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; flex-shrink: 0;
+  }
+  .bday-hero-info { flex: 1; min-width: 0; }
+  .bday-hero-kicker { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pink); font-weight: 700; }
+  .bday-today .bday-hero-kicker { color: var(--yellow); }
+  .bday-hero-name { font-size: 0.88rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bday-hero-date { font-size: 0.68rem; color: var(--muted); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bday-pill { padding: 3px 7px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; background: rgba(244, 114, 182, 0.2); color: var(--pink); flex-shrink: 0; }
+  .bday-today .bday-pill { background: var(--yellow); color: #111318; }
+  .bday-soon .bday-pill { background: rgba(251, 146, 60, 0.25); color: var(--orange); }
+
+  .bday-list {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: space-evenly;
+    gap: 4px; margin-top: 6px; overflow: hidden;
+  }
+  .bday-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: var(--card-soft); border-radius: 8px; padding: 5px 8px; font-size: 0.74rem; min-height: 0;
+  }
+  .bday-row-left { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 6px; }
+  .bday-row-name { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bday-row-date { font-size: 0.65rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .bday-row-tag { font-size: 0.64rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: #0c0e14; color: var(--accent); flex-shrink: 0; }
+  .bday-empty {
+    flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 0.72rem; color: var(--muted); padding: 8px; background: var(--card-soft);
+    border-radius: 9px; margin-top: 6px; line-height: 1.35;
   }
 
-  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 24 FRACTIONS SUR MESURE) ==================== */
+  /* ==================== MODE PAYSAGE MI 10 LITE (GRILLE 24 FRACTIONS) ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)); gap: 0; }
     .bottom-nav { display: none !important; }
 
-    /* Grille sur 24 unités :
-       Ligne 1 : Horloge (3 = 12,5%) + Météo (9 = 37,5%) + Prévisions (12 = 50%)
-       Ligne 2 : PAC/Volet (6) + Air Liquide (6) + Bitcoin (6) + Radar (6) = 25% chacun */
+    /* Ligne 1 (24 unités) : Horloge (3) + Météo (9) + Prévisions (12)
+       Ligne 2 (24 unités) : Volet (5) + Air Liquide (6) + Bitcoin (6) + Anniversaires (7) */
     .grid {
       display: grid;
       grid-template-columns: repeat(24, minmax(0, 1fr));
@@ -403,53 +490,38 @@
     .card-clock { grid-column: span 3; padding: 5px 4px; }
     .card-today { grid-column: span 9; }
     .card-forecast-wide { grid-column: span 12; }
+    .card-shutter { grid-column: span 5; }
+    .card-bday { grid-column: span 7; }
 
-    .card-title { font-size: 0.56rem; margin-bottom: 3px; }
-    .cfg-btn { font-size: 0.62rem; padding: 1px 4px; }
+    .card-title { font-size: 0.55rem; margin-bottom: 3px; }
+    .cfg-btn { font-size: 0.6rem; padding: 1px 4px; }
 
-    /* Carte 1 compacte (Horloge numérique + Poubelle) */
-    .card-clock .card-title { font-size: 0.5rem; gap: 2px; }
-    .city-zip { display: none; }
-    .sync-txt { display: none; }
-    .time { font-size: 1.22rem; letter-spacing: -1px; }
-    .sec { font-size: 0.6rem; margin-left: 1px; }
+    /* Carte 1 */
+    .city-zip, .sync-txt, .trash-icon-box, .trash-kicker { display: none; }
+    .time { font-size: 1.2rem; letter-spacing: -1px; }
+    .sec { font-size: 0.58rem; margin-left: 1px; }
     .date { font-size: 0.5rem; margin-top: 2px; }
-
-    .trash-card {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 4px 4px;
-      gap: 2px;
-      margin-top: 3px;
-      border-radius: 8px;
-    }
-    .trash-icon-box { display: none; }
-    .trash-kicker { display: none; }
+    .trash-card { flex-direction: column; align-items: center; text-align: center; padding: 4px; gap: 2px; margin-top: 3px; border-radius: 8px; }
     .trash-info { width: 100%; }
-    .trash-main { font-size: 0.56rem; }
-    .trash-sub { font-size: 0.49rem; }
-    .trash-pill { font-size: 0.52rem; padding: 1px 6px; margin-top: 1px; }
+    .trash-main { font-size: 0.55rem; }
+    .trash-sub { font-size: 0.48rem; }
+    .trash-pill { font-size: 0.5rem; padding: 1px 6px; }
 
-    /* Carte 2 élargie (Météo & Pluie 1h sur 37,5% de la largeur) */
+    /* Carte 2 */
     .today-main { padding: 4px 8px; border-radius: 8px; }
-    .temp-now { font-size: 1.32rem; }
-    .temp-feels, .temp-hi-lo, .weather-desc { font-size: 0.56rem; margin-top: 0; }
-    .weather-emoji { font-size: 1.35rem; }
-    .metrics-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      margin: 3px 0;
-    }
+    .temp-now { font-size: 1.3rem; }
+    .temp-feels, .temp-hi-lo, .weather-desc { font-size: 0.55rem; margin-top: 0; }
+    .weather-emoji { font-size: 1.32rem; }
+    .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 3px 0; }
     .metric-pill { padding: 3px 5px; font-size: 0.52rem; border-radius: 6px; text-align: center; align-items: center; }
-    .metric-pill strong { font-size: 0.64rem; margin-top: 1px; }
-    .metric-pill span.sub { font-size: 0.5rem; margin-top: 0; }
+    .metric-pill strong { font-size: 0.63rem; margin-top: 1px; }
+    .metric-pill span.sub { font-size: 0.49rem; margin-top: 0; }
     .rain-box { padding: 3px 6px; border-radius: 7px; }
     .rain-bars { margin-top: 2px; gap: 4px; }
     .rain-slot { padding: 2px; font-size: 0.52rem; }
-    .rain-val { font-size: 0.56rem; }
+    .rain-val { font-size: 0.55rem; }
 
-    /* Carte 3 (Prévisions Matin/Midi/Soir sur 50% de la largeur) */
+    /* Carte 3 */
     .mms-head { font-size: 0.5rem; padding: 0 4px 1px; gap: 4px; grid-template-columns: 95px repeat(3, minmax(0, 1fr)); }
     .forecast-mms-list { gap: 2px; }
     .mms-row { padding: 2px 5px; gap: 4px; border-radius: 6px; grid-template-columns: 95px repeat(3, minmax(0, 1fr)); }
@@ -461,27 +533,24 @@
     .mms-ico { font-size: 0.78rem; }
     .mms-temp { font-size: 0.6rem; }
     .mms-rain { font-size: 0.5rem; }
-
     .air-single-line { margin-top: 3px; padding: 2px 5px; border-radius: 6px; gap: 4px; }
     .aqi-badge { font-size: 0.5rem; padding: 1px 5px; }
     .p-chip { font-size: 0.49rem; padding: 1px 3px; border-radius: 4px; }
 
-    /* Ligne 2 : PAC & Volet + Bourse + Radar */
-    .pac-card-btn { padding: 4px 6px; border-radius: 8px; }
-    .pac-icon-wrap { width: 20px; height: 20px; }
-    .pac-title { font-size: 0.62rem; }
-    .pac-sub { display: none; }
-    .pac-pill { padding: 2px 6px; font-size: 0.54rem; }
-    .shutter-block { margin-top: 4px; }
-    .shutter-stage-wrap { padding: 3px 6px; margin-bottom: 3px; border-radius: 7px; gap: 6px; }
-    .window-frame { width: 36px; height: 30px; border-width: 2px; }
-    .shutter-state-label { font-size: 0.6rem; }
-    .shutter-pct-bar { height: 4px; margin: 3px 0 2px; }
-    .shutter-sub { font-size: 0.52rem; }
-    .shelly-btns { gap: 4px; }
-    .btn { padding: 4px 2px; font-size: 0.6rem; border-radius: 6px; }
-    .status-msg { display: none; }
+    /* Carte 4 Volet réduit avec jauge verticale */
+    .shutter-stage-wrap { padding: 4px 5px; margin-bottom: 4px; border-radius: 8px; gap: 5px; }
+    .window-frame { width: 34px; border-width: 2px; }
+    .window-sun { width: 6px; height: 6px; top: 4px; right: 4px; }
+    .shutter-state-label { font-size: 0.56rem; }
+    .shutter-pct-num { font-size: 0.76rem; }
+    .shutter-sub { font-size: 0.48rem; }
+    .v-gauge-track { width: 8px; }
+    .v-gauge-mark { font-size: 0.44rem; }
+    .shelly-btns { gap: 3px; }
+    .btn { padding: 4px 2px; font-size: 0.56rem; border-radius: 6px; }
+    .status-msg { font-size: 0.48rem; margin-top: 2px; }
 
+    /* Cartes 5 & 6 Finance */
     .fin-logo { width: 20px; height: 20px; font-size: 0.65rem; border-radius: 5px; }
     .fin-name { font-size: 0.65rem; }
     .fin-ticker { font-size: 0.5rem; }
@@ -493,14 +562,30 @@
     .spark-caption { font-size: 0.48rem; }
     .fin-stat { padding: 2px 4px; font-size: 0.48rem; border-radius: 5px; }
     .fin-stat strong { font-size: 0.56rem; }
+
+    /* Carte 7 Anniversaires */
+    .bday-hero { padding: 4px 6px; border-radius: 8px; gap: 6px; }
+    .bday-ico { width: 22px; height: 22px; font-size: 0.78rem; border-radius: 6px; }
+    .bday-hero-kicker { font-size: 0.46rem; }
+    .bday-hero-name { font-size: 0.64rem; }
+    .bday-hero-date { font-size: 0.5rem; }
+    .bday-pill { font-size: 0.5rem; padding: 1px 5px; }
+    .bday-list { gap: 2px; margin-top: 3px; }
+    .bday-row { padding: 2px 5px; font-size: 0.54rem; border-radius: 5px; }
+    .bday-row-date { font-size: 0.48rem; }
+    .bday-row-tag { font-size: 0.5rem; padding: 1px 4px; }
+    .bday-empty { font-size: 0.52rem; padding: 4px; margin-top: 3px; }
   }
 
-  /* ==================== MODAL ONECTA (PAC UNIQUEMENT) ==================== */
+  /* ==================== MODAL AGENDA ANNIVERSAIRES ==================== */
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
-  .modal { background: #151821; border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-width: 440px; width: 100%; max-height: 90dvh; overflow-y: auto; user-select: text; }
+  .modal { background: #151821; border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-width: 460px; width: 100%; max-height: 90dvh; overflow-y: auto; user-select: text; }
   .modal h3 { margin-bottom: 8px; font-size: 1rem; }
   .modal label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
-  .modal input, .modal select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: #0d0f14; color: var(--text); font-size: 0.88rem; user-select: text; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0d0f14; color: var(--text); font-size: 0.84rem; font-family: inherit; user-select: text;
+  }
   .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
 </style>
 </head>
@@ -544,7 +629,7 @@
       </div>
     </div>
 
-    <!-- ==================== 2. MÉTÉO DU JOUR & PLUIE 1H (ÉLARGIE EN PAYSAGE) ==================== -->
+    <!-- ==================== 2. MÉTÉO DU JOUR & PLUIE 1H ==================== -->
     <div class="card card-today" data-group="meteo">
       <div class="card-title">
         <span>Météo & Pluie 1h</span>
@@ -598,45 +683,17 @@
       </div>
     </div>
 
-    <!-- ==================== 4. PAC AIR/EAU & VOLET ANIMÉ 32s ==================== -->
-    <div class="card card-pac" data-group="domo">
-      <div>
-        <!-- Ligne 1 : Titre + Ballon ECS -->
-        <div class="card-title" style="margin-bottom:3px">
-          <span>PAC Air/Eau (ECS)</span>
-          <span id="dhwTemp" style="color:var(--orange);font-weight:700;white-space:nowrap">Ballon : --°C</span>
+    <!-- ==================== 4. VOLET ROULANT RÉDUIT + JAUGE VERTICALE 0-100% ==================== -->
+    <div class="card card-shutter" data-group="domo">
+      <div class="card-title" style="margin-bottom:4px">
+        <span>Volet Roulant</span>
+        <div>
+          <button class="cfg-btn" onclick="syncShellyPosition()" title="Synchroniser position">🔄</button>
+          <button class="cfg-btn" onclick="configureShelly()" title="Configurer IP">⚙️</button>
         </div>
-
-        <!-- Ligne 2 : Les 3 icônes sur une seule ligne -->
-        <div style="display:flex;justify-content:flex-end;gap:4px;margin-bottom:5px;flex-shrink:0">
-          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="refreshOnectaStates()" title="Actualiser PAC">🔄</button>
-          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="openOnectaApp()" title="App Onecta">📱</button>
-          <button class="cfg-btn" style="margin-left:0;flex:1" onclick="openOnectaModal()" title="Configurer Onecta">⚙️</button>
-        </div>
-        <button class="pac-card-btn" id="pacPowerfulBtn" onclick="togglePacPowerful()">
-          <div class="pac-left">
-            <div class="pac-icon-wrap">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
-            </div>
-            <div style="min-width:0">
-              <span class="pac-title">Mode Puissant ECS</span>
-              <span class="pac-sub" id="pacSubText">Chauffe rapide eau chaude</span>
-            </div>
-          </div>
-          <div class="pac-pill">
-            <span class="pac-dot"></span>
-            <span id="pacPowerfulState">ARRÊT</span>
-          </div>
-        </button>
-        <div class="status-msg" id="onectaStatus">⚙️ pour lier la PAC Onecta</div>
       </div>
 
       <div class="shutter-block">
-        <div class="card-title" style="margin-bottom:4px">
-          <span>Volet Roulant séjour</span>
-          <button class="cfg-btn" onclick="configureShelly()" title="Configurer IP">⚙️</button>
-        </div>
-
         <div class="shutter-stage-wrap">
           <div class="window-frame" id="windowFrame">
             <div class="shutter-hood"></div>
@@ -644,21 +701,28 @@
             <div class="window-panes"></div>
             <div class="shutter-curtain" id="shutterCurtain"></div>
           </div>
+
           <div class="shutter-meta">
-            <div class="shutter-state-label" id="shutterLabel">☀️ Volet ouvert</div>
-            <div class="shutter-pct-bar">
-              <div class="shutter-pct-fill" id="shutterBar"></div>
+            <div class="shutter-state-label" id="shutterLabel">☀️ Ouvert</div>
+            <div class="shutter-pct-num" id="shutterPctText">100 %</div>
+            <div class="shutter-sub" id="shutterSubHint">Ouverture</div>
+          </div>
+
+          <div class="v-gauge-col" title="Ouverture de 0% (fermé) à 100% (ouvert)">
+            <span class="v-gauge-mark">100</span>
+            <div class="v-gauge-track">
+              <div class="v-gauge-fill" id="shutterVFill"></div>
             </div>
-            <div class="shutter-sub" id="shutterPctText">Ouverture : 100 %</div>
+            <span class="v-gauge-mark">0</span>
           </div>
         </div>
 
         <div class="shelly-btns">
-          <button class="btn btn-open" id="btnShOpen" onclick="controlShelly('Open')">▲ Ouvrir</button>
+          <button class="btn btn-open" id="btnShOpen" onclick="controlShelly('Open')">▲ Ouv</button>
           <button class="btn btn-stop" id="btnShStop" onclick="controlShelly('Stop')">■ Stop</button>
-          <button class="btn btn-close" id="btnShClose" onclick="controlShelly('Close')">▼ Fermer</button>
+          <button class="btn btn-close" id="btnShClose" onclick="controlShelly('Close')">▼ Ferm</button>
         </div>
-        <div class="status-msg" id="shellyStatus">⚙️ pour régler l'IP du Shelly</div>
+        <div class="status-msg" id="shellyStatus">⚙️ pour l'IP du Shelly</div>
       </div>
     </div>
 
@@ -724,13 +788,29 @@
       </div>
     </div>
 
-    <!-- ==================== 7. RAINVIEWER RADAR HAUT CONTRASTE ==================== -->
-    <div class="card card-radar" data-group="home">
-      <div class="card-title"><span>Radar Pluie Direct (Cugnaux)</span></div>
-      <div class="radar-native-wrap">
-        <iframe class="radar-embed-clean"
-          src="https://www.rainviewer.com/map.html?loc=43.5386,1.3456,9&oFa=0&oC=0&oU=0&oCS=0&oF=0&oAP=1&c=3&o=90&lm=1&layer=radar&sm=1&sn=1&ts=2"
-          loading="lazy"></iframe>
+    <!-- ==================== 7. AGENDA ANNIVERSAIRES ==================== -->
+    <div class="card card-bday" data-group="home">
+      <div class="card-title">
+        <span>Anniversaires</span>
+        <div>
+          <span id="bdaySyncState" style="font-size:0.62rem">● Local</span>
+          <button class="cfg-btn" onclick="syncBirthdays()" title="Actualiser">🔄</button>
+          <button class="cfg-btn" onclick="openBdayModal()" title="Configurer">⚙️</button>
+        </div>
+      </div>
+
+      <div class="bday-hero" id="bdayHero">
+        <div class="bday-ico" id="bdayHeroIco">🎂</div>
+        <div class="bday-hero-info">
+          <div class="bday-hero-kicker" id="bdayHeroKicker">Prochain anniversaire</div>
+          <div class="bday-hero-name" id="bdayHeroName">Aucun configuré</div>
+          <div class="bday-hero-date" id="bdayHeroDate">⚙️ pour lier l'agenda</div>
+        </div>
+        <div class="bday-pill" id="bdayHeroPill">--</div>
+      </div>
+
+      <div id="bdayListWrap" class="bday-empty">
+        Ajoute tes anniversaires ou lie un agenda (.ics) via ⚙️
       </div>
     </div>
 
@@ -748,7 +828,7 @@
       <span class="ico">📅</span><span>Prévisions</span>
     </button>
     <button class="nav-btn" data-target="domo" onclick="switchTab('domo')">
-      <span class="ico">⚡</span><span>Domotique</span>
+      <span class="ico">🪟</span><span>Volet</span>
     </button>
     <button class="nav-btn" data-target="fin" onclick="switchTab('fin')">
       <span class="ico">📈</span><span>Bourse</span>
@@ -757,37 +837,30 @@
 
 </div>
 
-<!-- MODAL CONFIGURATION DAIKIN ONECTA (PAC UNIQUEMENT) -->
-<div class="modal-backdrop" id="onectaModal">
+<!-- MODAL CONFIGURATION AGENDA ANNIVERSAIRES -->
+<div class="modal-backdrop" id="bdayModal">
   <div class="modal">
-    <h3>⚙️ Liaison PAC Daikin Onecta</h3>
-    <p style="font-size:0.76rem;color:var(--muted);line-height:1.35">
-      App sur <strong>developer.cloud.daikineurope.com</strong> • Redirect URI : <strong>https://localhost</strong>
+    <h3>🎂 Anniversaires • Agenda & Dates</h3>
+    <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
+      Colle l'adresse secrète iCal (<code>.ics</code>) d'un agenda ou l'URL JSON Google Apps Script, et/ou ajoute tes dates ci-dessous.
     </p>
-    <label>Client ID Daikin</label>
-    <input id="cfgClientId" placeholder="Colle ton Client ID">
-    <label>Client Secret Daikin</label>
-    <input id="cfgClientSecret" type="password" placeholder="Colle ton Client Secret">
 
+    <label>URL Agenda (.ics ou JSON Apps Script)</label>
+    <input id="cfgBdayUrl" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics">
+
+    <label>Filtre des événements</label>
+    <select id="cfgBdayFilter">
+      <option value="all">Agenda dédié (tous les événements)</option>
+      <option value="keyword">Agenda mixte (Anniversaire, Anniv, 🎂)</option>
+    </select>
+
+    <label>Dates manuelles (1 par ligne : JJ/MM Prénom Année optionnelle)</label>
+    <textarea id="cfgBdayManual" rows="4" placeholder="14/03 Evan 2016&#10;25/07 Sophie 1988"></textarea>
+
+    <div class="status-msg" id="bdayModalMsg" style="margin-top:8px"></div>
     <div class="modal-actions">
-      <button class="btn" style="flex:1;padding:10px" onclick="startDaikinAuth()">1. Obtenir le code Daikin</button>
-    </div>
-
-    <label>URL obtenue (https://localhost/?code=...) ou code</label>
-    <input id="cfgAuthCode" placeholder="https://localhost/?code=...">
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:10px" onclick="exchangeDaikinCode()">2. Connecter & Détecter</button>
-    </div>
-
-    <div id="deviceMappingBox" style="margin-top:10px;display:none">
-      <label>PAC Air/Eau (Ballon ECS / Mode Puissant)</label>
-      <select id="selPac"></select>
-    </div>
-
-    <div class="status-msg" id="modalMsg" style="margin-top:8px"></div>
-    <div class="modal-actions">
-      <button class="btn btn-close" style="flex:1;padding:10px" onclick="saveOnectaMapping()">Enregistrer</button>
-      <button class="btn" style="padding:10px 14px" onclick="closeOnectaModal()">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" onclick="saveBdayConfig()">Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" onclick="closeBdayModal()">Fermer</button>
     </div>
   </div>
 </div>
@@ -795,14 +868,12 @@
 <script>
   const LAT = 43.5386;
   const LON = 1.3456;
-  const REDIRECT_URI = 'https://localhost';
   const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
 
   function pick(arr, idx) {
     return arr ? Reflect.get(arr, idx) : undefined;
   }
 
-  // ==================== NAVIGATION ONGLETS & SWIPE TACTILE ====================
   function switchTab(tabName) {
     document.getElementById('appShell').setAttribute('data-tab', tabName);
     document.querySelectorAll('.nav-btn').forEach(function(btn) {
@@ -820,9 +891,8 @@
     shell.addEventListener('touchstart', function(e) {
       const tag = e.target.tagName ? e.target.tagName.toLowerCase() : '';
       ignoreSwipe = Boolean(
-        tag === 'iframe' || tag === 'input' || tag === 'select' ||
+        tag === 'iframe' || tag === 'input' || tag === 'select' || tag === 'textarea' ||
         e.target.closest('.modal') ||
-        e.target.closest('.radar-native-wrap') ||
         e.target.closest('.tradingview-widget-container')
       );
       const t = pick(e.changedTouches, 0);
@@ -852,7 +922,18 @@
     }
   }
 
-  // ==================== SPARKLINE SVG (BITCOIN) ====================
+  async function fetchWithTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(function() { ctrl.abort(); }, ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function renderSparkline(svgId, values, isPositive) {
     const svg = document.getElementById(svgId);
     if (!svg || !values || values.length < 2) return;
@@ -880,6 +961,8 @@
   }
 
   // ==================== 1. HORLOGE NUMÉRIQUE & POUBELLE JAUNE (10 DÉCEMBRE 2026) ====================
+  let lastRenderedDay = -1;
+
   function updateClockAndTrash() {
     const now = new Date();
     const h = now.getHours();
@@ -893,7 +976,7 @@
     if (wf) wf.className = (h >= 7 && h < 19) ? 'window-frame' : 'window-frame night';
 
     const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const refUTC = Date.UTC(2026, 11, 10); // Jeudi 10 décembre 2026
+    const refUTC = Date.UTC(2026, 11, 10);
     const diffDays = Math.round((todayUTC - refUTC) / 86400000);
     const daysUntil = (14 - (((diffDays % 14) + 14) % 14)) % 14;
 
@@ -921,6 +1004,11 @@
       sub.textContent = nextStr;
       pill.textContent = 'J-' + daysUntil;
     }
+
+    if (lastRenderedDay !== -1 && lastRenderedDay !== now.getDate()) {
+      renderBirthdays();
+    }
+    lastRenderedDay = now.getDate();
   }
 
   setInterval(function() {
@@ -1093,7 +1181,7 @@
     } catch (e) {}
   }
 
-  // ==================== 3. VOLET SHELLY PLUS 2PM (AUTONOME 32s) ====================
+  // ==================== 3. VOLET SHELLY PLUS 2PM (JAUGE VERTICALE + SYNC BOUTON MURAL) ====================
   const SHUTTER_DURATION_MS = 32000;
   let shPct = Number(localStorage.getItem('shutter_open_pct'));
   if (isNaN(shPct)) shPct = 100;
@@ -1102,22 +1190,25 @@
 
   function updateShutterUI() {
     shPct = Math.max(0, Math.min(100, shPct));
+    const rounded = Math.round(shPct);
     const curtain = document.getElementById('shutterCurtain');
-    const bar = document.getElementById('shutterBar');
+    const vFill = document.getElementById('shutterVFill');
     const pctText = document.getElementById('shutterPctText');
     const lbl = document.getElementById('shutterLabel');
+    const hint = document.getElementById('shutterSubHint');
 
     if (curtain) {
       curtain.style.height = (100 - shPct).toFixed(1) + '%';
       curtain.className = shMove !== 0 ? 'shutter-curtain moving' : 'shutter-curtain';
     }
-    if (bar) bar.style.width = Math.round(shPct) + '%';
-    if (pctText) pctText.textContent = 'Ouverture : ' + Math.round(shPct) + ' %';
+    if (vFill) vFill.style.height = rounded + '%';
+    if (pctText) pctText.textContent = rounded + ' %';
+    if (hint) hint.textContent = 'Ouvert ' + rounded + '%';
     if (lbl) {
-      if (shMove === 1) lbl.textContent = '▲ Ouverture...';
-      else if (shMove === -1) lbl.textContent = '▼ Fermeture...';
-      else if (shPct >= 98) lbl.textContent = '☀️ Volet ouvert';
-      else if (shPct <= 2) lbl.textContent = '🌙 Volet fermé';
+      if (shMove === 1) lbl.textContent = '▲ Ouverture';
+      else if (shMove === -1) lbl.textContent = '▼ Fermeture';
+      else if (shPct >= 98) lbl.textContent = '☀️ Ouvert';
+      else if (shPct <= 2) lbl.textContent = '🌙 Fermé';
       else lbl.textContent = '■ Mi-course';
     }
   }
@@ -1142,7 +1233,7 @@
   function updateShellyStatusText() {
     const ip = localStorage.getItem('shelly_ip');
     const el = document.getElementById('shellyStatus');
-    if (el) el.textContent = ip ? 'Shelly prêt (' + ip + ')' : '⚙️ pour entrer l\'IP du Shelly';
+    if (el) el.textContent = ip ? 'Shelly (' + ip + ')' : '⚙️ pour IP Shelly';
   }
 
   function configureShelly() {
@@ -1150,6 +1241,29 @@
     if (ip && ip.trim()) {
       localStorage.setItem('shelly_ip', ip.trim());
       updateShellyStatusText();
+      syncShellyPosition();
+    }
+  }
+
+  async function syncShellyPosition() {
+    const ip = localStorage.getItem('shelly_ip');
+    if (!ip) return;
+    try {
+      const res = await fetch('http://' + ip + '/rpc/Cover.GetStatus?id=0', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (typeof data.current_pos === 'number') {
+        shPct = Math.max(0, Math.min(100, data.current_pos));
+        localStorage.setItem('shutter_open_pct', String(Math.round(shPct)));
+        if (data.state === 'opening' && shMove !== 1) setShutterDirection(1);
+        else if (data.state === 'closing' && shMove !== -1) setShutterDirection(-1);
+        else if (data.state !== 'opening' && data.state !== 'closing') {
+          if (shMove !== 0) setShutterDirection(0);
+          else updateShutterUI();
+        }
+      }
+    } catch (e) {
+      // Bloqué si la page est en HTTPS sans accès au contenu mixte HTTP local
     }
   }
 
@@ -1165,6 +1279,7 @@
     try {
       await fetch('http://' + ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
       if (el) el.textContent = '✅ "' + action + '" (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
+      setTimeout(syncShellyPosition, 1200);
     } catch (e) {
       if (el) el.textContent = '❌ Erreur IP (' + ip + ')';
     }
@@ -1213,194 +1328,278 @@
     }
   }
 
-  // ==================== 5. DAIKIN ONECTA (PAC AIR/EAU UNIQUEMENT) ====================
-  let pacPowerful = 'off';
-  let tokenLock = null;
+  // ==================== 5. AGENDA ANNIVERSAIRES ====================
+  let remoteBirthdays = [];
 
-  function openOnectaApp() {
-    window.location.href = 'intent://#Intent;package=eu.daikin.remoapp;end';
+  function openBdayModal() {
+    document.getElementById('cfgBdayUrl').value = localStorage.getItem('bday_url') || '';
+    document.getElementById('cfgBdayFilter').value = localStorage.getItem('bday_filter') || 'all';
+    document.getElementById('cfgBdayManual').value = localStorage.getItem('bday_manual') || '';
+    document.getElementById('bdayModalMsg').textContent = '';
+    document.getElementById('bdayModal').style.display = 'flex';
   }
 
-  function openOnectaModal() {
-    document.getElementById('cfgClientId').value = localStorage.getItem('dk_client_id') || '';
-    document.getElementById('cfgClientSecret').value = localStorage.getItem('dk_client_secret') || '';
-    document.getElementById('onectaModal').style.display = 'flex';
+  function closeBdayModal() {
+    document.getElementById('bdayModal').style.display = 'none';
   }
 
-  function closeOnectaModal() {
-    document.getElementById('onectaModal').style.display = 'none';
+  async function saveBdayConfig() {
+    const url = document.getElementById('cfgBdayUrl').value.trim();
+    const filter = document.getElementById('cfgBdayFilter').value;
+    const manual = document.getElementById('cfgBdayManual').value;
+
+    localStorage.setItem('bday_url', url);
+    localStorage.setItem('bday_filter', filter);
+    localStorage.setItem('bday_manual', manual);
+
+    document.getElementById('bdayModalMsg').textContent = 'Mise à jour...';
+    await syncBirthdays();
+    closeBdayModal();
   }
 
-  function startDaikinAuth() {
-    const cid = document.getElementById('cfgClientId').value.trim();
-    const sec = document.getElementById('cfgClientSecret').value.trim();
-    if (!cid || !sec) { alert('Renseigne Client ID et Client Secret.'); return; }
-    localStorage.setItem('dk_client_id', cid);
-    localStorage.setItem('dk_client_secret', sec);
-    const authUrl = 'https://idp.onecta.daikineurope.com/v1/oidc/authorize?response_type=code&client_id=' + encodeURIComponent(cid) + '&redirect_uri=' + encodeURIComponent(REDIRECT_URI) + '&scope=' + encodeURIComponent('openid onecta:basic.integration');
-    window.open(authUrl, '_blank');
+  function cleanBirthdayName(rawTitle) {
+    let s = String(rawTitle || '').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/g, ' ').trim();
+    s = s.replace(/^(anniversaire\s+de\s+|anniversaire\s+d'|anniversaire\s+|birthday\s+of\s+|🎂\s*)/i, '').trim();
+    s = s.replace(/\s*-\s*anniversaire$/i, '').trim();
+    return s || rawTitle.trim();
   }
 
-  async function exchangeDaikinCode() {
-    const cid = document.getElementById('cfgClientId').value.trim();
-    const sec = document.getElementById('cfgClientSecret').value.trim();
-    let raw = document.getElementById('cfgAuthCode').value.trim();
-    if (!raw) { alert('Colle l\'URL contenant ?code=...'); return; }
-    if (raw.indexOf('code=') !== -1) {
-      const u = new URL(raw);
-      raw = u.searchParams.get('code') || raw;
-    }
-    const msg = document.getElementById('modalMsg');
-    msg.textContent = 'Connexion à Daikin Europe...';
-    try {
-      const body = new URLSearchParams({
-        grant_type: 'authorization_code',
-        client_id: cid,
-        client_secret: sec,
-        code: raw,
-        redirect_uri: REDIRECT_URI
-      });
-      const res = await fetch('https://idp.onecta.daikineurope.com/v1/oidc/token', { method: 'POST', body: body });
-      const tok = await res.json();
-      if (!tok.access_token) throw new Error(tok.error_description || 'Code invalide');
-      saveTokens(tok);
-      msg.textContent = '✅ Connecté ! Détection...';
-      await loadDevicesForMapping();
-    } catch (e) {
-      msg.textContent = '❌ Erreur : ' + e.message;
-    }
-  }
-
-  function saveTokens(tok) {
-    localStorage.setItem('dk_access_token', tok.access_token);
-    if (tok.refresh_token) localStorage.setItem('dk_refresh_token', tok.refresh_token);
-    localStorage.setItem('dk_expires_at', String(Date.now() + ((tok.expires_in || 3600) - 120) * 1000));
-  }
-
-  async function getValidAccessToken() {
-    const exp = Number(localStorage.getItem('dk_expires_at') || 0);
-    const cur = localStorage.getItem('dk_access_token');
-    if (cur && Date.now() < exp) return cur;
-
-    if (tokenLock) return tokenLock;
-    tokenLock = (async function() {
-      const rt = localStorage.getItem('dk_refresh_token');
-      const cid = localStorage.getItem('dk_client_id');
-      const sec = localStorage.getItem('dk_client_secret');
-      if (!rt || !cid || !sec) throw new Error('Non configuré');
-      const body = new URLSearchParams({
-        grant_type: 'refresh_token',
-        client_id: cid,
-        client_secret: sec,
-        refresh_token: rt
-      });
-      const res = await fetch('https://idp.onecta.daikineurope.com/v1/oidc/token', { method: 'POST', body: body });
-      const tok = await res.json();
-      if (!tok.access_token) throw new Error('Session expirée');
-      saveTokens(tok);
-      return tok.access_token;
-    })();
-    try { return await tokenLock; } finally { tokenLock = null; }
-  }
-
-  async function loadDevicesForMapping() {
-    const token = await getValidAccessToken();
-    const res = await fetch('https://api.onecta.daikineurope.com/v1/gateway-devices', {
-      headers: { Authorization: 'Bearer ' + token }
-    });
-    const devices = await res.json();
-    const discoveredPoints = [];
-    devices.forEach(function(dev) {
-      (dev.managementPoints || []).forEach(function(mp) {
-        if (mp.managementPointType === 'domesticHotWaterTank' || mp.managementPointType === 'climateControl') {
-          const mpName = mp.name && mp.name.value ? mp.name.value : (dev.deviceModel || 'Unité Daikin');
-          discoveredPoints.push({ key: dev.id + '|' + mp.embeddedId, label: mpName + ' (' + mp.embeddedId + ')', type: mp.managementPointType });
-        }
-      });
-    });
-
-    const pacOpts = discoveredPoints.map(function(p) { return '<option value="' + p.key + '">' + p.label + '</option>'; }).join('');
-    document.getElementById('selPac').innerHTML = pacOpts;
-
-    const dhw = discoveredPoints.find(function(p) { return p.type === 'domesticHotWaterTank'; });
-    if (dhw) document.getElementById('selPac').value = dhw.key;
-
-    document.getElementById('deviceMappingBox').style.display = 'block';
-    document.getElementById('modalMsg').textContent = '✅ Sélectionne ta PAC puis clique sur Enregistrer.';
-  }
-
-  function saveOnectaMapping() {
-    const pac = document.getElementById('selPac').value;
-    if (pac) localStorage.setItem('dk_map_pac', pac);
-    closeOnectaModal();
-    refreshOnectaStates();
-  }
-
-  function renderPacBtn() {
-    const btn = document.getElementById('pacPowerfulBtn');
-    const isOn = pacPowerful === 'on';
-    btn.className = isOn ? 'pac-card-btn pac-active' : 'pac-card-btn';
-    document.getElementById('pacPowerfulState').textContent = isOn ? 'ACTIF' : 'ARRÊT';
-    document.getElementById('pacSubText').textContent = isOn ? 'Boost eau chaude actif 🔥' : 'Chauffe rapide eau chaude';
-  }
-
-  async function refreshOnectaStates() {
-    if (!localStorage.getItem('dk_refresh_token')) return;
-    const statusEl = document.getElementById('onectaStatus');
-    try {
-      const token = await getValidAccessToken();
-      const res = await fetch('https://api.onecta.daikineurope.com/v1/gateway-devices', {
-        headers: { Authorization: 'Bearer ' + token }
-      });
-      const devices = await res.json();
-
-      const pacMap = localStorage.getItem('dk_map_pac');
-      if (pacMap) {
-        const pParts = pacMap.split('|');
-        const pDev = devices.find(function(d) { return d.id === pick(pParts, 0); });
-        const pMp = pDev && pDev.managementPoints ? pDev.managementPoints.find(function(m) { return m.embeddedId === pick(pParts, 1); }) : null;
-        if (pMp) {
-          pacPowerful = (pMp.powerfulMode && pMp.powerfulMode.value) ? pMp.powerfulMode.value : 'off';
-          const tankT = (pMp.sensoryData && pMp.sensoryData.value && pMp.sensoryData.value.tankTemperature) ? pMp.sensoryData.value.tankTemperature.value : undefined;
-          if (tankT !== undefined) document.getElementById('dhwTemp').textContent = 'Ballon : ' + Math.round(tankT) + '°C';
-          renderPacBtn();
+  function parseManualBirthdays(text) {
+    const list = [];
+    String(text || '').split(/\r?\n/).forEach(function(line) {
+      const m = line.trim().match(/^(\d{1,2})[\/\-](\d{1,2})\s+(.+?)(?:\s+\(?((?:19|20)\d{2})\)?)?$/);
+      if (m) {
+        const day = Number(pick(m, 1));
+        const month = Number(pick(m, 2));
+        const name = pick(m, 3).trim();
+        const year = pick(m, 4) ? Number(pick(m, 4)) : null;
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && name) {
+          list.push({ name: name, day: day, month: month, birthYear: year });
         }
       }
-      statusEl.textContent = '✅ Synchro ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-      statusEl.textContent = '⚠️ Onecta : ' + e.message;
-    }
+    });
+    return list;
   }
 
-  async function patchDaikin(mapKey, characteristic, payload) {
-    const map = localStorage.getItem(mapKey);
-    if (!map) { openOnectaModal(); return false; }
-    const parts = map.split('|');
-    const statusEl = document.getElementById('onectaStatus');
-    statusEl.textContent = 'Envoi Daikin...';
+  function parseIcsBirthdays(icsText, filterMode) {
+    const unfolded = String(icsText || '').replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+    const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+    const results = [];
+
+    blocks.forEach(function(blk) {
+      const sumMatch = blk.match(/^SUMMARY(?:;[^:]*)?:(.*)$/m);
+      const dtMatch = blk.match(/^DTSTART(?:;[^:]*)?:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/m);
+      if (!sumMatch || !dtMatch) return;
+
+      const rawSummary = pick(sumMatch, 1).trim();
+      if (filterMode === 'keyword' && !/anniv|🎂|🎉|birthday|fête/i.test(rawSummary)) return;
+
+      let month = Number(pick(dtMatch, 2));
+      let day = Number(pick(dtMatch, 3));
+
+      if (pick(dtMatch, 4) && pick(dtMatch, 7) === 'Z') {
+        const utcDate = new Date(Date.UTC(
+          Number(pick(dtMatch, 1)),
+          month - 1,
+          day,
+          Number(pick(dtMatch, 4)),
+          Number(pick(dtMatch, 5)),
+          Number(pick(dtMatch, 6))
+        ));
+        month = utcDate.getMonth() + 1;
+        day = utcDate.getDate();
+      }
+
+      const yearInTitle = rawSummary.match(/\b((?:19|20)\d{2})\b/);
+      const birthYear = yearInTitle ? Number(pick(yearInTitle, 1)) : null;
+      const cleanName = cleanBirthdayName(rawSummary.replace(/\(\s*(?:19|20)\d{2}\s*\)/g, ''));
+
+      results.push({ name: cleanName, day: day, month: month, birthYear: birthYear });
+    });
+
+    return results;
+  }
+
+  async function fetchRemoteCalendarText(url) {
+    const strategies = [
+      async function() {
+        const r = await fetchWithTimeout(url, 5000);
+        return await r.text();
+      },
+      async function() {
+        const r = await fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(url), 5500);
+        const wrap = await r.json();
+        return wrap.contents;
+      },
+      async function() {
+        const r = await fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(url), 5500);
+        return await r.text();
+      },
+      async function() {
+        const r = await fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + url, 5500);
+        return await r.text();
+      }
+    ];
+
+    for (let i = 0; i < strategies.length; i++) {
+      try {
+        const txt = await pick(strategies, i)();
+        if (txt && (txt.indexOf('BEGIN:VCALENDAR') !== -1 || txt.trim().indexOf('[') === 0)) {
+          return txt;
+        }
+      } catch (e) {}
+    }
+    throw new Error('Agenda inaccessible');
+  }
+
+  async function syncBirthdays() {
+    const cached = localStorage.getItem('bday_remote_cache');
+    if (cached && !remoteBirthdays.length) {
+      try { remoteBirthdays = JSON.parse(cached); } catch (e) {}
+    }
+    renderBirthdays();
+
+    const url = (localStorage.getItem('bday_url') || '').trim();
+    const filter = localStorage.getItem('bday_filter') || 'all';
+    const stateEl = document.getElementById('bdaySyncState');
+
+    if (!url) {
+      stateEl.textContent = '● Local';
+      stateEl.style.color = 'var(--muted)';
+      return;
+    }
+
+    stateEl.textContent = '● Synchro';
     try {
-      const token = await getValidAccessToken();
-      const url = 'https://api.onecta.daikineurope.com/v1/gateway-devices/' + pick(parts, 0) + '/management-points/' + pick(parts, 1) + '/characteristics/' + characteristic;
-      const res = await fetch(url, {
-        method: 'PATCH',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      statusEl.textContent = '✅ Appliqué (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
-      return true;
+      const raw = await fetchRemoteCalendarText(url);
+      if (raw.trim().indexOf('[') === 0) {
+        const arr = JSON.parse(raw);
+        remoteBirthdays = arr.map(function(it) {
+          return {
+            name: cleanBirthdayName(it.name || it.title || 'Contact'),
+            day: Number(it.day),
+            month: Number(it.month),
+            birthYear: it.year ? Number(it.year) : null
+          };
+        });
+      } else {
+        remoteBirthdays = parseIcsBirthdays(raw, filter);
+      }
+      localStorage.setItem('bday_remote_cache', JSON.stringify(remoteBirthdays));
+      stateEl.textContent = '● OK';
+      stateEl.style.color = 'var(--green)';
+      renderBirthdays();
     } catch (e) {
-      statusEl.textContent = '❌ Erreur (' + e.message + ')';
-      return false;
+      stateEl.textContent = cached ? '● Cache' : '⚠️';
+      stateEl.style.color = cached ? 'var(--yellow)' : 'var(--orange)';
     }
   }
 
-  async function togglePacPowerful() {
-    const next = pacPowerful === 'on' ? 'off' : 'on';
-    if (await patchDaikin('dk_map_pac', 'powerfulMode', { value: next })) {
-      pacPowerful = next;
-      renderPacBtn();
+  function computeUpcomingBirthdays() {
+    const manual = parseManualBirthdays(localStorage.getItem('bday_manual') || '');
+    const merged = remoteBirthdays.concat(manual);
+    const seen = {};
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const upcoming = [];
+
+    merged.forEach(function(item) {
+      if (!item || !item.name || !item.month || !item.day) return;
+      const key = item.name.toLowerCase() + '|' + item.month + '-' + item.day;
+      if (Reflect.get(seen, key)) return;
+      Reflect.set(seen, key, true);
+
+      let targetYear = today.getFullYear();
+      let candidate = new Date(targetYear, item.month - 1, item.day);
+      if (item.month === 2 && item.day === 29 && candidate.getMonth() !== 1) {
+        candidate = new Date(targetYear, 1, 28);
+      }
+      if (candidate.getTime() < today.getTime()) {
+        targetYear += 1;
+        candidate = new Date(targetYear, item.month - 1, item.day);
+        if (item.month === 2 && item.day === 29 && candidate.getMonth() !== 1) {
+          candidate = new Date(targetYear, 1, 28);
+        }
+      }
+
+      const daysUntil = Math.round((candidate.getTime() - today.getTime()) / 86400000);
+      const turningAge = (item.birthYear && targetYear > item.birthYear) ? (targetYear - item.birthYear) : null;
+
+      upcoming.push({ name: item.name, dateObj: candidate, daysUntil: daysUntil, age: turningAge });
+    });
+
+    upcoming.sort(function(a, b) { return a.daysUntil - b.daysUntil; });
+    return upcoming;
+  }
+
+  function renderBirthdays() {
+    const list = computeUpcomingBirthdays();
+    const hero = document.getElementById('bdayHero');
+    const ico = document.getElementById('bdayHeroIco');
+    const kicker = document.getElementById('bdayHeroKicker');
+    const nameEl = document.getElementById('bdayHeroName');
+    const dateEl = document.getElementById('bdayHeroDate');
+    const pillEl = document.getElementById('bdayHeroPill');
+    const wrap = document.getElementById('bdayListWrap');
+
+    if (!list.length) {
+      hero.className = 'bday-hero';
+      ico.textContent = '🎂';
+      kicker.textContent = 'Prochain anniversaire';
+      nameEl.textContent = 'Aucun anniversaire';
+      dateEl.textContent = '⚙️ pour lier l\'agenda';
+      pillEl.textContent = '--';
+      wrap.className = 'bday-empty';
+      wrap.innerHTML = 'Ajoute tes dates ou un lien .ics via ⚙️';
+      return;
     }
+
+    const first = pick(list, 0);
+    const sameDay = list.filter(function(x) { return x.daysUntil === first.daysUntil; });
+    const heroNames = sameDay.map(function(x) {
+      return x.age ? (x.name + ' (' + x.age + ' ans)') : x.name;
+    }).join(' & ');
+    const dateStr = first.dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+
+    if (first.daysUntil === 0) {
+      hero.className = 'bday-hero bday-today';
+      ico.textContent = '🥳';
+      kicker.textContent = 'Joyeux anniversaire !';
+      nameEl.textContent = heroNames;
+      dateEl.textContent = 'Aujourd\'hui • ' + dateStr;
+      pillEl.textContent = 'JOUR J';
+    } else if (first.daysUntil === 1) {
+      hero.className = 'bday-hero bday-soon';
+      ico.textContent = '🎉';
+      kicker.textContent = 'C\'est demain !';
+      nameEl.textContent = heroNames;
+      dateEl.textContent = 'Demain • ' + dateStr;
+      pillEl.textContent = 'DEMAIN';
+    } else {
+      hero.className = first.daysUntil <= 7 ? 'bday-hero bday-soon' : 'bday-hero';
+      ico.textContent = '🎂';
+      kicker.textContent = 'Prochain anniversaire';
+      nameEl.textContent = heroNames;
+      dateEl.textContent = dateStr;
+      pillEl.textContent = 'J-' + first.daysUntil;
+    }
+
+    const others = list.slice(sameDay.length, sameDay.length + 2);
+    if (!others.length) {
+      wrap.className = 'bday-empty';
+      wrap.innerHTML = 'Aucun autre anniversaire proche';
+      return;
+    }
+
+    wrap.className = 'bday-list';
+    wrap.innerHTML = others.map(function(it) {
+      const dShort = it.dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+      const ageTxt = it.age ? ' (' + it.age + 'a)' : '';
+      return '<div class="bday-row">'
+        + '<div class="bday-row-left"><span class="bday-row-name">' + it.name + ageTxt + '</span><span class="bday-row-date">' + dShort + '</span></div>'
+        + '<span class="bday-row-tag">J-' + it.daysUntil + '</span>'
+        + '</div>';
+    }).join('');
   }
 
   // ==================== INITIALISATION ====================
@@ -1410,18 +1609,19 @@
   updateClockAndTrash();
   updateShellyStatusText();
   updateShutterUI();
-  renderPacBtn();
 
   fetchWeather();
   fetchAirAndPollen();
   fetchBitcoin();
-  refreshOnectaStates();
+  syncBirthdays();
+  syncShellyPosition();
 
   setInterval(updateClockAndTrash, 1000);
   setInterval(fetchBitcoin, 60 * 1000);
   setInterval(fetchWeather, 10 * 60 * 1000);
   setInterval(fetchAirAndPollen, 30 * 60 * 1000);
-  setInterval(refreshOnectaStates, 20 * 60 * 1000);
+  setInterval(syncShellyPosition, 3000);
+  setInterval(syncBirthdays, 60 * 60 * 1000);
 </script>
 </body>
 </html>
