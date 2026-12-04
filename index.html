@@ -354,8 +354,9 @@
   });
 
   services.attachLayout(layout);
+  services.loadAllInstanceConfigs();
   layout.init();
-  services.init();
+  services.startTimers();
 
   // Barre d'outils principale
   document.getElementById('btnOpenStock').addEventListener('click', function() { layout.openStockModal(); });
