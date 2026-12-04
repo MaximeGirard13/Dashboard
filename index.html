@@ -46,27 +46,63 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    padding-top: max(8px, env(safe-area-inset-top));
+    padding-top: max(6px, env(safe-area-inset-top));
     padding-bottom: max(6px, env(safe-area-inset-bottom));
-    padding-left: max(8px, env(safe-area-inset-left));
-    padding-right: max(8px, env(safe-area-inset-right));
-    gap: 8px;
+    padding-left: max(7px, env(safe-area-inset-left));
+    padding-right: max(7px, env(safe-area-inset-right));
+    gap: 6px;
   }
+
+  .top-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #0b0d13;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .toolbar-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .tool-btn {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 0.58rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .tool-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tool-btn:active { transform: scale(0.95); }
 
   .grid {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     transition: transform 1s ease;
   }
 
   .card {
+    position: relative;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 11px;
+    border-radius: 15px;
+    padding: 9px 10px;
     display: none;
     flex-direction: column;
     justify-content: space-between;
@@ -83,6 +119,64 @@
   .app-shell[data-tab="fin"] .card[data-group="fin"] {
     display: flex;
   }
+
+  /* Mode Édition : déplacement & redimensionnement tactile */
+  .app-shell.edit-mode .card {
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+  .card.dragging {
+    z-index: 50;
+    border-color: var(--yellow) !important;
+    opacity: 0.92;
+  }
+  .card.resizing {
+    z-index: 50;
+    border-color: var(--green) !important;
+  }
+  .card.drop-target {
+    outline: 2px dashed var(--yellow);
+    outline-offset: -2px;
+  }
+
+  .drag-handle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: var(--accent);
+    font-size: 0.68rem;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+  .app-shell.edit-mode .drag-handle { display: inline-flex; }
+
+  .resize-handle {
+    display: none;
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px 0 12px 0;
+    background: rgba(74, 222, 128, 0.24);
+    border-top: 1px solid rgba(74, 222, 128, 0.65);
+    border-left: 1px solid rgba(74, 222, 128, 0.65);
+    color: var(--green);
+    font-size: 0.62rem;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    cursor: nwse-resize;
+    touch-action: none;
+    z-index: 25;
+  }
+  .app-shell.edit-mode .resize-handle { display: flex; }
 
   .bottom-nav {
     display: grid;
@@ -120,28 +214,30 @@
   }
 
   .card-title {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--muted);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
+  .card-title-left { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+  .card-title-left > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .cfg-btn {
     background: var(--card-soft);
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 6px;
     color: var(--muted);
-    font-size: 0.78rem;
-    padding: 2px 6px;
+    font-size: 0.72rem;
+    padding: 1px 5px;
     cursor: pointer;
-    margin-left: 3px;
+    margin-left: 2px;
   }
   .cfg-btn:active { transform: scale(0.93); }
 
@@ -156,9 +252,9 @@
     min-height: 0;
   }
   .clock-digital { width: 100%; min-width: 0; }
-  .time { font-size: clamp(2.4rem, 7.5vw, 3.2rem); font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
-  .sec { font-size: 1.15rem; color: var(--accent); font-weight: 600; margin-left: 3px; }
-  .date { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-top: 5px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { font-size: clamp(2.3rem, 7.2vw, 3.1rem); font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
+  .sec { font-size: 1.1rem; color: var(--accent); font-weight: 600; margin-left: 3px; }
+  .date { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-top: 5px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .trash-card {
     flex-shrink: 0; padding: 7px 9px; border-radius: 10px;
@@ -174,48 +270,130 @@
   .trash-urgent .trash-pill { background: var(--yellow); color: #111318; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.76; } }
 
-  /* ==================== 2. MÉTÉO DU JOUR ==================== */
-  .today-main {
+  /* ==================== 2. WIDGET MÉTÉO STYLE CARTE BLEUE + PLUIE 1H ==================== */
+  .sky-weather-card {
+    background: linear-gradient(160deg, #1d568d 0%, #11355b 52%, #0e1420 100%) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  .sky-top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    background: var(--card-soft);
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    gap: 8px;
+    padding: 4px 6px 6px;
     flex-shrink: 0;
   }
-  .today-temp-cluster {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .temp-now { font-size: 2.05rem; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .temp-side-meta {
+  .sky-sub-left {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 2px;
     min-width: 0;
   }
-  .temp-feels { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
-  .temp-hi-lo { font-size: 0.74rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .sky-city-line {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: rgba(243, 244, 246, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sky-meta-line {
+    font-size: 0.58rem;
+    color: rgba(226, 232, 240, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sky-hero-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .sky-hero-ico {
+    font-size: 1.75rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  }
+  .sky-hero-temp {
+    font-size: 1.85rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: #ffffff;
+  }
 
-  .weather-right { text-align: right; min-width: 0; }
-  .weather-emoji { font-size: 2rem; line-height: 1; }
-  .weather-desc { font-size: 0.74rem; color: var(--text); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sky-days-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .sky-day-col {
+    background: rgba(8, 16, 30, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    min-width: 0;
+  }
+  .sky-day-label {
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: rgba(243, 244, 246, 0.92);
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+  .sky-day-ico {
+    font-size: 1.15rem;
+    line-height: 1;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  }
+  .sky-day-temps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+  }
+  .sky-t-max {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .sky-t-min {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: rgba(203, 213, 225, 0.72);
+  }
 
-  .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0; flex: 1; min-height: 0; }
-  .metric-pill { background: var(--card-soft); padding: 6px 6px; border-radius: 9px; font-size: 0.66rem; color: var(--muted); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-width: 0; }
-  .metric-pill strong { font-size: 0.82rem; color: var(--text); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .metric-pill span.sub { color: var(--accent); font-weight: 600; font-size: 0.62rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-  .rain-box { background: var(--card-soft); border-radius: 9px; padding: 6px 9px; flex-shrink: 0; }
-  .rain-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 4px; text-align: center; }
-  .rain-slot { background: #0c0e14; padding: 4px 2px; border-radius: 6px; font-size: 0.65rem; border: 1px solid var(--border); }
-  .rain-val { font-weight: 700; color: var(--accent); display: block; font-size: 0.72rem; }
+  .sky-rain-bar {
+    margin-top: 4px;
+    background: rgba(8, 15, 28, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-shrink: 0;
+    font-size: 0.56rem;
+    color: rgba(226, 232, 240, 0.85);
+  }
+  .sky-rain-slots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
 
   /* ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== */
   .mms-head {
@@ -284,22 +462,10 @@
     border-color: rgba(56, 189, 248, 0.35);
     background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--card-soft));
   }
-  .mid-top-line {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    width: 100%;
-    white-space: nowrap;
-  }
+  .mid-top-line { display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; white-space: nowrap; }
   .mid-day { font-size: 0.52rem; font-weight: 800; color: var(--accent); text-transform: uppercase; }
   .mid-hour { font-size: 0.68rem; font-weight: 800; color: var(--text); }
-  .mid-ico-temp {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-  }
+  .mid-ico-temp { display: flex; align-items: center; justify-content: center; gap: 3px; }
   .mid-ico { font-size: 0.92rem; line-height: 1; }
   .mid-temp { font-size: 0.74rem; font-weight: 800; color: var(--text); }
   .mid-rain { font-size: 0.54rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
@@ -388,9 +554,9 @@
   .bday-row-tag { font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #0c0e14; color: var(--accent); flex-shrink: 0; }
   .bday-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.68rem; color: var(--muted); padding: 6px; background: var(--card-soft); border-radius: 8px; margin-top: 5px; line-height: 1.3; }
 
-  /* ==================== PAYSAGE SMARTPHONE : 3 LIGNES ==================== */
+  /* ==================== PAYSAGE SMARTPHONE : GRILLE 24 COLONNES PERSONNALISABLE ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
-    .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 0; }
+    .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 4px; }
     .bottom-nav { display: none !important; }
 
     .grid {
@@ -402,17 +568,18 @@
 
     .card { display: flex !important; padding: 4px 6px; border-radius: 10px; }
 
-    .card-clock         { grid-column: span 3; grid-row: 1; padding: 4px; }
-    .card-today         { grid-column: span 9; grid-row: 1; }
-    .card-forecast-wide { grid-column: span 12; grid-row: 1; }
-    .card-mid-banner    { grid-column: 1 / -1; grid-row: 2; padding: 4px 6px; }
-    .card-shutter       { grid-column: span 5; grid-row: 3; }
-    .card-ai            { grid-column: span 6; grid-row: 3; padding: 4px; }
-    .card-btc           { grid-column: span 6; grid-row: 3; }
-    .card-bday          { grid-column: span 7; grid-row: 3; }
+    /* Disposition par défaut (surchargée dynamiquement par localStorage si modifiée) */
+    .card-clock         { grid-column: 1 / span 3;  grid-row: 1 / span 1; padding: 4px; }
+    .card-today         { grid-column: 4 / span 9;  grid-row: 1 / span 1; }
+    .card-forecast-wide { grid-column: 13 / span 12; grid-row: 1 / span 1; }
+    .card-mid-banner    { grid-column: 1 / span 24; grid-row: 2 / span 1; padding: 4px 6px; }
+    .card-shutter       { grid-column: 1 / span 5;  grid-row: 3 / span 1; }
+    .card-ai            { grid-column: 6 / span 6;  grid-row: 3 / span 1; padding: 4px; }
+    .card-btc           { grid-column: 12 / span 6; grid-row: 3 / span 1; }
+    .card-bday          { grid-column: 18 / span 7; grid-row: 3 / span 1; }
 
-    .card-title { font-size: 0.5rem; margin-bottom: 2px; gap: 2px; }
-    .cfg-btn { font-size: 0.54rem; padding: 1px 3px; margin-left: 1px; }
+    .card-title { font-size: 0.49rem; margin-bottom: 2px; gap: 2px; }
+    .cfg-btn { font-size: 0.52rem; padding: 1px 3px; margin-left: 1px; }
 
     .time { font-size: 1.24rem; letter-spacing: -0.8px; }
     .sec { font-size: 0.6rem; margin-left: 1px; }
@@ -422,21 +589,22 @@
     .trash-sub { font-size: 0.46rem; }
     .trash-pill { font-size: 0.48rem; padding: 1px 5px; }
 
-    .today-main { padding: 4px 8px; border-radius: 7px; gap: 8px; }
-    .today-temp-cluster { gap: 8px; }
-    .temp-now { font-size: 1.24rem; }
-    .temp-feels, .temp-hi-lo { font-size: 0.5rem; }
-    .weather-emoji { font-size: 1.2rem; }
-    .weather-desc { font-size: 0.52rem; margin-top: 0; }
-    .metrics-grid { gap: 3px; margin: 2px 0; }
-    .metric-pill { padding: 2px 3px; font-size: 0.48rem; border-radius: 5px; }
-    .metric-pill strong { font-size: 0.56rem; margin-top: 0; }
-    .metric-pill span.sub { font-size: 0.46rem; margin-top: 0; }
-    .rain-box { padding: 2px 5px; border-radius: 6px; }
-    .rain-bars { margin-top: 1px; gap: 3px; }
-    .rain-slot { padding: 1px; font-size: 0.48rem; }
-    .rain-val { font-size: 0.52rem; }
+    /* Carte météo style image en paysage */
+    .sky-top-row { padding: 1px 3px 3px; gap: 4px; }
+    .sky-city-line { font-size: 0.5rem; }
+    .sky-meta-line { font-size: 0.46rem; }
+    .sky-hero-ico { font-size: 1.15rem; }
+    .sky-hero-temp { font-size: 1.22rem; }
+    .sky-days-grid { gap: 3px; }
+    .sky-day-col { padding: 2px 1px; border-radius: 6px; }
+    .sky-day-label { font-size: 0.5rem; }
+    .sky-day-ico { font-size: 0.85rem; }
+    .sky-t-max { font-size: 0.56rem; }
+    .sky-t-min { font-size: 0.5rem; }
+    .sky-rain-bar { margin-top: 2px; padding: 2px 4px; font-size: 0.46rem; border-radius: 6px; }
+    .sky-rain-slots { gap: 4px; font-size: 0.46rem; }
 
+    /* Prévisions 4j */
     .mms-head { font-size: 0.46rem; padding: 0 3px 1px; gap: 3px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
     .forecast-mms-list { gap: 2px; }
     .mms-row { padding: 1px 4px; gap: 3px; border-radius: 5px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
@@ -451,6 +619,7 @@
     .aqi-badge { font-size: 0.46rem; padding: 1px 4px; }
     .p-chip { font-size: 0.45rem; padding: 1px 2px; border-radius: 4px; }
 
+    /* Bandeau central */
     .mid-slot { flex: 0 0 56px; padding: 2px 3px; border-radius: 6px; }
     .mid-day { font-size: 0.44rem; }
     .mid-hour { font-size: 0.56rem; }
@@ -459,6 +628,7 @@
     .mid-rain { font-size: 0.46rem; }
     .mid-wind { font-size: 0.46rem; }
 
+    /* Volet + Finance + Anniversaires */
     .shutter-stage-wrap { padding: 3px 5px; margin-bottom: 3px; gap: 5px; border-radius: 7px; }
     .window-frame { width: 32px; min-height: 28px; border-width: 1.5px; }
     .window-sun { width: 5px; height: 5px; top: 3px; right: 4px; }
@@ -513,12 +683,25 @@
 
 <div class="app-shell" id="appShell" data-tab="home">
 
+  <div class="top-toolbar" id="topToolbar">
+    <div class="toolbar-left">
+      <span id="layoutHint">Mi 10 Lite • GitHub Pages</span>
+    </div>
+    <div class="toolbar-right">
+      <button class="tool-btn" id="btnEditLayout" onclick="toggleEditMode()">✏️ Modifier</button>
+      <button class="tool-btn" onclick="resetLayout()" title="Réinitialiser positions et tailles">↺ Reset</button>
+    </div>
+  </div>
+
   <div class="grid" id="appGrid">
 
     <!-- ==================== 1. HORLOGE & POUBELLE ==================== -->
-    <div class="card card-clock" data-group="home">
+    <div class="card card-clock" data-widget-id="clock" data-col="1" data-span="3" data-row="1" data-rspan="1" data-group="home">
       <div class="card-title">
-        <span>Cugnaux</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Cugnaux</span>
+        </div>
         <div>
           <span id="syncStatus" style="color:var(--green)">●</span>
           <button class="cfg-btn" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
@@ -539,47 +722,46 @@
         </div>
         <div class="trash-pill" id="trashPill">--</div>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
-    <!-- ==================== 2. MÉTÉO DU JOUR & PLUIE 1H ==================== -->
-    <div class="card card-today" data-group="home" data-group-m="meteo">
-      <div class="card-title">
-        <span>Météo & Pluie 1h</span>
-        <span id="sunTimes" style="font-size:0.56rem">🌅 --:-- • 🌇 --:--</span>
-      </div>
-
-      <div class="today-main">
-        <div class="today-temp-cluster">
-          <div class="temp-now" id="tempNow">--°C</div>
-          <div class="temp-side-meta">
-            <div class="temp-feels" id="tempFeels">Ressenti --°C</div>
-            <div class="temp-hi-lo" id="tempHiLo">↓ --° / ↑ --°</div>
-          </div>
+    <!-- ==================== 2. MÉTÉO STYLE CARTE BLEUE + PLUIE 1H ==================== -->
+    <div class="card card-today sky-weather-card" data-widget-id="today" data-col="4" data-span="9" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
+      <div class="card-title" style="color:rgba(243,244,246,0.8)">
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Météo</span>
         </div>
+        <span id="sunTimes" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span>
+      </div>
 
-        <div class="weather-right">
-          <div class="weather-emoji" id="weatherIcon">⛅</div>
-          <div class="weather-desc" id="weatherDesc">--</div>
+      <div class="sky-top-row">
+        <div class="sky-sub-left">
+          <div class="sky-city-line" id="skyCondText">Chargement...</div>
+          <div class="sky-meta-line" id="skyWindHum">💨 -- km/h • 💧 --%</div>
+        </div>
+        <div class="sky-hero-right">
+          <span class="sky-hero-ico" id="weatherIcon">☀️</span>
+          <span class="sky-hero-temp" id="tempNow">--°</span>
         </div>
       </div>
 
-      <div class="metrics-grid">
-        <div class="metric-pill">💨 Vent<strong id="windVal">-- km/h</strong><span class="sub" id="gustVal">Raf. -- km/h</span></div>
-        <div class="metric-pill">💧 Humidité<strong id="humVal">-- %</strong><span class="sub" id="pressVal">-- hPa</span></div>
-        <div class="metric-pill">🌧️ Pluie j.<strong id="dayRainVal">-- mm</strong><span class="sub" id="dayRainProb">Prob. -- %</span></div>
-        <div class="metric-pill">☀️ UV Max<strong id="uvVal">--</strong><span class="sub" id="uvLabel">--</span></div>
-      </div>
+      <div class="sky-days-grid" id="skyDaysGrid"></div>
 
-      <div class="rain-box">
-        <div style="font-size:0.58rem;color:var(--muted);font-weight:600" id="rainSummary">Pluie dans l'heure :</div>
-        <div class="rain-bars" id="rainBars"></div>
+      <div class="sky-rain-bar">
+        <span id="rainSummary">Pluie 1h : --</span>
+        <div class="sky-rain-slots" id="rainBars"></div>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
-    <div class="card card-forecast-wide" data-group="home" data-group-m="meteo">
+    <div class="card card-forecast-wide" data-widget-id="forecast" data-col="13" data-span="12" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
       <div class="card-title">
-        <span>Prévisions • Matin / Midi / Soir</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Prévisions • Matin / Midi / Soir</span>
+        </div>
         <button class="cfg-btn" onclick="fetchWeather();fetchAirAndPollen()" title="Actualiser météo">🔄</button>
       </div>
 
@@ -596,24 +778,30 @@
         <span class="aqi-badge" id="aqiBadge">Air --</span>
         <div class="pollen-inline" id="pollenInline"></div>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 4. BANDEAU CENTRAL : AUJOURD'HUI + LENDEMAIN JUSQU'À MINUIT + VENT ==================== -->
-    <div class="card card-mid-banner" data-group="home" data-group-m="meteo">
+    <div class="card card-mid-banner" data-widget-id="banner" data-col="1" data-span="24" data-row="2" data-rspan="1" data-group="home" data-group-m="meteo">
       <div class="card-title">
-        <span>Prévisions horaires & vent • Aujourd'hui & lendemain jusqu'à minuit</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Prévisions horaires & vent • Aujourd'hui & lendemain jusqu'à minuit</span>
+        </div>
         <span id="midBannerInfo" style="color:var(--accent);font-weight:700">-- créneaux</span>
       </div>
       <div class="mid-banner-body" id="midHourlyStrip">Chargement des prévisions horaires...</div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 5. VOLET ROULANT + JAUGE VERTICALE 0-100% ==================== -->
-    <div class="card card-shutter" data-group="home" data-group-d="domo">
+    <div class="card card-shutter" data-widget-id="shutter" data-col="1" data-span="5" data-row="3" data-rspan="1" data-group="home" data-group-d="domo">
       <div class="card-title">
-        <span>Volet Roulant</span>
-        <div>
-          <button class="cfg-btn" onclick="configureShelly()" title="Configurer">⚙️</button>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Volet Roulant</span>
         </div>
+        <button class="cfg-btn" onclick="configureShelly()" title="Configurer">⚙️</button>
       </div>
 
       <div class="shutter-block">
@@ -628,7 +816,7 @@
           <div class="shutter-meta">
             <div class="shutter-state-label" id="shutterLabel">☀️ Ouvert</div>
             <div class="shutter-pct-num" id="shutterPctText">100 %</div>
-            <div class="shutter-sub" id="shutterSubHint">Ouverture</div>
+            <div class="shutter-sub" id="shutterSubHint">Ouvert 100%</div>
           </div>
 
           <div class="v-gauge-col" title="0% fermé à 100% ouvert">
@@ -647,12 +835,16 @@
         </div>
         <div class="status-msg" id="shellyStatus">⚙️ pour régler le Shelly</div>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 6. ACTION AIR LIQUIDE (TRADINGVIEW + STATUT MARCHÉ) ==================== -->
-    <div class="card card-ai" data-group="home" data-group-f="fin" style="padding:5px">
+    <div class="card card-ai" data-widget-id="airliquide" data-col="6" data-span="6" data-row="3" data-rspan="1" data-group="home" data-group-f="fin" style="padding:5px">
       <div class="card-title" style="padding:0 2px">
-        <span>Euronext Paris • AI</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Euronext Paris • AI</span>
+        </div>
         <span id="euronextStatus">● --</span>
       </div>
       <div class="tradingview-widget-container" style="width:100%;flex:1;min-height:0;border-radius:8px;overflow:hidden">
@@ -673,12 +865,16 @@
         }
         </script>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 7. BITCOIN ==================== -->
-    <div class="card card-btc" data-group="home" data-group-f="fin">
+    <div class="card card-btc" data-widget-id="bitcoin" data-col="12" data-span="6" data-row="3" data-rspan="1" data-group="home" data-group-f="fin">
       <div class="card-title">
-        <span>Crypto • Temps réel</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Crypto • Temps réel</span>
+        </div>
         <div>
           <span id="btcSyncTime">--:--</span>
           <button class="cfg-btn" onclick="fetchBitcoin()" title="Actualiser">🔄</button>
@@ -711,12 +907,16 @@
         <div class="fin-stat">Haut 24h<strong id="btcHigh">-- €</strong></div>
         <div class="fin-stat">Var. 24h<strong id="btcDiffEur">-- €</strong></div>
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 8. AGENDA ANNIVERSAIRES ==================== -->
-    <div class="card card-bday" data-group="home" data-group-d="prev">
+    <div class="card card-bday" data-widget-id="birthdays" data-col="18" data-span="7" data-row="3" data-rspan="1" data-group="home" data-group-d="prev">
       <div class="card-title">
-        <span>Anniversaires</span>
+        <div class="card-title-left">
+          <span class="drag-handle" title="Déplacer">✥</span>
+          <span>Anniversaires</span>
+        </div>
         <div>
           <span id="bdaySyncState" style="font-size:0.56rem">● Local</span>
           <button class="cfg-btn" onclick="syncBirthdays()" title="Actualiser">🔄</button>
@@ -737,6 +937,7 @@
       <div id="bdayListWrap" class="bday-empty">
         Ajoute tes dates ou un lien .ics via ⚙️
       </div>
+      <span class="resize-handle" title="Redimensionner">⤡</span>
     </div>
 
   </div>
@@ -794,10 +995,205 @@
   const LAT = 43.5386;
   const LON = 1.3456;
   const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
+  const LAYOUT_STORAGE_KEY = 'mi10_github_layout_v1';
+
+  const DEFAULT_LAYOUT = {
+    clock:      { col: 1,  span: 3,  row: 1, rspan: 1 },
+    today:      { col: 4,  span: 9,  row: 1, rspan: 1 },
+    forecast:   { col: 13, span: 12, row: 1, rspan: 1 },
+    banner:     { col: 1,  span: 24, row: 2, rspan: 1 },
+    shutter:    { col: 1,  span: 5,  row: 3, rspan: 1 },
+    airliquide: { col: 6,  span: 6,  row: 3, rspan: 1 },
+    bitcoin:    { col: 12, span: 6,  row: 3, rspan: 1 },
+    birthdays:  { col: 18, span: 7,  row: 3, rspan: 1 }
+  };
 
   function pick(arr, idx) {
     return arr ? Reflect.get(arr, idx) : undefined;
   }
+
+  function applyCardPlacement(card, cfg) {
+    if (!card || !cfg) return;
+    const col = Math.max(1, Math.min(24, Number(cfg.col) || 1));
+    const span = Math.max(2, Math.min(25 - col, Number(cfg.span) || 6));
+    const row = Math.max(1, Math.min(4, Number(cfg.row) || 1));
+    const rspan = Math.max(1, Math.min(3, Number(cfg.rspan) || 1));
+    card.dataset.col = String(col);
+    card.dataset.span = String(span);
+    card.dataset.row = String(row);
+    card.dataset.rspan = String(rspan);
+    card.style.gridColumn = col + ' / span ' + span;
+    card.style.gridRow = row + ' / span ' + rspan;
+  }
+
+  function saveLayoutState() {
+    const out = {};
+    document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
+      const id = card.dataset.widgetId;
+      out[id] = {
+        col: Number(card.dataset.col) || 1,
+        span: Number(card.dataset.span) || 6,
+        row: Number(card.dataset.row) || 1,
+        rspan: Number(card.dataset.rspan) || 1
+      };
+    });
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(out));
+  }
+
+  function loadLayoutState() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || '{}') || {};
+    } catch (e) {
+      saved = {};
+    }
+    document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
+      const id = card.dataset.widgetId;
+      const base = Reflect.get(DEFAULT_LAYOUT, id) || { col: 1, span: 6, row: 1, rspan: 1 };
+      const custom = Reflect.get(saved, id) || {};
+      applyCardPlacement(card, {
+        col: custom.col || base.col,
+        span: custom.span || base.span,
+        row: custom.row || base.row,
+        rspan: custom.rspan || base.rspan
+      });
+    });
+  }
+
+  function resetLayout() {
+    localStorage.removeItem(LAYOUT_STORAGE_KEY);
+    document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
+      const base = Reflect.get(DEFAULT_LAYOUT, card.dataset.widgetId);
+      if (base) applyCardPlacement(card, base);
+    });
+  }
+
+  let isEditMode = false;
+  function toggleEditMode() {
+    isEditMode = !isEditMode;
+    const shell = document.getElementById('appShell');
+    const btn = document.getElementById('btnEditLayout');
+    const hint = document.getElementById('layoutHint');
+    shell.classList.toggle('edit-mode', isEditMode);
+    btn.classList.toggle('active', isEditMode);
+    btn.textContent = isEditMode ? '✓ Terminer' : '✏️ Modifier';
+    hint.textContent = isEditMode ? 'Glisse ✥ ou redimensionne ⤡' : 'Mi 10 Lite • GitHub Pages';
+  }
+
+  (function initDragAndResize() {
+    const grid = document.getElementById('appGrid');
+    let activeDragCard = null;
+    let activeDropTarget = null;
+    let activeResizeCard = null;
+    let resizeStartX = 0;
+    let resizeStartY = 0;
+    let startSpan = 6;
+    let startRspan = 1;
+
+    grid.addEventListener('pointerdown', function(e) {
+      if (!isEditMode) return;
+      const resizeHandle = e.target.closest('.resize-handle');
+      if (resizeHandle) {
+        const card = resizeHandle.closest('.card[data-widget-id]');
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        activeResizeCard = card;
+        resizeStartX = e.clientX;
+        resizeStartY = e.clientY;
+        startSpan = Number(card.dataset.span) || 6;
+        startRspan = Number(card.dataset.rspan) || 1;
+        card.classList.add('resizing');
+        return;
+      }
+
+      const dragHandle = e.target.closest('.drag-handle');
+      if (dragHandle) {
+        const card = dragHandle.closest('.card[data-widget-id]');
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        activeDragCard = card;
+        card.classList.add('dragging');
+      }
+    });
+
+    window.addEventListener('pointermove', function(e) {
+      if (activeResizeCard) {
+        const rect = grid.getBoundingClientRect();
+        const colWidth = Math.max(18, rect.width / 24);
+        const rowHeight = Math.max(45, rect.height / 3);
+        const deltaCols = Math.round((e.clientX - resizeStartX) / colWidth);
+        const deltaRows = Math.round((e.clientY - resizeStartY) / rowHeight);
+        const col = Number(activeResizeCard.dataset.col) || 1;
+        const newSpan = Math.max(2, Math.min(25 - col, startSpan + deltaCols));
+        const newRspan = Math.max(1, Math.min(3, startRspan + deltaRows));
+        applyCardPlacement(activeResizeCard, {
+          col: col,
+          span: newSpan,
+          row: Number(activeResizeCard.dataset.row) || 1,
+          rspan: newRspan
+        });
+        return;
+      }
+
+      if (activeDragCard) {
+        const elementsUnder = document.elementsFromPoint(e.clientX, e.clientY);
+        const candidate = elementsUnder.find(function(el) {
+          return el.classList && el.classList.contains('card') && el !== activeDragCard;
+        }) || null;
+
+        if (activeDropTarget && activeDropTarget !== candidate) {
+          activeDropTarget.classList.remove('drop-target');
+        }
+        activeDropTarget = candidate;
+        if (activeDropTarget) {
+          activeDropTarget.classList.add('drop-target');
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', function() {
+      if (activeResizeCard) {
+        activeResizeCard.classList.remove('resizing');
+        activeResizeCard = null;
+        saveLayoutState();
+      }
+      if (activeDragCard) {
+        activeDragCard.classList.remove('dragging');
+        if (activeDropTarget) {
+          activeDropTarget.classList.remove('drop-target');
+          const cfgA = {
+            col: Number(activeDragCard.dataset.col) || 1,
+            span: Number(activeDragCard.dataset.span) || 6,
+            row: Number(activeDragCard.dataset.row) || 1,
+            rspan: Number(activeDragCard.dataset.rspan) || 1
+          };
+          const cfgB = {
+            col: Number(activeDropTarget.dataset.col) || 1,
+            span: Number(activeDropTarget.dataset.span) || 6,
+            row: Number(activeDropTarget.dataset.row) || 1,
+            rspan: Number(activeDropTarget.dataset.rspan) || 1
+          };
+          applyCardPlacement(activeDragCard, {
+            col: cfgB.col,
+            span: Math.min(25 - cfgB.col, cfgA.span),
+            row: cfgB.row,
+            rspan: cfgA.rspan
+          });
+          applyCardPlacement(activeDropTarget, {
+            col: cfgA.col,
+            span: Math.min(25 - cfgA.col, cfgB.span),
+            row: cfgA.row,
+            rspan: cfgB.rspan
+          });
+          saveLayoutState();
+        }
+        activeDragCard = null;
+        activeDropTarget = null;
+      }
+    });
+  })();
 
   function switchTab(tabName) {
     document.getElementById('appShell').setAttribute('data-tab', tabName);
@@ -816,6 +1212,7 @@
     shell.addEventListener('touchstart', function(e) {
       const tag = e.target.tagName ? e.target.tagName.toLowerCase() : '';
       ignoreSwipe = Boolean(
+        isEditMode ||
         tag === 'iframe' || tag === 'input' || tag === 'select' || tag === 'textarea' ||
         e.target.closest('.modal') ||
         e.target.closest('.mid-banner-body') ||
@@ -938,12 +1335,13 @@
   }
 
   setInterval(function() {
+    if (isEditMode) return;
     const dx = Math.floor(Math.random() * 3) - 1;
     const dy = Math.floor(Math.random() * 3) - 1;
     document.getElementById('appGrid').style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
   }, 60000);
 
-  // ==================== 2. MÉTÉO, BANDEAU HORAIRE JUSQU'À MINUIT LENDEMAIN, PRÉVISIONS & POLLENS ====================
+  // ==================== 2. MÉTÉO STYLE IMAGE + BANDEAU HORAIRE + PRÉVISIONS + POLLENS ====================
   function getWeatherInfo(code, isNight) {
     if (code === 0) return { icon: isNight ? '🌙' : '☀️', label: 'Dégagé' };
     if (code === 1) return { icon: isNight ? '🌙' : '🌤️', label: 'Peu nuageux' };
@@ -1000,7 +1398,7 @@
         + '&minutely_15=precipitation'
         + '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m'
         + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
-        + '&timezone=Europe%2FParis&forecast_days=6';
+        + '&timezone=Europe%2FParis&forecast_days=7';
 
       const res = await fetch(url);
       const data = await res.json();
@@ -1009,12 +1407,44 @@
       const hData = data.hourly;
       const cur = getWeatherInfo(c.weather_code, false);
 
-      document.getElementById('tempNow').textContent = Math.round(c.temperature_2m) + '°C';
-      document.getElementById('tempFeels').textContent = 'Ressenti ' + Math.round(c.apparent_temperature) + '°C';
-      document.getElementById('tempHiLo').textContent = '↓ ' + Math.round(pick(d.temperature_2m_min, 0)) + '° / ↑ ' + Math.round(pick(d.temperature_2m_max, 0)) + '°';
-      document.getElementById('weatherDesc').textContent = cur.label;
+      document.getElementById('tempNow').textContent = Math.round(c.temperature_2m) + '°';
       document.getElementById('weatherIcon').textContent = cur.icon;
+      document.getElementById('skyCondText').textContent = cur.label + ' • Ress. ' + Math.round(c.apparent_temperature) + '°';
+      document.getElementById('skyWindHum').textContent = '💨 ' + Math.round(c.wind_speed_10m) + ' km/h ' + degToCompass(c.wind_direction_10m) + ' • 💧 ' + Math.round(c.relative_humidity_2m) + '%';
 
+      // 4 colonnes style capture (Sun / Mon / Tue / Wed avec max en haut et min en bas)
+      let skyColsHtml = '';
+      for (let i = 0; i < 4; i++) {
+        const dayStr = pick(d.time, i);
+        if (!dayStr) continue;
+        const dObj = new Date(dayStr + 'T12:00:00');
+        const dShort = i === 0 ? 'Auj.' : dObj.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+        const dIcon = getWeatherInfo(pick(d.weather_code, i), false).icon;
+        const tMax = Math.round(pick(d.temperature_2m_max, i));
+        const tMin = Math.round(pick(d.temperature_2m_min, i));
+        skyColsHtml += '<div class="sky-day-col">'
+          + '<span class="sky-day-label">' + dShort + '</span>'
+          + '<span class="sky-day-ico">' + dIcon + '</span>'
+          + '<div class="sky-day-temps"><span class="sky-t-max">' + tMax + '°</span><span class="sky-t-min">' + tMin + '°</span></div>'
+          + '</div>';
+      }
+      document.getElementById('skyDaysGrid').innerHTML = skyColsHtml;
+
+      // Pluie dans l'heure
+      const nowMs = Date.now() - 15 * 60000;
+      let idx = data.minutely_15.time.findIndex(function(t) { return new Date(t).getTime() >= nowMs; });
+      if (idx < 0) idx = 0;
+      const slots = [0, 1, 2, 3].map(function(i) { return pick(data.minutely_15.precipitation, idx + i) || 0; });
+      const totalRain = slots.reduce(function(a, b) { return a + b; }, 0);
+      document.getElementById('rainSummary').textContent = totalRain > 0
+        ? ('🌧️ ' + totalRain.toFixed(1) + ' mm/1h')
+        : '✅ Sec 1h';
+      const labels = ['+15m', '+30m', '+45m', '+60m'];
+      document.getElementById('rainBars').innerHTML = slots.map(function(v, i) {
+        return '<span>' + pick(labels, i) + ' ' + v.toFixed(1) + '</span>';
+      }).join('');
+
+      // Bandeau central : heure actuelle jusqu'à minuit (23h) du lendemain + vent
       const hTimes = (hData && hData.time) ? hData.time : [];
       const nowObj = new Date();
       const nowEpoch = nowObj.getTime();
@@ -1058,7 +1488,6 @@
           + '</div>';
         midCount += 1;
       }
-
       document.getElementById('midHourlyStrip').innerHTML = midHtml || 'Aucune donnée horaire';
       document.getElementById('midBannerInfo').textContent = 'Jusqu\'à minuit demain • ' + midCount + 'h';
 
@@ -1066,33 +1495,7 @@
       const ss = String(pick(d.sunset, 0) || '').split('T')[1] || '--:--';
       document.getElementById('sunTimes').textContent = '🌅' + sr + ' 🌇' + ss;
 
-      document.getElementById('windVal').textContent = Math.round(c.wind_speed_10m) + ' km/h ' + degToCompass(c.wind_direction_10m);
-      document.getElementById('gustVal').textContent = 'Raf. ' + Math.round(c.wind_gusts_10m || 0) + ' km/h';
-      document.getElementById('humVal').textContent = Math.round(c.relative_humidity_2m) + ' %';
-      document.getElementById('pressVal').textContent = Math.round(c.surface_pressure) + ' hPa';
-
-      document.getElementById('dayRainVal').textContent = Number(pick(d.precipitation_sum, 0) || 0).toFixed(1) + ' mm';
-      document.getElementById('dayRainProb').textContent = 'Prob. ' + Math.round(pick(d.precipitation_probability_max, 0) || 0) + ' %';
-
-      const uv = Number(pick(d.uv_index_max, 0) || 0);
-      document.getElementById('uvVal').textContent = uv.toFixed(1);
-      document.getElementById('uvLabel').textContent = uv < 3 ? 'Faible' : uv < 6 ? 'Modéré' : uv < 8 ? 'Élevé' : 'Fort';
-
-      const nowMs = Date.now() - 15 * 60000;
-      let idx = data.minutely_15.time.findIndex(function(t) { return new Date(t).getTime() >= nowMs; });
-      if (idx < 0) idx = 0;
-      const slots = [0, 1, 2, 3].map(function(i) { return pick(data.minutely_15.precipitation, idx + i) || 0; });
-      const totalRain = slots.reduce(function(a, b) { return a + b; }, 0);
-
-      document.getElementById('rainSummary').textContent = totalRain > 0
-        ? '🌧️ Pluie à 1h (' + totalRain.toFixed(1) + ' mm)'
-        : '✅ Pas de pluie dans l\'heure';
-
-      const labels = ['+15m', '+30m', '+45m', '+60m'];
-      document.getElementById('rainBars').innerHTML = slots.map(function(v, i) {
-        return '<div class="rain-slot"><span class="rain-val">' + v.toFixed(1) + '</span><span style="color:var(--muted)">' + pick(labels, i) + '</span></div>';
-      }).join('');
-
+      // Prévisions Matin / Midi / Soir à partir de J+2
       let mmsHtml = '';
       for (let i = 2; i <= 5; i++) {
         const dayStr = pick(d.time, i);
@@ -1121,10 +1524,10 @@
       }
       document.getElementById('forecastMms').innerHTML = mmsHtml;
 
-      document.getElementById('syncStatus').innerHTML = '●<span class="sync-txt"> À jour</span>';
+      document.getElementById('syncStatus').textContent = '●';
       document.getElementById('syncStatus').style.color = 'var(--green)';
     } catch (e) {
-      document.getElementById('syncStatus').innerHTML = '⚠️<span class="sync-txt"> Hors ligne</span>';
+      document.getElementById('syncStatus').textContent = '⚠️';
       document.getElementById('syncStatus').style.color = 'var(--orange)';
     }
   }
@@ -1162,7 +1565,7 @@
     } catch (e) {}
   }
 
-  // ==================== 3. VOLET SHELLY PLUS 2PM (SANS POLLUTION CONSOLE HTTPS) ====================
+  // ==================== 3. VOLET SHELLY PLUS 2PM ====================
   const SHUTTER_DURATION_MS = 32000;
   let shPct = Number(localStorage.getItem('shutter_open_pct'));
   if (isNaN(shPct)) shPct = 100;
@@ -1624,6 +2027,8 @@
   }
 
   // ==================== INITIALISATION ====================
+  loadLayoutState();
+
   const savedTab = localStorage.getItem('mi10_active_tab');
   if (savedTab && TABS.indexOf(savedTab) !== -1) switchTab(savedTab);
 
