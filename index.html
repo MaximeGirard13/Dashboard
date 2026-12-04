@@ -89,12 +89,26 @@
   .tool-btn:active { transform: scale(0.95); }
 
   .grid {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 7px;
     transition: transform 1s ease;
+  }
+
+  .ghost-preview {
+    display: none;
+    position: relative;
+    z-index: 15;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1.5px dashed var(--accent);
+    pointer-events: none;
+  }
+  .app-shell.edit-mode .ghost-preview.visible {
+    display: block;
   }
 
   .card {
@@ -120,23 +134,19 @@
     display: flex;
   }
 
-  /* Mode Édition : déplacement & redimensionnement tactile */
+  /* Mode Édition : poignées de déplacement et redimensionnement fin */
   .app-shell.edit-mode .card {
     border-color: rgba(56, 189, 248, 0.65);
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
   }
   .card.dragging {
     z-index: 50;
     border-color: var(--yellow) !important;
-    opacity: 0.92;
+    opacity: 0.9;
   }
   .card.resizing {
     z-index: 50;
     border-color: var(--green) !important;
-  }
-  .card.drop-target {
-    outline: 2px dashed var(--yellow);
-    outline-offset: -2px;
   }
 
   .drag-handle {
@@ -146,8 +156,8 @@
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    background: rgba(56, 189, 248, 0.2);
-    border: 1px solid rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(56, 189, 248, 0.55);
     color: var(--accent);
     font-size: 0.68rem;
     cursor: grab;
@@ -156,27 +166,81 @@
   }
   .app-shell.edit-mode .drag-handle { display: inline-flex; }
 
-  .resize-handle {
+  .rz-handle {
     display: none;
     position: absolute;
-    right: 2px;
-    bottom: 2px;
+    touch-action: none;
+    z-index: 25;
+  }
+  .app-shell.edit-mode .rz-handle { display: flex; }
+
+  .rz-right {
+    top: 22%;
+    right: 0;
+    width: 10px;
+    height: 56%;
+    cursor: ew-resize;
+    align-items: center;
+    justify-content: center;
+  }
+  .rz-right::after {
+    content: "";
+    width: 3px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.75);
+  }
+
+  .rz-left {
+    top: 22%;
+    left: 0;
+    width: 10px;
+    height: 56%;
+    cursor: ew-resize;
+    align-items: center;
+    justify-content: center;
+  }
+  .rz-left::after {
+    content: "";
+    width: 3px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.75);
+  }
+
+  .rz-bottom {
+    left: 24%;
+    bottom: 0;
+    width: 52%;
+    height: 9px;
+    cursor: ns-resize;
+    align-items: center;
+    justify-content: center;
+  }
+  .rz-bottom::after {
+    content: "";
+    width: 24px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.75);
+  }
+
+  .rz-corner {
+    right: 1px;
+    bottom: 1px;
     width: 18px;
     height: 18px;
-    border-radius: 5px 0 12px 0;
-    background: rgba(74, 222, 128, 0.24);
-    border-top: 1px solid rgba(74, 222, 128, 0.65);
-    border-left: 1px solid rgba(74, 222, 128, 0.65);
+    border-radius: 5px 0 11px 0;
+    background: rgba(74, 222, 128, 0.25);
+    border-top: 1px solid rgba(74, 222, 128, 0.7);
+    border-left: 1px solid rgba(74, 222, 128, 0.7);
     color: var(--green);
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 800;
     align-items: center;
     justify-content: center;
     cursor: nwse-resize;
-    touch-action: none;
-    z-index: 25;
   }
-  .app-shell.edit-mode .resize-handle { display: flex; }
 
   .bottom-nav {
     display: grid;
@@ -276,124 +340,37 @@
     border-color: rgba(56, 189, 248, 0.32) !important;
   }
   .sky-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 4px 6px 6px;
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 6px 6px; flex-shrink: 0;
   }
-  .sky-sub-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .sky-city-line {
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: rgba(243, 244, 246, 0.85);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sky-meta-line {
-    font-size: 0.58rem;
-    color: rgba(226, 232, 240, 0.78);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sky-hero-right {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-  }
-  .sky-hero-ico {
-    font-size: 1.75rem;
-    line-height: 1;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-  }
-  .sky-hero-temp {
-    font-size: 1.85rem;
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -1px;
-    color: #ffffff;
-  }
+  .sky-sub-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sky-city-line { font-size: 0.66rem; font-weight: 700; color: rgba(243, 244, 246, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sky-meta-line { font-size: 0.58rem; color: rgba(226, 232, 240, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sky-hero-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .sky-hero-ico { font-size: 1.75rem; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+  .sky-hero-temp { font-size: 1.85rem; font-weight: 300; line-height: 1; letter-spacing: -1px; color: #ffffff; }
 
   .sky-days-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    flex: 1; min-height: 0; align-items: stretch;
   }
   .sky-day-col {
-    background: rgba(8, 16, 30, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 9px;
-    padding: 4px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
-    min-width: 0;
+    background: rgba(8, 16, 30, 0.28); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px; padding: 4px 2px; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; text-align: center; min-width: 0;
   }
-  .sky-day-label {
-    font-size: 0.64rem;
-    font-weight: 600;
-    color: rgba(243, 244, 246, 0.92);
-    text-transform: capitalize;
-    white-space: nowrap;
-  }
-  .sky-day-ico {
-    font-size: 1.15rem;
-    line-height: 1;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
-  }
-  .sky-day-temps {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.15;
-  }
-  .sky-t-max {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #ffffff;
-  }
-  .sky-t-min {
-    font-size: 0.68rem;
-    font-weight: 500;
-    color: rgba(203, 213, 225, 0.72);
-  }
+  .sky-day-label { font-size: 0.64rem; font-weight: 600; color: rgba(243, 244, 246, 0.92); text-transform: capitalize; white-space: nowrap; }
+  .sky-day-ico { font-size: 1.15rem; line-height: 1; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); }
+  .sky-day-temps { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+  .sky-t-max { font-size: 0.76rem; font-weight: 700; color: #ffffff; }
+  .sky-t-min { font-size: 0.68rem; font-weight: 500; color: rgba(203, 213, 225, 0.72); }
 
   .sky-rain-bar {
-    margin-top: 4px;
-    background: rgba(8, 15, 28, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 3px 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    flex-shrink: 0;
-    font-size: 0.56rem;
-    color: rgba(226, 232, 240, 0.85);
+    margin-top: 4px; background: rgba(8, 15, 28, 0.45); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px; padding: 3px 6px; display: flex; align-items: center;
+    justify-content: space-between; gap: 4px; flex-shrink: 0; font-size: 0.56rem; color: rgba(226, 232, 240, 0.85);
   }
-  .sky-rain-slots {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-weight: 700;
-    color: #7dd3fc;
-    white-space: nowrap;
-  }
+  .sky-rain-slots { display: flex; align-items: center; gap: 5px; font-weight: 700; color: #7dd3fc; white-space: nowrap; }
 
   /* ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== */
   .mms-head {
@@ -437,31 +414,14 @@
 
   /* ==================== 4. BANDEAU HORAIRE CENTRAL ==================== */
   .mid-banner-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    gap: 5px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+    flex: 1; min-height: 0; display: flex; gap: 5px;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
   }
   .mid-slot {
-    flex: 0 0 64px;
-    background: var(--card-soft);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 4px 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
+    flex: 0 0 64px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
   }
-  .mid-slot.tomorrow-slot {
-    border-color: rgba(56, 189, 248, 0.35);
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--card-soft));
-  }
+  .mid-slot.tomorrow-slot { border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--card-soft)); }
   .mid-top-line { display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; white-space: nowrap; }
   .mid-day { font-size: 0.52rem; font-weight: 800; color: var(--accent); text-transform: uppercase; }
   .mid-hour { font-size: 0.68rem; font-weight: 800; color: var(--text); }
@@ -554,29 +514,19 @@
   .bday-row-tag { font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #0c0e14; color: var(--accent); flex-shrink: 0; }
   .bday-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.68rem; color: var(--muted); padding: 6px; background: var(--card-soft); border-radius: 8px; margin-top: 5px; line-height: 1.3; }
 
-  /* ==================== PAYSAGE SMARTPHONE : GRILLE 24 COLONNES PERSONNALISABLE ==================== */
+  /* ==================== PAYSAGE SMARTPHONE : GRILLE FINE 48 COLONNES ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 4px; }
     .bottom-nav { display: none !important; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(24, minmax(0, 1fr));
+      grid-template-columns: repeat(48, minmax(0, 1fr));
       grid-template-rows: 1.08fr 0.66fr 1fr;
       gap: 4px;
     }
 
     .card { display: flex !important; padding: 4px 6px; border-radius: 10px; }
-
-    /* Disposition par défaut (surchargée dynamiquement par localStorage si modifiée) */
-    .card-clock         { grid-column: 1 / span 3;  grid-row: 1 / span 1; padding: 4px; }
-    .card-today         { grid-column: 4 / span 9;  grid-row: 1 / span 1; }
-    .card-forecast-wide { grid-column: 13 / span 12; grid-row: 1 / span 1; }
-    .card-mid-banner    { grid-column: 1 / span 24; grid-row: 2 / span 1; padding: 4px 6px; }
-    .card-shutter       { grid-column: 1 / span 5;  grid-row: 3 / span 1; }
-    .card-ai            { grid-column: 6 / span 6;  grid-row: 3 / span 1; padding: 4px; }
-    .card-btc           { grid-column: 12 / span 6; grid-row: 3 / span 1; }
-    .card-bday          { grid-column: 18 / span 7; grid-row: 3 / span 1; }
 
     .card-title { font-size: 0.49rem; margin-bottom: 2px; gap: 2px; }
     .cfg-btn { font-size: 0.52rem; padding: 1px 3px; margin-left: 1px; }
@@ -589,7 +539,6 @@
     .trash-sub { font-size: 0.46rem; }
     .trash-pill { font-size: 0.48rem; padding: 1px 5px; }
 
-    /* Carte météo style image en paysage */
     .sky-top-row { padding: 1px 3px 3px; gap: 4px; }
     .sky-city-line { font-size: 0.5rem; }
     .sky-meta-line { font-size: 0.46rem; }
@@ -604,7 +553,6 @@
     .sky-rain-bar { margin-top: 2px; padding: 2px 4px; font-size: 0.46rem; border-radius: 6px; }
     .sky-rain-slots { gap: 4px; font-size: 0.46rem; }
 
-    /* Prévisions 4j */
     .mms-head { font-size: 0.46rem; padding: 0 3px 1px; gap: 3px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
     .forecast-mms-list { gap: 2px; }
     .mms-row { padding: 1px 4px; gap: 3px; border-radius: 5px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
@@ -619,7 +567,6 @@
     .aqi-badge { font-size: 0.46rem; padding: 1px 4px; }
     .p-chip { font-size: 0.45rem; padding: 1px 2px; border-radius: 4px; }
 
-    /* Bandeau central */
     .mid-slot { flex: 0 0 56px; padding: 2px 3px; border-radius: 6px; }
     .mid-day { font-size: 0.44rem; }
     .mid-hour { font-size: 0.56rem; }
@@ -628,7 +575,6 @@
     .mid-rain { font-size: 0.46rem; }
     .mid-wind { font-size: 0.46rem; }
 
-    /* Volet + Finance + Anniversaires */
     .shutter-stage-wrap { padding: 3px 5px; margin-bottom: 3px; gap: 5px; border-radius: 7px; }
     .window-frame { width: 32px; min-height: 28px; border-width: 1.5px; }
     .window-sun { width: 5px; height: 5px; top: 3px; right: 4px; }
@@ -685,7 +631,7 @@
 
   <div class="top-toolbar" id="topToolbar">
     <div class="toolbar-left">
-      <span id="layoutHint">Mi 10 Lite • GitHub Pages</span>
+      <span id="layoutHint">Mi 10 Lite • Grille fine 48 col</span>
     </div>
     <div class="toolbar-right">
       <button class="tool-btn" id="btnEditLayout" onclick="toggleEditMode()">✏️ Modifier</button>
@@ -694,9 +640,10 @@
   </div>
 
   <div class="grid" id="appGrid">
+    <div class="ghost-preview" id="ghostPreview"></div>
 
     <!-- ==================== 1. HORLOGE & POUBELLE ==================== -->
-    <div class="card card-clock" data-widget-id="clock" data-col="1" data-span="3" data-row="1" data-rspan="1" data-group="home">
+    <div class="card card-clock" data-widget-id="clock" data-col="1" data-span="6" data-row="1" data-rspan="1" data-group="home">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -722,11 +669,14 @@
         </div>
         <div class="trash-pill" id="trashPill">--</div>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 2. MÉTÉO STYLE CARTE BLEUE + PLUIE 1H ==================== -->
-    <div class="card card-today sky-weather-card" data-widget-id="today" data-col="4" data-span="9" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
+    <div class="card card-today sky-weather-card" data-widget-id="today" data-col="7" data-span="18" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
       <div class="card-title" style="color:rgba(243,244,246,0.8)">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -752,11 +702,14 @@
         <span id="rainSummary">Pluie 1h : --</span>
         <div class="sky-rain-slots" id="rainBars"></div>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
-    <div class="card card-forecast-wide" data-widget-id="forecast" data-col="13" data-span="12" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
+    <div class="card card-forecast-wide" data-widget-id="forecast" data-col="25" data-span="24" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -778,11 +731,14 @@
         <span class="aqi-badge" id="aqiBadge">Air --</span>
         <div class="pollen-inline" id="pollenInline"></div>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 4. BANDEAU CENTRAL : AUJOURD'HUI + LENDEMAIN JUSQU'À MINUIT + VENT ==================== -->
-    <div class="card card-mid-banner" data-widget-id="banner" data-col="1" data-span="24" data-row="2" data-rspan="1" data-group="home" data-group-m="meteo">
+    <div class="card card-mid-banner" data-widget-id="banner" data-col="1" data-span="48" data-row="2" data-rspan="1" data-group="home" data-group-m="meteo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -791,11 +747,14 @@
         <span id="midBannerInfo" style="color:var(--accent);font-weight:700">-- créneaux</span>
       </div>
       <div class="mid-banner-body" id="midHourlyStrip">Chargement des prévisions horaires...</div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 5. VOLET ROULANT + JAUGE VERTICALE 0-100% ==================== -->
-    <div class="card card-shutter" data-widget-id="shutter" data-col="1" data-span="5" data-row="3" data-rspan="1" data-group="home" data-group-d="domo">
+    <div class="card card-shutter" data-widget-id="shutter" data-col="1" data-span="10" data-row="3" data-rspan="1" data-group="home" data-group-d="domo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -835,11 +794,14 @@
         </div>
         <div class="status-msg" id="shellyStatus">⚙️ pour régler le Shelly</div>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 6. ACTION AIR LIQUIDE (TRADINGVIEW + STATUT MARCHÉ) ==================== -->
-    <div class="card card-ai" data-widget-id="airliquide" data-col="6" data-span="6" data-row="3" data-rspan="1" data-group="home" data-group-f="fin" style="padding:5px">
+    <div class="card card-ai" data-widget-id="airliquide" data-col="11" data-span="12" data-row="3" data-rspan="1" data-group="home" data-group-f="fin" style="padding:5px">
       <div class="card-title" style="padding:0 2px">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -865,11 +827,14 @@
         }
         </script>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 7. BITCOIN ==================== -->
-    <div class="card card-btc" data-widget-id="bitcoin" data-col="12" data-span="6" data-row="3" data-rspan="1" data-group="home" data-group-f="fin">
+    <div class="card card-btc" data-widget-id="bitcoin" data-col="23" data-span="12" data-row="3" data-rspan="1" data-group="home" data-group-f="fin">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -907,11 +872,14 @@
         <div class="fin-stat">Haut 24h<strong id="btcHigh">-- €</strong></div>
         <div class="fin-stat">Var. 24h<strong id="btcDiffEur">-- €</strong></div>
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
     <!-- ==================== 8. AGENDA ANNIVERSAIRES ==================== -->
-    <div class="card card-bday" data-widget-id="birthdays" data-col="18" data-span="7" data-row="3" data-rspan="1" data-group="home" data-group-d="prev">
+    <div class="card card-bday" data-widget-id="birthdays" data-col="35" data-span="14" data-row="3" data-rspan="1" data-group="home" data-group-d="prev">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
@@ -937,7 +905,10 @@
       <div id="bdayListWrap" class="bday-empty">
         Ajoute tes dates ou un lien .ics via ⚙️
       </div>
-      <span class="resize-handle" title="Redimensionner">⤡</span>
+      <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
+      <span class="rz-handle rz-right" data-rz="right" title="Ajuster bord droit"></span>
+      <span class="rz-handle rz-bottom" data-rz="bottom" title="Ajuster hauteur"></span>
+      <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
   </div>
@@ -995,17 +966,20 @@
   const LAT = 43.5386;
   const LON = 1.3456;
   const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
-  const LAYOUT_STORAGE_KEY = 'mi10_github_layout_v1';
+  const LAYOUT_STORAGE_KEY = 'mi10_github_layout_v2';
+  const FINE_COLS = 48;
+  const MAX_ROWS = 3;
 
+  // Grille fine 48 colonnes équivalente à la disposition 24 colonnes d'origine
   const DEFAULT_LAYOUT = {
-    clock:      { col: 1,  span: 3,  row: 1, rspan: 1 },
-    today:      { col: 4,  span: 9,  row: 1, rspan: 1 },
-    forecast:   { col: 13, span: 12, row: 1, rspan: 1 },
-    banner:     { col: 1,  span: 24, row: 2, rspan: 1 },
-    shutter:    { col: 1,  span: 5,  row: 3, rspan: 1 },
-    airliquide: { col: 6,  span: 6,  row: 3, rspan: 1 },
-    bitcoin:    { col: 12, span: 6,  row: 3, rspan: 1 },
-    birthdays:  { col: 18, span: 7,  row: 3, rspan: 1 }
+    clock:      { col: 1,  span: 6,  row: 1, rspan: 1 },
+    today:      { col: 7,  span: 18, row: 1, rspan: 1 },
+    forecast:   { col: 25, span: 24, row: 1, rspan: 1 },
+    banner:     { col: 1,  span: 48, row: 2, rspan: 1 },
+    shutter:    { col: 1,  span: 10, row: 3, rspan: 1 },
+    airliquide: { col: 11, span: 12, row: 3, rspan: 1 },
+    bitcoin:    { col: 23, span: 12, row: 3, rspan: 1 },
+    birthdays:  { col: 35, span: 14, row: 3, rspan: 1 }
   };
 
   function pick(arr, idx) {
@@ -1014,10 +988,10 @@
 
   function applyCardPlacement(card, cfg) {
     if (!card || !cfg) return;
-    const col = Math.max(1, Math.min(24, Number(cfg.col) || 1));
-    const span = Math.max(2, Math.min(25 - col, Number(cfg.span) || 6));
-    const row = Math.max(1, Math.min(4, Number(cfg.row) || 1));
-    const rspan = Math.max(1, Math.min(3, Number(cfg.rspan) || 1));
+    const col = Math.max(1, Math.min(FINE_COLS, Number(cfg.col) || 1));
+    const span = Math.max(4, Math.min(FINE_COLS + 1 - col, Number(cfg.span) || 12));
+    const row = Math.max(1, Math.min(MAX_ROWS, Number(cfg.row) || 1));
+    const rspan = Math.max(1, Math.min(MAX_ROWS + 1 - row, Number(cfg.rspan) || 1));
     card.dataset.col = String(col);
     card.dataset.span = String(span);
     card.dataset.row = String(row);
@@ -1026,13 +1000,37 @@
     card.style.gridRow = row + ' / span ' + rspan;
   }
 
+  function rectsOverlap(a, b) {
+    const aRight = a.col + a.span - 1;
+    const bRight = b.col + b.span - 1;
+    const aBottom = a.row + a.rspan - 1;
+    const bBottom = b.row + b.rspan - 1;
+    return !(aRight < b.col || bRight < a.col || aBottom < b.row || bBottom < a.row);
+  }
+
+  function canPlaceCard(targetCard, candidateCfg) {
+    const cards = Array.from(document.querySelectorAll('.card[data-widget-id]'));
+    for (let i = 0; i < cards.length; i++) {
+      const other = pick(cards, i);
+      if (!other || other === targetCard) continue;
+      const otherCfg = {
+        col: Number(other.dataset.col) || 1,
+        span: Number(other.dataset.span) || 12,
+        row: Number(other.dataset.row) || 1,
+        rspan: Number(other.dataset.rspan) || 1
+      };
+      if (rectsOverlap(candidateCfg, otherCfg)) return false;
+    }
+    return true;
+  }
+
   function saveLayoutState() {
     const out = {};
     document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
       const id = card.dataset.widgetId;
       out[id] = {
         col: Number(card.dataset.col) || 1,
-        span: Number(card.dataset.span) || 6,
+        span: Number(card.dataset.span) || 12,
         row: Number(card.dataset.row) || 1,
         rspan: Number(card.dataset.rspan) || 1
       };
@@ -1049,7 +1047,7 @@
     }
     document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
       const id = card.dataset.widgetId;
-      const base = Reflect.get(DEFAULT_LAYOUT, id) || { col: 1, span: 6, row: 1, rspan: 1 };
+      const base = Reflect.get(DEFAULT_LAYOUT, id) || { col: 1, span: 12, row: 1, rspan: 1 };
       const custom = Reflect.get(saved, id) || {};
       applyCardPlacement(card, {
         col: custom.col || base.col,
@@ -1074,34 +1072,52 @@
     const shell = document.getElementById('appShell');
     const btn = document.getElementById('btnEditLayout');
     const hint = document.getElementById('layoutHint');
+    const ghost = document.getElementById('ghostPreview');
     shell.classList.toggle('edit-mode', isEditMode);
     btn.classList.toggle('active', isEditMode);
     btn.textContent = isEditMode ? '✓ Terminer' : '✏️ Modifier';
-    hint.textContent = isEditMode ? 'Glisse ✥ ou redimensionne ⤡' : 'Mi 10 Lite • GitHub Pages';
+    hint.textContent = isEditMode ? 'Glisse ✥ sur zone libre • Tire bords/coin' : 'Mi 10 Lite • Grille fine 48 col';
+    if (!isEditMode && ghost) ghost.classList.remove('visible');
   }
 
   (function initDragAndResize() {
     const grid = document.getElementById('appGrid');
+    const ghost = document.getElementById('ghostPreview');
     let activeDragCard = null;
-    let activeDropTarget = null;
+    let pendingDragCfg = null;
     let activeResizeCard = null;
+    let resizeEdge = 'corner';
     let resizeStartX = 0;
     let resizeStartY = 0;
-    let startSpan = 6;
+    let startCol = 1;
+    let startSpan = 12;
+    let startRow = 1;
     let startRspan = 1;
+
+    function showGhost(cfg, isValid) {
+      if (!ghost || !cfg) return;
+      ghost.style.gridColumn = cfg.col + ' / span ' + cfg.span;
+      ghost.style.gridRow = cfg.row + ' / span ' + cfg.rspan;
+      ghost.style.borderColor = isValid ? 'var(--accent)' : 'var(--red)';
+      ghost.style.background = isValid ? 'rgba(56, 189, 248, 0.16)' : 'rgba(248, 113, 113, 0.14)';
+      ghost.classList.add('visible');
+    }
 
     grid.addEventListener('pointerdown', function(e) {
       if (!isEditMode) return;
-      const resizeHandle = e.target.closest('.resize-handle');
-      if (resizeHandle) {
-        const card = resizeHandle.closest('.card[data-widget-id]');
+      const rzHandle = e.target.closest('.rz-handle');
+      if (rzHandle) {
+        const card = rzHandle.closest('.card[data-widget-id]');
         if (!card) return;
         e.preventDefault();
         e.stopPropagation();
         activeResizeCard = card;
+        resizeEdge = rzHandle.dataset.rz || 'corner';
         resizeStartX = e.clientX;
         resizeStartY = e.clientY;
-        startSpan = Number(card.dataset.span) || 6;
+        startCol = Number(card.dataset.col) || 1;
+        startSpan = Number(card.dataset.span) || 12;
+        startRow = Number(card.dataset.row) || 1;
         startRspan = Number(card.dataset.rspan) || 1;
         card.classList.add('resizing');
         return;
@@ -1114,42 +1130,65 @@
         e.preventDefault();
         e.stopPropagation();
         activeDragCard = card;
+        pendingDragCfg = {
+          col: Number(card.dataset.col) || 1,
+          span: Number(card.dataset.span) || 12,
+          row: Number(card.dataset.row) || 1,
+          rspan: Number(card.dataset.rspan) || 1
+        };
         card.classList.add('dragging');
+        showGhost(pendingDragCfg, true);
       }
     });
 
     window.addEventListener('pointermove', function(e) {
+      const rect = grid.getBoundingClientRect();
+      const colWidth = Math.max(8, rect.width / FINE_COLS);
+      const rowHeight = Math.max(40, rect.height / MAX_ROWS);
+
       if (activeResizeCard) {
-        const rect = grid.getBoundingClientRect();
-        const colWidth = Math.max(18, rect.width / 24);
-        const rowHeight = Math.max(45, rect.height / 3);
         const deltaCols = Math.round((e.clientX - resizeStartX) / colWidth);
         const deltaRows = Math.round((e.clientY - resizeStartY) / rowHeight);
-        const col = Number(activeResizeCard.dataset.col) || 1;
-        const newSpan = Math.max(2, Math.min(25 - col, startSpan + deltaCols));
-        const newRspan = Math.max(1, Math.min(3, startRspan + deltaRows));
-        applyCardPlacement(activeResizeCard, {
-          col: col,
-          span: newSpan,
-          row: Number(activeResizeCard.dataset.row) || 1,
-          rspan: newRspan
-        });
+
+        let nextCol = startCol;
+        let nextSpan = startSpan;
+        let nextRow = startRow;
+        let nextRspan = startRspan;
+
+        if (resizeEdge === 'right' || resizeEdge === 'corner') {
+          nextSpan = Math.max(4, Math.min(FINE_COLS + 1 - startCol, startSpan + deltaCols));
+        }
+        if (resizeEdge === 'left') {
+          const proposedCol = Math.max(1, Math.min(startCol + startSpan - 4, startCol + deltaCols));
+          nextSpan = (startCol + startSpan) - proposedCol;
+          nextCol = proposedCol;
+        }
+        if (resizeEdge === 'bottom' || resizeEdge === 'corner') {
+          nextRspan = Math.max(1, Math.min(MAX_ROWS + 1 - startRow, startRspan + deltaRows));
+        }
+
+        const candidate = { col: nextCol, span: nextSpan, row: nextRow, rspan: nextRspan };
+        if (canPlaceCard(activeResizeCard, candidate)) {
+          applyCardPlacement(activeResizeCard, candidate);
+        }
         return;
       }
 
       if (activeDragCard) {
-        const elementsUnder = document.elementsFromPoint(e.clientX, e.clientY);
-        const candidate = elementsUnder.find(function(el) {
-          return el.classList && el.classList.contains('card') && el !== activeDragCard;
-        }) || null;
+        const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+        const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+        const hoverCol = Math.floor(relX / colWidth) + 1;
+        const hoverRow = Math.floor(relY / rowHeight) + 1;
 
-        if (activeDropTarget && activeDropTarget !== candidate) {
-          activeDropTarget.classList.remove('drop-target');
-        }
-        activeDropTarget = candidate;
-        if (activeDropTarget) {
-          activeDropTarget.classList.add('drop-target');
-        }
+        const span = Number(activeDragCard.dataset.span) || 12;
+        const rspan = Number(activeDragCard.dataset.rspan) || 1;
+        const centeredCol = Math.max(1, Math.min(FINE_COLS + 1 - span, hoverCol - Math.floor(span / 2)));
+        const clampedRow = Math.max(1, Math.min(MAX_ROWS + 1 - rspan, hoverRow));
+
+        const candidate = { col: centeredCol, span: span, row: clampedRow, rspan: rspan };
+        const ok = canPlaceCard(activeDragCard, candidate);
+        pendingDragCfg = ok ? candidate : null;
+        showGhost(candidate, ok);
       }
     });
 
@@ -1161,36 +1200,13 @@
       }
       if (activeDragCard) {
         activeDragCard.classList.remove('dragging');
-        if (activeDropTarget) {
-          activeDropTarget.classList.remove('drop-target');
-          const cfgA = {
-            col: Number(activeDragCard.dataset.col) || 1,
-            span: Number(activeDragCard.dataset.span) || 6,
-            row: Number(activeDragCard.dataset.row) || 1,
-            rspan: Number(activeDragCard.dataset.rspan) || 1
-          };
-          const cfgB = {
-            col: Number(activeDropTarget.dataset.col) || 1,
-            span: Number(activeDropTarget.dataset.span) || 6,
-            row: Number(activeDropTarget.dataset.row) || 1,
-            rspan: Number(activeDropTarget.dataset.rspan) || 1
-          };
-          applyCardPlacement(activeDragCard, {
-            col: cfgB.col,
-            span: Math.min(25 - cfgB.col, cfgA.span),
-            row: cfgB.row,
-            rspan: cfgA.rspan
-          });
-          applyCardPlacement(activeDropTarget, {
-            col: cfgA.col,
-            span: Math.min(25 - cfgA.col, cfgB.span),
-            row: cfgA.row,
-            rspan: cfgB.rspan
-          });
+        if (pendingDragCfg) {
+          applyCardPlacement(activeDragCard, pendingDragCfg);
           saveLayoutState();
         }
         activeDragCard = null;
-        activeDropTarget = null;
+        pendingDragCfg = null;
+        if (ghost) ghost.classList.remove('visible');
       }
     });
   })();
@@ -1412,7 +1428,6 @@
       document.getElementById('skyCondText').textContent = cur.label + ' • Ress. ' + Math.round(c.apparent_temperature) + '°';
       document.getElementById('skyWindHum').textContent = '💨 ' + Math.round(c.wind_speed_10m) + ' km/h ' + degToCompass(c.wind_direction_10m) + ' • 💧 ' + Math.round(c.relative_humidity_2m) + '%';
 
-      // 4 colonnes style capture (Sun / Mon / Tue / Wed avec max en haut et min en bas)
       let skyColsHtml = '';
       for (let i = 0; i < 4; i++) {
         const dayStr = pick(d.time, i);
@@ -1430,7 +1445,6 @@
       }
       document.getElementById('skyDaysGrid').innerHTML = skyColsHtml;
 
-      // Pluie dans l'heure
       const nowMs = Date.now() - 15 * 60000;
       let idx = data.minutely_15.time.findIndex(function(t) { return new Date(t).getTime() >= nowMs; });
       if (idx < 0) idx = 0;
@@ -1444,7 +1458,6 @@
         return '<span>' + pick(labels, i) + ' ' + v.toFixed(1) + '</span>';
       }).join('');
 
-      // Bandeau central : heure actuelle jusqu'à minuit (23h) du lendemain + vent
       const hTimes = (hData && hData.time) ? hData.time : [];
       const nowObj = new Date();
       const nowEpoch = nowObj.getTime();
@@ -1495,7 +1508,6 @@
       const ss = String(pick(d.sunset, 0) || '').split('T')[1] || '--:--';
       document.getElementById('sunTimes').textContent = '🌅' + sr + ' 🌇' + ss;
 
-      // Prévisions Matin / Midi / Soir à partir de J+2
       let mmsHtml = '';
       for (let i = 2; i <= 5; i++) {
         const dayStr = pick(d.time, i);
