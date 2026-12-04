@@ -28,12 +28,10 @@
     </div>
   </div>
 
-  <!-- Grille dynamique : les instances de widgets sont générées ici -->
   <div class="grid" id="appGrid">
     <div class="ghost-preview" id="ghostPreview"></div>
   </div>
 
-  <!-- Barre de navigation en mode portrait -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Tout</span></button>
     <button class="nav-btn" data-target="meteo"><span class="ico">⛅</span><span>Météo</span></button>
@@ -44,7 +42,7 @@
 
 </div>
 
-<!-- MODALE APPARENCE & TITRE DE CARTE (ARRIÈRE-PLAN + TITRE SUR MESURE) -->
+<!-- MODALE APPARENCE & TITRE DE CARTE -->
 <div class="modal-backdrop" id="cardStyleModal">
   <div class="modal">
     <h3>🎨 Apparence & titre de la carte</h3>
@@ -81,7 +79,7 @@
   </div>
 </div>
 
-<!-- MODALE HORLOGE NUMÉRIQUE (TITRE + FUSEAU + MODES + TAILLE DE POLICE) -->
+<!-- MODALE HORLOGE NUMÉRIQUE -->
 <div class="modal-backdrop" id="clockModal">
   <div class="modal">
     <h3>🕒 Horloge numérique</h3>
@@ -232,7 +230,7 @@
   </div>
 </div>
 
-<!-- MODALE STOCK DE WIDGETS (AJOUT ILLIMITÉ D'EXEMPLAIRES) -->
+<!-- MODALE STOCK DE WIDGETS -->
 <div class="modal-backdrop" id="stockModal">
   <div class="modal">
     <h3>🧩 Catalogue de widgets • <span id="stockPageName">Page</span></h3>
@@ -290,7 +288,7 @@
       Lie une URL <code>.ics</code> / JSON ou saisis tes rendez-vous localement.
     </p>
     <label>URL Agenda RDV (.ics ou JSON)</label>
-    <input id="cfgRdvUrl" placeholder="https://...">
+    <input id="cfgRdvUrl" placeholder="Coller l'URL ici...">
     <label>Rendez-vous manuels (1 par ligne : JJ/MM HH:MM Titre @ Lieu)</label>
     <textarea id="cfgRdvManual" rows="4" placeholder="10/12 09:30 Dentiste @ Cabinet Médical"></textarea>
     <div class="status-msg" id="rdvModalMsg" style="margin-top:8px"></div>
@@ -309,7 +307,7 @@
       Lie une URL <code>.ics</code> / JSON ou saisis tes dates localement.
     </p>
     <label>URL Agenda (.ics ou JSON)</label>
-    <input id="cfgBdayUrl" placeholder="https://...">
+    <input id="cfgBdayUrl" placeholder="Coller l'URL ici...">
     <label>Filtre des événements</label>
     <select id="cfgBdayFilter">
       <option value="all">Agenda dédié (tous les événements)</option>
@@ -358,7 +356,6 @@
   layout.init();
   services.startTimers();
 
-  // Barre d'outils principale
   document.getElementById('btnOpenStock').addEventListener('click', function() { layout.openStockModal(); });
   document.getElementById('btnCloseStock').addEventListener('click', function() { layout.closeStockModal(); });
   document.getElementById('btnOpenPageCfg').addEventListener('click', function() { layout.openPageSettingsModal(); });
@@ -374,7 +371,6 @@
     else document.exitFullscreen().catch(function() {});
   });
 
-  // Catalogue : ajout ou retrait d'exemplaires
   document.getElementById('stockList').addEventListener('click', function(e) {
     const addBtn = e.target.closest('[data-stock-add]');
     if (addBtn) {
@@ -387,7 +383,6 @@
     }
   });
 
-  // Modale Apparence & Titre de carte
   document.getElementById('cfgCardBgPreset').addEventListener('change', function(e) {
     document.getElementById('customColorRow').style.display = e.target.value === 'custom' ? 'block' : 'none';
   });
@@ -398,7 +393,6 @@
   document.getElementById('btnResetCardStyle').addEventListener('click', function() { services.resetCardStyle(); });
   document.getElementById('btnCloseCardStyle').addEventListener('click', function() { services.closeCardStyleModal(); });
 
-  // Modales spécifiques des widgets
   document.getElementById('btnCloseClockCfg').addEventListener('click', function() { services.closeClockModal(); });
   document.getElementById('btnSaveClockCfg').addEventListener('click', function() { services.saveClockConfig(); });
   document.getElementById('cfgClockScale').addEventListener('input', function(e) {
