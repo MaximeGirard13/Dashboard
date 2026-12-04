@@ -1,4 +1,5 @@
 const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
+const STABLE_LAYOUT_KEY = 'mi10_boards_state';
 
 function pick(arr, idx) {
   return arr ? Reflect.get(arr, idx) : undefined;
@@ -19,7 +20,7 @@ export class LayoutManager {
     this.ghost = document.getElementById(opts.ghostId);
     this.pagesBar = document.getElementById(opts.pagesBarId);
     this.editBtn = document.getElementById(opts.editBtnId);
-    this.storageKey = opts.storageKey || 'mi10_multi_boards_v6';
+    this.storageKey = STABLE_LAYOUT_KEY;
     this.isEditMode = false;
     this.state = {
       activePageId: 'page_1',
@@ -62,16 +63,48 @@ export class LayoutManager {
     ];
   }
 
+  migrateLegacyBoardState() {
+    if (localStorage.getItem(this.storageKey)) return;
+    const legacyKeys = [
+      'mi10_multi_boards_v6',
+      'mi10_multi_boards_v5',
+      'mi10_multi_boards_v4',
+      'mi10_multi_boards_v3',
+      'mi10_multi_boards_v2',
+      'mi10_multi_boards_v1'
+    ];
+    for (let i = 0; i < legacyKeys.length; i++) {
+      const raw = localStorage.getItem(pick(legacyKeys, i));
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.pages)) {
+            parsed.pages.forEach((p) => {
+              if (p.widgets && p.widgets.airliquide && !p.widgets.stock) {
+                p.widgets.stock = p.widgets.airliquide;
+                delete p.widgets.airliquide;
+              }
+            });
+            localStorage.setItem(this.storageKey, JSON.stringify(parsed));
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
   init() {
     this.loadState();
     this.renderActivePage();
     this.bindPointerInteractions();
     this.bindSwipe();
-    const savedTab = localStorage.getItem('mi10_active_tab');
-    if (savedTab && TABS.indexOf(savedTab) !== -1) this.switchTab(savedTab);
+    const savedTab = localStorage.getItem('mi10_active_tab') || 'home';
+    this.switchTab(TABS.indexOf(savedTab) !== -1 ? savedTab : 'home');
+    window.addEventListener('resize', () => this.applyPortraitFiltering());
   }
 
   loadState() {
+    this.migrateLegacyBoardState();
     try {
       const parsed = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
       if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
@@ -138,6 +171,30 @@ export class LayoutManager {
     card.style.gridRow = row + ' / span ' + rspan;
   }
 
+  applyPortraitFiltering() {
+    const isLandscapeGrid = window.innerWidth >= 560 && window.innerWidth > window.innerHeight;
+    const curTab = this.shell.getAttribute('data-tab') || 'home';
+    const page = this.getActivePage();
+
+    document.querySelectorAll('.card[data-widget-id]').forEach((card) => {
+      const wId = card.dataset.widgetId;
+      const onPage = Boolean(page && page.widgets && Reflect.get(page.widgets, wId));
+      if (!onPage) {
+        card.classList.remove('page-visible');
+        return;
+      }
+      if (isLandscapeGrid || curTab === 'home') {
+        card.classList.add('page-visible');
+      } else {
+        const matchesTab = card.dataset.groupM === curTab
+          || card.dataset.groupD === curTab
+          || card.dataset.groupF === curTab;
+        card.classList.toggle('page-visible', matchesTab);
+      }
+    });
+    this.grid.style.overflowY = isLandscapeGrid ? '' : 'auto';
+  }
+
   renderPagesBar() {
     if (!this.pagesBar) return;
     this.pagesBar.innerHTML = this.state.pages.map((p) => {
@@ -160,14 +217,10 @@ export class LayoutManager {
     document.querySelectorAll('.card[data-widget-id]').forEach((card) => {
       const wId = card.dataset.widgetId;
       const cfg = page.widgets ? Reflect.get(page.widgets, wId) : null;
-      if (cfg) {
-        card.classList.add('page-visible');
-        this.applyPlacementToCard(card, cfg, cols, rows);
-      } else {
-        card.classList.remove('page-visible');
-      }
+      if (cfg) this.applyPlacementToCard(card, cfg, cols, rows);
     });
 
+    this.applyPortraitFiltering();
     this.renderPagesBar();
     this.saveState();
   }
@@ -279,6 +332,7 @@ export class LayoutManager {
     this.shell.setAttribute('data-tab', tabName);
     document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.target === tabName));
     localStorage.setItem('mi10_active_tab', tabName);
+    this.applyPortraitFiltering();
   }
 
   bindPointerInteractions() {
