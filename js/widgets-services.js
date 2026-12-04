@@ -1,5 +1,7 @@
 const INSTANCE_CONFIGS_KEY = 'mi10_instance_configs_v1';
 const CARD_STYLES_KEY = 'mi10_card_styles_v1';
+const HTTPS = 'https:' + '//';
+const HTTP = 'http:' + '//';
 
 const BG_PRESETS = {
   oled:    '#000000',
@@ -13,6 +15,12 @@ const BG_PRESETS = {
 
 function pick(arr, idx) {
   return arr ? Reflect.get(arr, idx) : undefined;
+}
+
+function sanitizeUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  const mdMatch = s.match(/^\[[^\]]+\]\(([^)]+)\)$/);
+  return mdMatch ? mdMatch[1].trim() : s;
 }
 
 function degToCompass(deg) {
@@ -76,6 +84,7 @@ export class DashboardServices {
     this.shutterRuntime = {};
     this.remoteCalendarCache = {};
     this.btcCache = null;
+    this.timersStarted = false;
     this.shellyPollDisabled = (window.location.protocol === 'https:');
   }
 
@@ -154,7 +163,7 @@ export class DashboardServices {
 
     if (!this.configs.birthdays && (localStorage.getItem('bday_url') || localStorage.getItem('bday_manual'))) {
       this.configs.birthdays = {
-        url: localStorage.getItem('bday_url') || '',
+        url: sanitizeUrl(localStorage.getItem('bday_url') || ''),
         filter: localStorage.getItem('bday_filter') || 'all',
         manual: localStorage.getItem('bday_manual') || ''
       };
@@ -162,7 +171,7 @@ export class DashboardServices {
     }
     if (!this.configs.appointments && (localStorage.getItem('rdv_url') || localStorage.getItem('rdv_manual'))) {
       this.configs.appointments = {
-        url: localStorage.getItem('rdv_url') || '',
+        url: sanitizeUrl(localStorage.getItem('rdv_url') || ''),
         manual: localStorage.getItem('rdv_manual') || ''
       };
       changed = true;
@@ -171,7 +180,7 @@ export class DashboardServices {
     if (changed) this.saveAllInstanceConfigs();
   }
 
-  /* ==================== APPARENCE (ARRIÈRE-PLAN) & TITRE PERSONNALISÉ PAR CARTE ==================== */
+  /* ==================== APPARENCE & TITRE PERSONNALISÉ ==================== */
   getCardStyle(instId) {
     const s = Reflect.get(this.cardStyles, instId) || {};
     return {
@@ -312,14 +321,14 @@ export class DashboardServices {
     }
     if (type === 'birthdays') {
       return {
-        url: saved.url || '',
+        url: sanitizeUrl(saved.url || ''),
         filter: saved.filter || 'all',
         manual: saved.manual || ''
       };
     }
     if (type === 'appointments') {
       return {
-        url: saved.url || '',
+        url: sanitizeUrl(saved.url || ''),
         manual: saved.manual || ''
       };
     }
@@ -370,7 +379,7 @@ export class DashboardServices {
     this.applyVisualStyleToCard(instId);
   }
 
-  /* Construction du HTML interne de chaque carte selon son type */
+  /* ==================== CONSTRUCTION DU DOM DES CARTES ==================== */
   buildWidgetCardContent(card, inst) {
     const id = inst.id;
     const t = inst.type;
@@ -510,7 +519,16 @@ export class DashboardServices {
     }
   }
 
+  /* Conserve à la fois init() et startTimers() pour compatibilité totale */
+  init() {
+    this.loadAllInstanceConfigs();
+    if (this.layout) this.refreshAllVisibleInstances(this.layout.getActivePage());
+    this.startTimers();
+  }
+
   startTimers() {
+    if (this.timersStarted) return;
+    this.timersStarted = true;
     setInterval(() => this.tickClocksAndTrash(), 1000);
     setInterval(() => this.updateAllStocksMarketStatus(), 60 * 1000);
     setInterval(() => this.fetchBitcoin(true), 60 * 1000);
@@ -548,10 +566,11 @@ export class DashboardServices {
   }
 
   async fetchWithTimeout(url, ms) {
+    const clean = sanitizeUrl(url);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
     try {
-      const res = await fetch(url, { signal: ctrl.signal });
+      const res = await fetch(clean, { signal: ctrl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res;
     } finally {
@@ -741,7 +760,7 @@ export class DashboardServices {
     this.lastRenderedDay = now.getDate();
   }
 
-  /* ==================== MÉTÉO & QUALITÉ DE L'AIR PAR INSTANCE ==================== */
+  /* ==================== MÉTÉO & QUALITÉ DE L'AIR ==================== */
   openWeatherCityModal(instId, type) {
     this.activeModalInstId = instId;
     this.activeModalType = type;
@@ -762,7 +781,8 @@ export class DashboardServices {
     if (!query) return;
     statusEl.textContent = 'Recherche de la ville...';
     try {
-      const geoRes = await this.fetchWithTimeout('[https://geocoding-api.open-meteo.com/v1/search?name=](https://geocoding-api.open-meteo.com/v1/search?name=)' + encodeURIComponent(query) + '&count=1&language=fr&format=json', 6000);
+      const geoUrl = HTTPS + 'geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) + '&count=1&language=fr&format=json';
+      const geoRes = await this.fetchWithTimeout(geoUrl, 8000);
       const geoData = await geoRes.json();
       const first = geoData && Array.isArray(geoData.results) ? pick(geoData.results, 0) : null;
       if (!first) { statusEl.textContent = 'Ville introuvable.'; return; }
@@ -790,7 +810,7 @@ export class DashboardServices {
     if (inst.type === 'today') {
       this.updateCardHeaderTitle(inst.id, 'Météo • ' + loc.name);
       try {
-        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
+        const url = HTTPS + 'api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
           + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m'
           + '&minutely_15=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=4';
@@ -824,17 +844,19 @@ export class DashboardServices {
         const sr = String(pick(d.sunrise, 0) || '').split('T')[1] || '--:--';
         const ss = String(pick(d.sunset, 0) || '').split('T')[1] || '--:--';
         card.querySelector('[data-role="sun"]').textContent = '🌅' + sr + ' 🌇' + ss;
-      } catch (e) {}
+      } catch (e) {
+        card.querySelector('[data-role="cond"]').textContent = '⚠️ Météo indisponible';
+      }
       return;
     }
 
     if (inst.type === 'forecast') {
       this.updateCardHeaderTitle(inst.id, 'Prévisions 4j • ' + loc.name);
       try {
-        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
+        const url = HTTPS + 'api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
           + '&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=6';
-        const data = await (await this.fetchWithTimeout(url, 8000)).json();
+        const data = await (await this.fetchWithTimeout(url, 12000)).json();
         const dF = data.daily, hF = data.hourly;
         let mmsHtml = '';
         for (let i = 1; i <= 4; i++) {
@@ -855,17 +877,19 @@ export class DashboardServices {
             + mkSlot('09', false) + mkSlot('14', false) + mkSlot('20', true) + '</div>';
         }
         card.querySelector('[data-role="mms"]').innerHTML = mmsHtml;
-      } catch (e) {}
+      } catch (e) {
+        card.querySelector('[data-role="mms"]').textContent = '⚠️ Connexion Open-Meteo indisponible';
+      }
       return;
     }
 
     if (inst.type === 'banner') {
       this.updateCardHeaderTitle(inst.id, 'Horaires & vent • ' + loc.name);
       try {
-        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
+        const url = HTTPS + 'api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
           + '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=2';
-        const data = await (await this.fetchWithTimeout(url, 8000)).json();
+        const data = await (await this.fetchWithTimeout(url, 12000)).json();
         const hB = data.hourly || {}, hTimes = hB.time || [];
         const nowObj = new Date();
         let startIdx = hTimes.findIndex((t) => new Date(t).getTime() >= nowObj.getTime());
@@ -900,7 +924,9 @@ export class DashboardServices {
         }
         card.querySelector('[data-role="strip"]').innerHTML = midHtml || 'Aucune donnée';
         card.querySelector('[data-role="info"]').textContent = midCount + 'h';
-      } catch (e) {}
+      } catch (e) {
+        card.querySelector('[data-role="strip"]').textContent = '⚠️ Connexion Open-Meteo indisponible';
+      }
     }
   }
 
@@ -910,9 +936,9 @@ export class DashboardServices {
     const loc = this.getInstanceCfg(inst.id, 'airquality');
     this.updateCardHeaderTitle(inst.id, 'Air • ' + loc.name);
     try {
-      const url = '[https://air-quality-api.open-meteo.com/v1/air-quality?latitude=](https://air-quality-api.open-meteo.com/v1/air-quality?latitude=)' + loc.lat + '&longitude=' + loc.lon
+      const url = HTTPS + 'air-quality-api.open-meteo.com/v1/air-quality?latitude=' + loc.lat + '&longitude=' + loc.lon
         + '&current=european_aqi,grass_pollen,birch_pollen,alder_pollen,ragweed_pollen&timezone=' + encodeURIComponent(loc.tz);
-      const c = (await (await this.fetchWithTimeout(url, 8000)).json()).current;
+      const c = (await (await this.fetchWithTimeout(url, 10000)).json()).current;
       const aqi = Math.round(c.european_aqi || 0);
       const badge = card.querySelector('[data-role="badge"]');
       let label = 'Bon', color = '#4ade80';
@@ -938,7 +964,7 @@ export class DashboardServices {
     } catch (e) {}
   }
 
-  /* ==================== ACTION BOURSIÈRE PAR INSTANCE ==================== */
+  /* ==================== ACTION BOURSIÈRE ==================== */
   getStockSymbolAndName(instId) {
     const cfg = this.getInstanceCfg(instId, 'stock');
     if (cfg.preset === 'CUSTOM|Action perso' && cfg.customSymbol) {
@@ -964,7 +990,7 @@ export class DashboardServices {
 
     const script = document.createElement('script');
     script.type = 'text/javascript';
-    script.src = '[https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js](https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js)';
+    script.src = HTTPS + 's3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
     script.async = true;
     script.textContent = JSON.stringify({
       symbol: info.symbol, width: '100%', height: '100%', locale: 'fr',
@@ -1018,7 +1044,7 @@ export class DashboardServices {
     this.renderStockInstance(id);
   }
 
-  /* ==================== VOLET SHELLY PAR INSTANCE ==================== */
+  /* ==================== VOLET SHELLY ==================== */
   getShutterState(instId) {
     if (!this.shutterRuntime[instId]) {
       const cfg = this.getInstanceCfg(instId, 'shutter');
@@ -1092,14 +1118,14 @@ export class DashboardServices {
     const cfg = this.getInstanceCfg(instId, 'shutter');
     if (!cfg.ip) return;
     try {
-      const data = await (await this.fetchWithTimeout('http://' + cfg.ip + '/rpc/Cover.GetStatus?id=0', 2500)).json();
+      const data = await (await this.fetchWithTimeout(HTTP + cfg.ip + '/rpc/Cover.GetStatus?id=0', 2500)).json();
       if (typeof data.current_pos === 'number') {
         const st = this.getShutterState(instId);
         st.pct = Math.max(0, Math.min(100, data.current_pos));
         cfg.openPct = Math.round(st.pct);
         this.setInstanceCfg(instId, cfg);
         if (data.state === 'opening' && st.move !== 1) this.setShutterDirection(instId, 1);
-        else if (data.state === 'closing' && st.move !== -1) this.setShutterDirection(-1);
+        else if (data.state === 'closing' && st.move !== -1) this.setShutterDirection(instId, -1);
         else if (data.state !== 'opening' && data.state !== 'closing') {
           if (st.move !== 0) this.setShutterDirection(instId, 0);
           else this.updateShutterCardUI(instId);
@@ -1115,7 +1141,7 @@ export class DashboardServices {
   async controlShelly(instId, action) {
     if (action === 'Open') this.setShutterDirection(instId, 1);
     else if (action === 'Close') this.setShutterDirection(instId, -1);
-    else this.setShutterDirection(0);
+    else this.setShutterDirection(instId, 0);
 
     const cfg = this.getInstanceCfg(instId, 'shutter');
     if (!cfg.ip) { this.configureShelly(instId); return; }
@@ -1123,25 +1149,24 @@ export class DashboardServices {
     const statusEl = card ? card.querySelector('[data-role="status"]') : null;
     if (statusEl) statusEl.textContent = 'Envoi : ' + action + '...';
     try {
-      await fetch('http://' + cfg.ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
+      await fetch(HTTP + cfg.ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
       if (statusEl) statusEl.textContent = '✅ "' + action + '" (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
     } catch (e) {
       if (statusEl) statusEl.textContent = '❌ Erreur connexion';
     }
   }
 
-  /* ==================== BITCOIN (PARTAGÉ ENTRE TOUTES LES INSTANCES) ==================== */
+  /* ==================== BITCOIN (BINANCE + SECOURS COINGECKO) ==================== */
   async fetchBitcoin(forceNetwork) {
     const btcItems = this.getActiveItemsOfType('bitcoin');
     if (!btcItems.length) return;
 
     if (forceNetwork || !this.btcCache) {
       try {
-        // Tentative 1 : Binance
         const [tEurRes, tUsdRes, kRes] = await Promise.all([
-          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR', 7000),
-          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 7000),
-          this.fetchWithTimeout('https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42', 7000)
+          this.fetchWithTimeout(HTTPS + 'api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR', 7000),
+          this.fetchWithTimeout(HTTPS + 'api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 7000),
+          this.fetchWithTimeout(HTTPS + 'api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42', 7000)
         ]);
         const tEur = await tEurRes.json();
         const tUsd = await tUsdRes.json();
@@ -1158,8 +1183,7 @@ export class DashboardServices {
         };
       } catch (errBinance) {
         try {
-          // Tentative 2 (Secours) : CoinGecko si Binance est bloqué par le réseau/FAI
-          const cgUrl = 'https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=true';
+          const cgUrl = HTTPS + 'api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=true';
           const cgRes = await this.fetchWithTimeout(cgUrl, 9000);
           const cg = await cgRes.json();
           const md = cg.market_data;
@@ -1209,13 +1233,14 @@ export class DashboardServices {
     });
   }
 
-  /* ==================== ANNIVERSAIRES & RENDEZ-VOUS PAR INSTANCE ==================== */
-  async fetchRemoteCalendarText(url) {
+  /* ==================== ANNIVERSAIRES & RENDEZ-VOUS ==================== */
+  async fetchRemoteCalendarText(rawUrl) {
+    const url = sanitizeUrl(rawUrl);
     const strategies = [
       async () => (await this.fetchWithTimeout(url, 5000)).text(),
-      async () => (await (await this.fetchWithTimeout('https://api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(url), 5500)).json()).contents,
-      async () => (await this.fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(url), 5500)).text(),
-      async () => (await this.fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + url, 5500)).text()
+      async () => (await (await this.fetchWithTimeout(HTTPS + 'api.allorigins.win/get?disableCache=true&url=' + encodeURIComponent(url), 5500)).json()).contents,
+      async () => (await this.fetchWithTimeout(HTTPS + 'corsproxy.io/?url=' + encodeURIComponent(url), 5500)).text(),
+      async () => (await this.fetchWithTimeout(HTTPS + 'api.codetabs.com/v1/proxy?quest=' + url, 5500)).text()
     ];
     for (let i = 0; i < strategies.length; i++) {
       try {
@@ -1240,7 +1265,7 @@ export class DashboardServices {
   async saveBdayConfig() {
     if (!this.activeModalInstId) return;
     this.setInstanceCfg(this.activeModalInstId, {
-      url: document.getElementById('cfgBdayUrl').value.trim(),
+      url: sanitizeUrl(document.getElementById('cfgBdayUrl').value),
       filter: document.getElementById('cfgBdayFilter').value,
       manual: document.getElementById('cfgBdayManual').value
     });
@@ -1367,7 +1392,7 @@ export class DashboardServices {
   async saveRdvConfig() {
     if (!this.activeModalInstId) return;
     this.setInstanceCfg(this.activeModalInstId, {
-      url: document.getElementById('cfgRdvUrl').value.trim(),
+      url: sanitizeUrl(document.getElementById('cfgRdvUrl').value),
       manual: document.getElementById('cfgRdvManual').value
     });
     document.getElementById('rdvModalMsg').textContent = 'Mise à jour...';
