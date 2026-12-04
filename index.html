@@ -50,9 +50,10 @@
     padding-bottom: max(6px, env(safe-area-inset-bottom));
     padding-left: max(7px, env(safe-area-inset-left));
     padding-right: max(7px, env(safe-area-inset-right));
-    gap: 6px;
+    gap: 5px;
   }
 
+  /* ==================== BARRE HAUTE : PAGES + STOCK + ÉDITION ==================== */
   .top-toolbar {
     display: flex;
     align-items: center;
@@ -61,25 +62,59 @@
     background: #0b0d13;
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 3px 7px;
+    padding: 3px 6px;
     flex-shrink: 0;
-    font-size: 0.6rem;
+    font-size: 0.58rem;
     color: var(--muted);
+    overflow-x: auto;
   }
-  .toolbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .toolbar-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .pages-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pages-bar::-webkit-scrollbar { display: none; }
+
+  .page-chip {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 0.58rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .page-chip.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
   .tool-btn {
     background: var(--card-soft);
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 7px;
-    padding: 2px 7px;
-    font-size: 0.58rem;
+    padding: 2px 6px;
+    font-size: 0.56rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 3px;
+    white-space: nowrap;
   }
   .tool-btn.active {
     background: rgba(56, 189, 248, 0.22);
@@ -126,16 +161,12 @@
     overflow: hidden;
   }
 
-  .app-shell[data-tab="home"] .card[data-group="home"],
-  .app-shell[data-tab="meteo"] .card[data-group="meteo"],
-  .app-shell[data-tab="prev"] .card[data-group="prev"],
-  .app-shell[data-tab="domo"] .card[data-group="domo"],
-  .app-shell[data-tab="fin"] .card[data-group="fin"] {
+  .card.page-visible {
     display: flex;
   }
 
-  /* Mode Édition : poignées de déplacement et redimensionnement fin */
-  .app-shell.edit-mode .card {
+  /* Mode Édition : poignées déplacement, suppression et redimensionnement fin */
+  .app-shell.edit-mode .card.page-visible {
     border-color: rgba(56, 189, 248, 0.65);
     box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
   }
@@ -153,18 +184,35 @@
     display: none;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     border-radius: 5px;
     background: rgba(56, 189, 248, 0.22);
     border: 1px solid rgba(56, 189, 248, 0.55);
     color: var(--accent);
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     cursor: grab;
     touch-action: none;
     flex-shrink: 0;
   }
   .app-shell.edit-mode .drag-handle { display: inline-flex; }
+
+  .remove-widget-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    background: rgba(248, 113, 113, 0.22);
+    border: 1px solid rgba(248, 113, 113, 0.65);
+    color: var(--red);
+    font-size: 0.62rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .app-shell.edit-mode .remove-widget-btn { display: inline-flex; }
 
   .rz-handle {
     display: none;
@@ -175,10 +223,10 @@
   .app-shell.edit-mode .rz-handle { display: flex; }
 
   .rz-right {
-    top: 22%;
+    top: 20%;
     right: 0;
     width: 10px;
-    height: 56%;
+    height: 60%;
     cursor: ew-resize;
     align-items: center;
     justify-content: center;
@@ -188,14 +236,14 @@
     width: 3px;
     height: 22px;
     border-radius: 999px;
-    background: rgba(74, 222, 128, 0.75);
+    background: rgba(74, 222, 128, 0.78);
   }
 
   .rz-left {
-    top: 22%;
+    top: 20%;
     left: 0;
     width: 10px;
-    height: 56%;
+    height: 60%;
     cursor: ew-resize;
     align-items: center;
     justify-content: center;
@@ -205,24 +253,24 @@
     width: 3px;
     height: 22px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.75);
+    background: rgba(56, 189, 248, 0.78);
   }
 
   .rz-bottom {
-    left: 24%;
+    left: 20%;
     bottom: 0;
-    width: 52%;
-    height: 9px;
+    width: 60%;
+    height: 10px;
     cursor: ns-resize;
     align-items: center;
     justify-content: center;
   }
   .rz-bottom::after {
     content: "";
-    width: 24px;
+    width: 26px;
     height: 3px;
     border-radius: 999px;
-    background: rgba(74, 222, 128, 0.75);
+    background: rgba(74, 222, 128, 0.78);
   }
 
   .rz-corner {
@@ -292,6 +340,7 @@
   }
   .card-title-left { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
   .card-title-left > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-title-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 
   .cfg-btn {
     background: var(--card-soft);
@@ -514,19 +563,19 @@
   .bday-row-tag { font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #0c0e14; color: var(--accent); flex-shrink: 0; }
   .bday-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.68rem; color: var(--muted); padding: 6px; background: var(--card-soft); border-radius: 8px; margin-top: 5px; line-height: 1.3; }
 
-  /* ==================== PAYSAGE SMARTPHONE : GRILLE FINE 48 COLONNES ==================== */
+  /* ==================== PAYSAGE SMARTPHONE : GRILLE DYNAMIQUE ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 4px; }
     .bottom-nav { display: none !important; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(48, minmax(0, 1fr));
-      grid-template-rows: 1.08fr 0.66fr 1fr;
-      gap: 4px;
+      grid-template-columns: repeat(var(--page-cols, 48), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--page-rows, 12), minmax(0, 1fr));
+      gap: 3px;
     }
 
-    .card { display: flex !important; padding: 4px 6px; border-radius: 10px; }
+    .card.page-visible { display: flex; padding: 4px 6px; border-radius: 10px; }
 
     .card-title { font-size: 0.49rem; margin-bottom: 2px; gap: 2px; }
     .cfg-btn { font-size: 0.52rem; padding: 1px 3px; margin-left: 1px; }
@@ -613,7 +662,7 @@
     .bday-empty { font-size: 0.5rem; padding: 3px; margin-top: 2px; }
   }
 
-  /* ==================== MODAL AGENDA ANNIVERSAIRES ==================== */
+  /* ==================== MODALES (STOCK WIDGETS, PAGE & ANNIVERSAIRES) ==================== */
   .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
   .modal { background: #151821; border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-width: 460px; width: 100%; max-height: 90dvh; overflow-y: auto; user-select: text; }
   .modal h3 { margin-bottom: 8px; font-size: 1rem; }
@@ -623,6 +672,19 @@
     background: #0d0f14; color: var(--text); font-size: 0.84rem; font-family: inherit; user-select: text;
   }
   .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  .stock-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0d0f14; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; margin-top: 6px; font-size: 0.8rem;
+  }
+  .stock-toggle {
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px;
+    font-size: 0.72rem; font-weight: 700; cursor: pointer; background: var(--card-soft); color: var(--text);
+  }
+  .stock-toggle.on {
+    border-color: var(--green); color: var(--green); background: rgba(74, 222, 128, 0.14);
+  }
 </style>
 </head>
 <body>
@@ -630,12 +692,13 @@
 <div class="app-shell" id="appShell" data-tab="home">
 
   <div class="top-toolbar" id="topToolbar">
-    <div class="toolbar-left">
-      <span id="layoutHint">Mi 10 Lite • Grille fine 48 col</span>
-    </div>
+    <div class="pages-bar" id="pagesBar"></div>
     <div class="toolbar-right">
+      <button class="tool-btn" onclick="openStockModal()" title="Ajouter ou retirer des widgets">+ Widgets</button>
+      <button class="tool-btn" onclick="openPageSettingsModal()" title="Titre et sections de grille de la page">⚙️ Page</button>
+      <button class="tool-btn" onclick="createNewPage()" title="Créer une nouvelle page">+ Page</button>
       <button class="tool-btn" id="btnEditLayout" onclick="toggleEditMode()">✏️ Modifier</button>
-      <button class="tool-btn" onclick="resetLayout()" title="Réinitialiser positions et tailles">↺ Reset</button>
+      <button class="tool-btn" onclick="resetCurrentPageLayout()" title="Réinitialiser la page active">↺</button>
     </div>
   </div>
 
@@ -643,15 +706,16 @@
     <div class="ghost-preview" id="ghostPreview"></div>
 
     <!-- ==================== 1. HORLOGE & POUBELLE ==================== -->
-    <div class="card card-clock" data-widget-id="clock" data-col="1" data-span="6" data-row="1" data-rspan="1" data-group="home">
+    <div class="card card-clock" data-widget-id="clock" data-widget-name="Horloge & Tri" data-group="home">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Cugnaux</span>
         </div>
-        <div>
+        <div class="card-title-right">
           <span id="syncStatus" style="color:var(--green)">●</span>
           <button class="cfg-btn" onclick="toggleFullscreen()" title="Plein écran">⛶</button>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('clock')" title="Retirer">✕</button>
         </div>
       </div>
 
@@ -676,13 +740,16 @@
     </div>
 
     <!-- ==================== 2. MÉTÉO STYLE CARTE BLEUE + PLUIE 1H ==================== -->
-    <div class="card card-today sky-weather-card" data-widget-id="today" data-col="7" data-span="18" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
+    <div class="card card-today sky-weather-card" data-widget-id="today" data-widget-name="Météo & Pluie 1h" data-group="home" data-group-m="meteo">
       <div class="card-title" style="color:rgba(243,244,246,0.8)">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Météo</span>
         </div>
-        <span id="sunTimes" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span>
+        <div class="card-title-right">
+          <span id="sunTimes" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('today')" title="Retirer">✕</button>
+        </div>
       </div>
 
       <div class="sky-top-row">
@@ -709,13 +776,16 @@
     </div>
 
     <!-- ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
-    <div class="card card-forecast-wide" data-widget-id="forecast" data-col="25" data-span="24" data-row="1" data-rspan="1" data-group="home" data-group-m="meteo">
+    <div class="card card-forecast-wide" data-widget-id="forecast" data-widget-name="Prévisions 4j & Air" data-group="home" data-group-m="meteo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Prévisions • Matin / Midi / Soir</span>
         </div>
-        <button class="cfg-btn" onclick="fetchWeather();fetchAirAndPollen()" title="Actualiser météo">🔄</button>
+        <div class="card-title-right">
+          <button class="cfg-btn" onclick="fetchWeather();fetchAirAndPollen()" title="Actualiser météo">🔄</button>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('forecast')" title="Retirer">✕</button>
+        </div>
       </div>
 
       <div class="mms-head">
@@ -737,14 +807,17 @@
       <span class="rz-handle rz-corner" data-rz="corner" title="Redimensionner">⤡</span>
     </div>
 
-    <!-- ==================== 4. BANDEAU CENTRAL : AUJOURD'HUI + LENDEMAIN JUSQU'À MINUIT + VENT ==================== -->
-    <div class="card card-mid-banner" data-widget-id="banner" data-col="1" data-span="48" data-row="2" data-rspan="1" data-group="home" data-group-m="meteo">
+    <!-- ==================== 4. BANDEAU HORAIRE & VENT ==================== -->
+    <div class="card card-mid-banner" data-widget-id="banner" data-widget-name="Bandeau Horaire & Vent" data-group="home" data-group-m="meteo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Prévisions horaires & vent • Aujourd'hui & lendemain jusqu'à minuit</span>
         </div>
-        <span id="midBannerInfo" style="color:var(--accent);font-weight:700">-- créneaux</span>
+        <div class="card-title-right">
+          <span id="midBannerInfo" style="color:var(--accent);font-weight:700">-- créneaux</span>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('banner')" title="Retirer">✕</button>
+        </div>
       </div>
       <div class="mid-banner-body" id="midHourlyStrip">Chargement des prévisions horaires...</div>
       <span class="rz-handle rz-left" data-rz="left" title="Ajuster bord gauche"></span>
@@ -754,13 +827,16 @@
     </div>
 
     <!-- ==================== 5. VOLET ROULANT + JAUGE VERTICALE 0-100% ==================== -->
-    <div class="card card-shutter" data-widget-id="shutter" data-col="1" data-span="10" data-row="3" data-rspan="1" data-group="home" data-group-d="domo">
+    <div class="card card-shutter" data-widget-id="shutter" data-widget-name="Volet Shelly" data-group="home" data-group-d="domo">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Volet Roulant</span>
         </div>
-        <button class="cfg-btn" onclick="configureShelly()" title="Configurer">⚙️</button>
+        <div class="card-title-right">
+          <button class="cfg-btn" onclick="configureShelly()" title="Configurer">⚙️</button>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('shutter')" title="Retirer">✕</button>
+        </div>
       </div>
 
       <div class="shutter-block">
@@ -801,13 +877,16 @@
     </div>
 
     <!-- ==================== 6. ACTION AIR LIQUIDE (TRADINGVIEW + STATUT MARCHÉ) ==================== -->
-    <div class="card card-ai" data-widget-id="airliquide" data-col="11" data-span="12" data-row="3" data-rspan="1" data-group="home" data-group-f="fin" style="padding:5px">
+    <div class="card card-ai" data-widget-id="airliquide" data-widget-name="Air Liquide (AI)" data-group="home" data-group-f="fin" style="padding:5px">
       <div class="card-title" style="padding:0 2px">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Euronext Paris • AI</span>
         </div>
-        <span id="euronextStatus">● --</span>
+        <div class="card-title-right">
+          <span id="euronextStatus">● --</span>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('airliquide')" title="Retirer">✕</button>
+        </div>
       </div>
       <div class="tradingview-widget-container" style="width:100%;flex:1;min-height:0;border-radius:8px;overflow:hidden">
         <div class="tradingview-widget-container__widget" style="width:100%;height:100%"></div>
@@ -834,15 +913,16 @@
     </div>
 
     <!-- ==================== 7. BITCOIN ==================== -->
-    <div class="card card-btc" data-widget-id="bitcoin" data-col="23" data-span="12" data-row="3" data-rspan="1" data-group="home" data-group-f="fin">
+    <div class="card card-btc" data-widget-id="bitcoin" data-widget-name="Bitcoin" data-group="home" data-group-f="fin">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Crypto • Temps réel</span>
         </div>
-        <div>
+        <div class="card-title-right">
           <span id="btcSyncTime">--:--</span>
           <button class="cfg-btn" onclick="fetchBitcoin()" title="Actualiser">🔄</button>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('bitcoin')" title="Retirer">✕</button>
         </div>
       </div>
 
@@ -879,16 +959,17 @@
     </div>
 
     <!-- ==================== 8. AGENDA ANNIVERSAIRES ==================== -->
-    <div class="card card-bday" data-widget-id="birthdays" data-col="35" data-span="14" data-row="3" data-rspan="1" data-group="home" data-group-d="prev">
+    <div class="card card-bday" data-widget-id="birthdays" data-widget-name="Anniversaires" data-group="home" data-group-d="prev">
       <div class="card-title">
         <div class="card-title-left">
           <span class="drag-handle" title="Déplacer">✥</span>
           <span>Anniversaires</span>
         </div>
-        <div>
+        <div class="card-title-right">
           <span id="bdaySyncState" style="font-size:0.56rem">● Local</span>
           <button class="cfg-btn" onclick="syncBirthdays()" title="Actualiser">🔄</button>
           <button class="cfg-btn" onclick="openBdayModal()" title="Configurer">⚙️</button>
+          <button class="remove-widget-btn" onclick="removeWidgetFromPage('birthdays')" title="Retirer">✕</button>
         </div>
       </div>
 
@@ -934,6 +1015,42 @@
 
 </div>
 
+<!-- MODAL STOCK DE WIDGETS -->
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal">
+    <h3>🧩 Stock de widgets • <span id="stockPageName">Page</span></h3>
+    <p style="font-size:0.75rem;color:var(--muted);line-height:1.35">
+      Ajoute ou retire les widgets de la page active. Les widgets ajoutés sont placés sur un emplacement libre.
+    </p>
+    <div id="stockList"></div>
+    <div class="modal-actions">
+      <button class="btn" style="flex:1;padding:9px" onclick="closeStockModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PARAMÈTRES DE PAGE (TITRE + SECTIONS HAUTEUR & LARGEUR) -->
+<div class="modal-backdrop" id="pageSettingsModal">
+  <div class="modal">
+    <h3>⚙️ Paramètres de la page</h3>
+
+    <label>Titre de la page</label>
+    <input id="cfgPageTitle" placeholder="Accueil">
+
+    <label>Nombre de sections en largeur (colonnes : 24 à 96)</label>
+    <input id="cfgPageCols" type="number" min="24" max="96" step="2">
+
+    <label>Nombre de sections en hauteur (lignes : 6 à 24)</label>
+    <input id="cfgPageRows" type="number" min="6" max="24" step="1">
+
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" onclick="savePageSettings()">Appliquer</button>
+      <button class="btn" style="padding:9px 12px;border-color:rgba(248,113,113,0.6);color:var(--red)" onclick="deleteCurrentPage()">Supprimer page</button>
+      <button class="btn" style="padding:9px 12px" onclick="closePageSettingsModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL CONFIGURATION AGENDA ANNIVERSAIRES -->
 <div class="modal-backdrop" id="bdayModal">
   <div class="modal">
@@ -966,32 +1083,85 @@
   const LAT = 43.5386;
   const LON = 1.3456;
   const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
-  const LAYOUT_STORAGE_KEY = 'mi10_github_layout_v2';
-  const FINE_COLS = 48;
-  const MAX_ROWS = 3;
-
-  // Grille fine 48 colonnes équivalente à la disposition 24 colonnes d'origine
-  const DEFAULT_LAYOUT = {
-    clock:      { col: 1,  span: 6,  row: 1, rspan: 1 },
-    today:      { col: 7,  span: 18, row: 1, rspan: 1 },
-    forecast:   { col: 25, span: 24, row: 1, rspan: 1 },
-    banner:     { col: 1,  span: 48, row: 2, rspan: 1 },
-    shutter:    { col: 1,  span: 10, row: 3, rspan: 1 },
-    airliquide: { col: 11, span: 12, row: 3, rspan: 1 },
-    bitcoin:    { col: 23, span: 12, row: 3, rspan: 1 },
-    birthdays:  { col: 35, span: 14, row: 3, rspan: 1 }
-  };
+  const BOARDS_STORAGE_KEY = 'mi10_multi_boards_v1';
 
   function pick(arr, idx) {
     return arr ? Reflect.get(arr, idx) : undefined;
   }
 
-  function applyCardPlacement(card, cfg) {
+  function makeDefaultPages() {
+    return [
+      {
+        id: 'page_1',
+        title: 'Accueil',
+        cols: 48,
+        rows: 12,
+        widgets: {
+          clock:      { col: 1,  span: 6,  row: 1, rspan: 4 },
+          today:      { col: 7,  span: 18, row: 1, rspan: 4 },
+          forecast:   { col: 25, span: 24, row: 1, rspan: 4 },
+          banner:     { col: 1,  span: 48, row: 5, rspan: 3 },
+          shutter:    { col: 1,  span: 10, row: 8, rspan: 5 },
+          airliquide: { col: 11, span: 12, row: 8, rspan: 5 },
+          bitcoin:    { col: 23, span: 12, row: 8, rspan: 5 },
+          birthdays:  { col: 35, span: 14, row: 8, rspan: 5 }
+        }
+      },
+      {
+        id: 'page_2',
+        title: 'Météo & Maison',
+        cols: 48,
+        rows: 12,
+        widgets: {
+          today:    { col: 1,  span: 20, row: 1, rspan: 6 },
+          forecast: { col: 21, span: 28, row: 1, rspan: 6 },
+          banner:   { col: 1,  span: 34, row: 7, rspan: 6 },
+          shutter:  { col: 35, span: 14, row: 7, rspan: 6 }
+        }
+      }
+    ];
+  }
+
+  let boardState = {
+    activePageId: 'page_1',
+    pages: makeDefaultPages()
+  };
+
+  function getActivePage() {
+    const found = boardState.pages.find(function(p) { return p.id === boardState.activePageId; });
+    return found || pick(boardState.pages, 0);
+  }
+
+  function saveBoardState() {
+    localStorage.setItem(BOARDS_STORAGE_KEY, JSON.stringify(boardState));
+  }
+
+  function loadBoardState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BOARDS_STORAGE_KEY) || 'null');
+      if (raw && Array.isArray(raw.pages) && raw.pages.length > 0) {
+        boardState = raw;
+        if (!boardState.pages.some(function(p) { return p.id === boardState.activePageId; })) {
+          boardState.activePageId = pick(boardState.pages, 0).id;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function applyCardPlacement(card, cfg, pageCols, pageRows) {
     if (!card || !cfg) return;
-    const col = Math.max(1, Math.min(FINE_COLS, Number(cfg.col) || 1));
-    const span = Math.max(4, Math.min(FINE_COLS + 1 - col, Number(cfg.span) || 12));
-    const row = Math.max(1, Math.min(MAX_ROWS, Number(cfg.row) || 1));
-    const rspan = Math.max(1, Math.min(MAX_ROWS + 1 - row, Number(cfg.rspan) || 1));
+    const cols = Math.max(24, Math.min(96, Number(pageCols) || 48));
+    const rows = Math.max(6, Math.min(24, Number(pageRows) || 12));
+    const col = Math.max(1, Math.min(cols, Number(cfg.col) || 1));
+    const span = Math.max(4, Math.min(cols + 1 - col, Number(cfg.span) || 12));
+    const row = Math.max(1, Math.min(rows, Number(cfg.row) || 1));
+    const rspan = Math.max(2, Math.min(rows + 1 - row, Number(cfg.rspan) || 3));
+
+    cfg.col = col;
+    cfg.span = span;
+    cfg.row = row;
+    cfg.rspan = rspan;
+
     card.dataset.col = String(col);
     card.dataset.span = String(span);
     card.dataset.row = String(row);
@@ -1008,62 +1178,185 @@
     return !(aRight < b.col || bRight < a.col || aBottom < b.row || bBottom < a.row);
   }
 
-  function canPlaceCard(targetCard, candidateCfg) {
-    const cards = Array.from(document.querySelectorAll('.card[data-widget-id]'));
-    for (let i = 0; i < cards.length; i++) {
-      const other = pick(cards, i);
-      if (!other || other === targetCard) continue;
-      const otherCfg = {
-        col: Number(other.dataset.col) || 1,
-        span: Number(other.dataset.span) || 12,
-        row: Number(other.dataset.row) || 1,
-        rspan: Number(other.dataset.rspan) || 1
-      };
-      if (rectsOverlap(candidateCfg, otherCfg)) return false;
+  function canPlaceCardInActivePage(targetWidgetId, candidateCfg) {
+    const page = getActivePage();
+    if (!page || !page.widgets) return true;
+    const keys = Object.keys(page.widgets);
+    for (let i = 0; i < keys.length; i++) {
+      const wId = pick(keys, i);
+      if (!wId || wId === targetWidgetId) continue;
+      const otherCfg = Reflect.get(page.widgets, wId);
+      if (otherCfg && rectsOverlap(candidateCfg, otherCfg)) return false;
     }
     return true;
   }
 
-  function saveLayoutState() {
-    const out = {};
-    document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
-      const id = card.dataset.widgetId;
-      out[id] = {
-        col: Number(card.dataset.col) || 1,
-        span: Number(card.dataset.span) || 12,
-        row: Number(card.dataset.row) || 1,
-        rspan: Number(card.dataset.rspan) || 1
-      };
-    });
-    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(out));
-  }
+  function findFreeSpotForWidget(page, desiredSpan, desiredRspan) {
+    const cols = Number(page.cols) || 48;
+    const rows = Number(page.rows) || 12;
+    const span = Math.max(4, Math.min(cols, desiredSpan || 12));
+    const rspan = Math.max(2, Math.min(rows, desiredRspan || 4));
 
-  function loadLayoutState() {
-    let saved = {};
-    try {
-      saved = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || '{}') || {};
-    } catch (e) {
-      saved = {};
+    for (let r = 1; r <= rows + 1 - rspan; r++) {
+      for (let c = 1; c <= cols + 1 - span; c += 2) {
+        const cand = { col: c, span: span, row: r, rspan: rspan };
+        if (canPlaceCardInActivePage(null, cand)) return cand;
+      }
     }
-    document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
-      const id = card.dataset.widgetId;
-      const base = Reflect.get(DEFAULT_LAYOUT, id) || { col: 1, span: 12, row: 1, rspan: 1 };
-      const custom = Reflect.get(saved, id) || {};
-      applyCardPlacement(card, {
-        col: custom.col || base.col,
-        span: custom.span || base.span,
-        row: custom.row || base.row,
-        rspan: custom.rspan || base.rspan
-      });
-    });
+    return { col: 1, span: span, row: 1, rspan: rspan };
   }
 
-  function resetLayout() {
-    localStorage.removeItem(LAYOUT_STORAGE_KEY);
+  function renderPagesBar() {
+    const bar = document.getElementById('pagesBar');
+    if (!bar) return;
+    bar.innerHTML = boardState.pages.map(function(p) {
+      const cls = p.id === boardState.activePageId ? 'page-chip active' : 'page-chip';
+      return '<button class="' + cls + '" onclick="selectPage(\'' + p.id + '\')">' + p.title + '</button>';
+    }).join('');
+  }
+
+  function renderActivePage() {
+    const page = getActivePage();
+    if (!page) return;
+    const grid = document.getElementById('appGrid');
+    const cols = Math.max(24, Math.min(96, Number(page.cols) || 48));
+    const rows = Math.max(6, Math.min(24, Number(page.rows) || 12));
+    grid.style.setProperty('--page-cols', String(cols));
+    grid.style.setProperty('--page-rows', String(rows));
+
     document.querySelectorAll('.card[data-widget-id]').forEach(function(card) {
-      const base = Reflect.get(DEFAULT_LAYOUT, card.dataset.widgetId);
-      if (base) applyCardPlacement(card, base);
+      const wId = card.dataset.widgetId;
+      const cfg = page.widgets ? Reflect.get(page.widgets, wId) : null;
+      if (cfg) {
+        card.classList.add('page-visible');
+        applyCardPlacement(card, cfg, cols, rows);
+      } else {
+        card.classList.remove('page-visible');
+      }
     });
+
+    renderPagesBar();
+    saveBoardState();
+  }
+
+  function selectPage(pageId) {
+    boardState.activePageId = pageId;
+    renderActivePage();
+  }
+
+  function createNewPage() {
+    const idx = boardState.pages.length + 1;
+    const newId = 'page_' + Date.now();
+    const newPage = {
+      id: newId,
+      title: 'Page ' + idx,
+      cols: 48,
+      rows: 12,
+      widgets: {
+        clock: { col: 1, span: 10, row: 1, rspan: 6 },
+        today: { col: 11, span: 38, row: 1, rspan: 6 }
+      }
+    };
+    boardState.pages.push(newPage);
+    boardState.activePageId = newId;
+    renderActivePage();
+    openPageSettingsModal();
+  }
+
+  function deleteCurrentPage() {
+    if (boardState.pages.length <= 1) {
+      alert('Il faut garder au moins une page.');
+      return;
+    }
+    boardState.pages = boardState.pages.filter(function(p) { return p.id !== boardState.activePageId; });
+    boardState.activePageId = pick(boardState.pages, 0).id;
+    closePageSettingsModal();
+    renderActivePage();
+  }
+
+  function openPageSettingsModal() {
+    const page = getActivePage();
+    if (!page) return;
+    document.getElementById('cfgPageTitle').value = page.title || '';
+    document.getElementById('cfgPageCols').value = Number(page.cols) || 48;
+    document.getElementById('cfgPageRows').value = Number(page.rows) || 12;
+    document.getElementById('pageSettingsModal').style.display = 'flex';
+  }
+
+  function closePageSettingsModal() {
+    document.getElementById('pageSettingsModal').style.display = 'none';
+  }
+
+  function savePageSettings() {
+    const page = getActivePage();
+    if (!page) return;
+    const titleVal = document.getElementById('cfgPageTitle').value.trim();
+    const colsVal = Math.max(24, Math.min(96, Number(document.getElementById('cfgPageCols').value) || 48));
+    const rowsVal = Math.max(6, Math.min(24, Number(document.getElementById('cfgPageRows').value) || 12));
+
+    page.title = titleVal || 'Page';
+    page.cols = colsVal;
+    page.rows = rowsVal;
+    closePageSettingsModal();
+    renderActivePage();
+  }
+
+  function openStockModal() {
+    const page = getActivePage();
+    if (!page) return;
+    document.getElementById('stockPageName').textContent = page.title;
+    const allCards = Array.from(document.querySelectorAll('.card[data-widget-id]'));
+    document.getElementById('stockList').innerHTML = allCards.map(function(card) {
+      const wId = card.dataset.widgetId;
+      const wName = card.dataset.widgetName || wId;
+      const active = Boolean(page.widgets && Reflect.get(page.widgets, wId));
+      return '<div class="stock-item">'
+        + '<strong>' + wName + '</strong>'
+        + '<button class="stock-toggle ' + (active ? 'on' : '') + '" onclick="toggleWidgetInActivePage(\'' + wId + '\')">'
+        + (active ? '✓ Sur la page' : '+ Ajouter')
+        + '</button>'
+        + '</div>';
+    }).join('');
+    document.getElementById('stockModal').style.display = 'flex';
+  }
+
+  function closeStockModal() {
+    document.getElementById('stockModal').style.display = 'none';
+  }
+
+  function toggleWidgetInActivePage(wId) {
+    const page = getActivePage();
+    if (!page) return;
+    if (!page.widgets) page.widgets = {};
+    if (Reflect.get(page.widgets, wId)) {
+      Reflect.deleteProperty(page.widgets, wId);
+    } else {
+      const defaultPage = makeDefaultPages()[0];
+      const defCfg = Reflect.get(defaultPage.widgets, wId) || { span: 12, rspan: 4 };
+      const spot = findFreeSpotForWidget(page, defCfg.span, defCfg.rspan);
+      Reflect.set(page.widgets, wId, spot);
+    }
+    renderActivePage();
+    openStockModal();
+  }
+
+  function removeWidgetFromPage(wId) {
+    const page = getActivePage();
+    if (!page || !page.widgets) return;
+    Reflect.deleteProperty(page.widgets, wId);
+    renderActivePage();
+  }
+
+  function resetCurrentPageLayout() {
+    const page = getActivePage();
+    if (!page) return;
+    const template = boardState.pages.find(function(p) { return p.id === page.id; });
+    const basePages = makeDefaultPages();
+    const matched = basePages.find(function(bp) { return bp.id === page.id; }) || pick(basePages, 0);
+    page.cols = matched.cols;
+    page.rows = matched.rows;
+    page.widgets = JSON.parse(JSON.stringify(matched.widgets));
+    renderActivePage();
   }
 
   let isEditMode = false;
@@ -1071,12 +1364,10 @@
     isEditMode = !isEditMode;
     const shell = document.getElementById('appShell');
     const btn = document.getElementById('btnEditLayout');
-    const hint = document.getElementById('layoutHint');
     const ghost = document.getElementById('ghostPreview');
     shell.classList.toggle('edit-mode', isEditMode);
     btn.classList.toggle('active', isEditMode);
     btn.textContent = isEditMode ? '✓ Terminer' : '✏️ Modifier';
-    hint.textContent = isEditMode ? 'Glisse ✥ sur zone libre • Tire bords/coin' : 'Mi 10 Lite • Grille fine 48 col';
     if (!isEditMode && ghost) ghost.classList.remove('visible');
   }
 
@@ -1092,7 +1383,7 @@
     let startCol = 1;
     let startSpan = 12;
     let startRow = 1;
-    let startRspan = 1;
+    let startRspan = 3;
 
     function showGhost(cfg, isValid) {
       if (!ghost || !cfg) return;
@@ -1118,7 +1409,7 @@
         startCol = Number(card.dataset.col) || 1;
         startSpan = Number(card.dataset.span) || 12;
         startRow = Number(card.dataset.row) || 1;
-        startRspan = Number(card.dataset.rspan) || 1;
+        startRspan = Number(card.dataset.rspan) || 3;
         card.classList.add('resizing');
         return;
       }
@@ -1134,7 +1425,7 @@
           col: Number(card.dataset.col) || 1,
           span: Number(card.dataset.span) || 12,
           row: Number(card.dataset.row) || 1,
-          rspan: Number(card.dataset.rspan) || 1
+          rspan: Number(card.dataset.rspan) || 3
         };
         card.classList.add('dragging');
         showGhost(pendingDragCfg, true);
@@ -1142,11 +1433,15 @@
     });
 
     window.addEventListener('pointermove', function(e) {
+      const page = getActivePage();
+      const pageCols = Math.max(24, Math.min(96, Number(page && page.cols) || 48));
+      const pageRows = Math.max(6, Math.min(24, Number(page && page.rows) || 12));
       const rect = grid.getBoundingClientRect();
-      const colWidth = Math.max(8, rect.width / FINE_COLS);
-      const rowHeight = Math.max(40, rect.height / MAX_ROWS);
+      const colWidth = Math.max(4, rect.width / pageCols);
+      const rowHeight = Math.max(8, rect.height / pageRows);
 
       if (activeResizeCard) {
+        const wId = activeResizeCard.dataset.widgetId;
         const deltaCols = Math.round((e.clientX - resizeStartX) / colWidth);
         const deltaRows = Math.round((e.clientY - resizeStartY) / rowHeight);
 
@@ -1156,7 +1451,7 @@
         let nextRspan = startRspan;
 
         if (resizeEdge === 'right' || resizeEdge === 'corner') {
-          nextSpan = Math.max(4, Math.min(FINE_COLS + 1 - startCol, startSpan + deltaCols));
+          nextSpan = Math.max(4, Math.min(pageCols + 1 - startCol, startSpan + deltaCols));
         }
         if (resizeEdge === 'left') {
           const proposedCol = Math.max(1, Math.min(startCol + startSpan - 4, startCol + deltaCols));
@@ -1164,29 +1459,33 @@
           nextCol = proposedCol;
         }
         if (resizeEdge === 'bottom' || resizeEdge === 'corner') {
-          nextRspan = Math.max(1, Math.min(MAX_ROWS + 1 - startRow, startRspan + deltaRows));
+          nextRspan = Math.max(2, Math.min(pageRows + 1 - startRow, startRspan + deltaRows));
         }
 
         const candidate = { col: nextCol, span: nextSpan, row: nextRow, rspan: nextRspan };
-        if (canPlaceCard(activeResizeCard, candidate)) {
-          applyCardPlacement(activeResizeCard, candidate);
+        if (canPlaceCardInActivePage(wId, candidate)) {
+          applyCardPlacement(activeResizeCard, candidate, pageCols, pageRows);
+          if (page && page.widgets) {
+            Reflect.set(page.widgets, wId, candidate);
+          }
         }
         return;
       }
 
       if (activeDragCard) {
+        const wId = activeDragCard.dataset.widgetId;
         const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
         const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
         const hoverCol = Math.floor(relX / colWidth) + 1;
         const hoverRow = Math.floor(relY / rowHeight) + 1;
 
-        const span = Number(activeDragCard.dataset.span) || 12;
-        const rspan = Number(activeDragCard.dataset.rspan) || 1;
-        const centeredCol = Math.max(1, Math.min(FINE_COLS + 1 - span, hoverCol - Math.floor(span / 2)));
-        const clampedRow = Math.max(1, Math.min(MAX_ROWS + 1 - rspan, hoverRow));
+        const span = Math.min(pageCols, Number(activeDragCard.dataset.span) || 12);
+        const rspan = Math.min(pageRows, Number(activeDragCard.dataset.rspan) || 3);
+        const centeredCol = Math.max(1, Math.min(pageCols + 1 - span, hoverCol - Math.floor(span / 2)));
+        const centeredRow = Math.max(1, Math.min(pageRows + 1 - rspan, hoverRow - Math.floor(rspan / 2)));
 
-        const candidate = { col: centeredCol, span: span, row: clampedRow, rspan: rspan };
-        const ok = canPlaceCard(activeDragCard, candidate);
+        const candidate = { col: centeredCol, span: span, row: centeredRow, rspan: rspan };
+        const ok = canPlaceCardInActivePage(wId, candidate);
         pendingDragCfg = ok ? candidate : null;
         showGhost(candidate, ok);
       }
@@ -1196,13 +1495,18 @@
       if (activeResizeCard) {
         activeResizeCard.classList.remove('resizing');
         activeResizeCard = null;
-        saveLayoutState();
+        saveBoardState();
       }
       if (activeDragCard) {
+        const page = getActivePage();
+        const pageCols = Math.max(24, Math.min(96, Number(page && page.cols) || 48));
+        const pageRows = Math.max(6, Math.min(24, Number(page && page.rows) || 12));
         activeDragCard.classList.remove('dragging');
-        if (pendingDragCfg) {
-          applyCardPlacement(activeDragCard, pendingDragCfg);
-          saveLayoutState();
+        if (pendingDragCfg && page && page.widgets) {
+          const wId = activeDragCard.dataset.widgetId;
+          applyCardPlacement(activeDragCard, pendingDragCfg, pageCols, pageRows);
+          Reflect.set(page.widgets, wId, pendingDragCfg);
+          saveBoardState();
         }
         activeDragCard = null;
         pendingDragCfg = null;
@@ -1232,6 +1536,7 @@
         tag === 'iframe' || tag === 'input' || tag === 'select' || tag === 'textarea' ||
         e.target.closest('.modal') ||
         e.target.closest('.mid-banner-body') ||
+        e.target.closest('.pages-bar') ||
         e.target.closest('.tradingview-widget-container')
       );
       const t = pick(e.changedTouches, 0);
@@ -2039,7 +2344,8 @@
   }
 
   // ==================== INITIALISATION ====================
-  loadLayoutState();
+  loadBoardState();
+  renderActivePage();
 
   const savedTab = localStorage.getItem('mi10_active_tab');
   if (savedTab && TABS.indexOf(savedTab) !== -1) switchTab(savedTab);
