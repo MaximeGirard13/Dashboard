@@ -1,5 +1,6 @@
 const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
 const STABLE_LAYOUT_KEY = 'mi10_boards_state';
+const GLOBAL_FONT_KEY = 'mi10_global_font';
 
 export const WIDGET_CATALOG = [
   { type: 'clock',        name: 'Horloge Numérique',       tab: 'home',  span: 6,  rspan: 4, extraClass: 'card-clock' },
@@ -50,6 +51,17 @@ export class LayoutManager {
 
   getCatalogEntry(type) {
     return this.catalog.find((c) => c.type === type) || pick(this.catalog, 0);
+  }
+
+  getGlobalFont() {
+    return localStorage.getItem(GLOBAL_FONT_KEY) || 'system';
+  }
+
+  applyGlobalFont(fontKey) {
+    const valid = ['system', 'inter', 'space', 'mono', 'serif'];
+    const chosen = valid.indexOf(fontKey) !== -1 ? fontKey : 'system';
+    document.documentElement.setAttribute('data-font', chosen);
+    localStorage.setItem(GLOBAL_FONT_KEY, chosen);
   }
 
   createDefaultPages() {
@@ -150,6 +162,7 @@ export class LayoutManager {
   }
 
   init() {
+    this.applyGlobalFont(this.getGlobalFont());
     this.loadState();
     this.renderActivePage();
     this.bindPointerInteractions();
@@ -255,7 +268,6 @@ export class LayoutManager {
     this.grid.style.setProperty('--page-cols', String(cols));
     this.grid.style.setProperty('--page-rows', String(rows));
 
-    // Nettoie les anciennes cartes DOM en conservant #ghostPreview
     Array.from(this.grid.querySelectorAll('.card[data-instance-id]')).forEach((el) => el.remove());
 
     page.items.forEach((inst) => {
@@ -318,6 +330,7 @@ export class LayoutManager {
   openPageSettingsModal() {
     const page = this.getActivePage();
     if (!page) return;
+    document.getElementById('cfgGlobalFont').value = this.getGlobalFont();
     document.getElementById('cfgPageTitle').value = page.title || '';
     document.getElementById('cfgPageCols').value = Number(page.cols) || 48;
     document.getElementById('cfgPageRows').value = Number(page.rows) || 12;
@@ -331,6 +344,9 @@ export class LayoutManager {
   savePageSettings() {
     const page = this.getActivePage();
     if (!page) return;
+    const chosenFont = document.getElementById('cfgGlobalFont').value || 'system';
+    this.applyGlobalFont(chosenFont);
+
     page.title = document.getElementById('cfgPageTitle').value.trim() || 'Page';
     page.cols = Math.max(24, Math.min(96, Number(document.getElementById('cfgPageCols').value) || 48));
     page.rows = Math.max(6, Math.min(48, Number(document.getElementById('cfgPageRows').value) || 12));
