@@ -510,10 +510,7 @@ export class DashboardServices {
     }
   }
 
-  init() {
-    this.loadAllInstanceConfigs();
-    if (this.layout) this.refreshAllVisibleInstances(this.layout.getActivePage());
-
+  startTimers() {
     setInterval(() => this.tickClocksAndTrash(), 1000);
     setInterval(() => this.updateAllStocksMarketStatus(), 60 * 1000);
     setInterval(() => this.fetchBitcoin(true), 60 * 1000);
@@ -797,7 +794,7 @@ export class DashboardServices {
           + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m'
           + '&minutely_15=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=4';
-        const data = await (await this.fetchWithTimeout(url, 8000)).json();
+        const data = await (await this.fetchWithTimeout(url, 12000)).json();
         const c = data.current, d = data.daily, cur = getWeatherInfo(c.weather_code, false);
 
         card.querySelector('[data-role="temp"]').textContent = Math.round(c.temperature_2m) + '°';
@@ -1140,44 +1137,70 @@ export class DashboardServices {
 
     if (forceNetwork || !this.btcCache) {
       try {
+        // Tentative 1 : Binance
         const [tEurRes, tUsdRes, kRes] = await Promise.all([
-          this.fetchWithTimeout('[https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR](https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR)', 6000),
-          this.fetchWithTimeout('[https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT](https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT)', 6000),
-          this.fetchWithTimeout('[https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42](https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42)', 6000)
+          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR', 7000),
+          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 7000),
+          this.fetchWithTimeout('https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42', 7000)
         ]);
+        const tEur = await tEurRes.json();
+        const tUsd = await tUsdRes.json();
+        const klines = await kRes.json();
         this.btcCache = {
-          tEur: await tEurRes.json(),
-          tUsd: await tUsdRes.json(),
-          klines: await kRes.json(),
+          priceEur: Number(tEur.lastPrice),
+          priceUsd: Number(tUsd.price),
+          pct: Number(tEur.priceChangePercent),
+          diffEur: Number(tEur.priceChange),
+          lowEur: Number(tEur.lowPrice),
+          highEur: Number(tEur.highPrice),
+          closes: klines.map((k) => Number(pick(k, 4))),
           syncTime: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
         };
-      } catch (e) {
-        btcItems.forEach((inst) => {
-          const c = this.getCardEl(inst.id);
-          if (c) c.querySelector('[data-role="sync"]').textContent = '⚠️ Erreur';
-        });
-        return;
+      } catch (errBinance) {
+        try {
+          // Tentative 2 (Secours) : CoinGecko si Binance est bloqué par le réseau/FAI
+          const cgUrl = 'https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=true';
+          const cgRes = await this.fetchWithTimeout(cgUrl, 9000);
+          const cg = await cgRes.json();
+          const md = cg.market_data;
+          const usdToEur = md.current_price.eur / (md.current_price.usd || 1);
+          const sparkUsd = (md.sparkline_7d && md.sparkline_7d.price) ? md.sparkline_7d.price : [];
+          this.btcCache = {
+            priceEur: Number(md.current_price.eur),
+            priceUsd: Number(md.current_price.usd),
+            pct: Number(md.price_change_percentage_24h || 0),
+            diffEur: Number(md.price_change_24h_in_currency.eur || 0),
+            lowEur: Number(md.low_24h.eur),
+            highEur: Number(md.high_24h.eur),
+            closes: sparkUsd.filter((_, idx) => idx % 4 === 0).map((v) => v * usdToEur),
+            syncTime: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+          };
+        } catch (errFallback) {
+          btcItems.forEach((inst) => {
+            const c = this.getCardEl(inst.id);
+            if (c) c.querySelector('[data-role="sync"]').textContent = '⚠️ Réseau';
+          });
+          return;
+        }
       }
     }
 
-    const { tEur, tUsd, klines, syncTime } = this.btcCache;
-    const price = Number(tEur.lastPrice), pct = Number(tEur.priceChangePercent), diffEur = Number(tEur.priceChange);
+    const { priceEur, priceUsd, pct, diffEur, lowEur, highEur, closes, syncTime } = this.btcCache;
     const isUp = pct >= 0;
     const fmtEur = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
-    const closes = klines.map((k) => Number(pick(k, 4)));
 
     btcItems.forEach((inst) => {
       const card = this.getCardEl(inst.id);
       if (!card) return;
-      card.querySelector('[data-role="price"]').textContent = fmtEur(price);
-      card.querySelector('[data-role="usd"]').textContent = 'BTC/EUR • ' + Math.round(Number(tUsd.price)).toLocaleString('fr-FR') + ' $';
+      card.querySelector('[data-role="price"]').textContent = fmtEur(priceEur);
+      card.querySelector('[data-role="usd"]').textContent = 'BTC/EUR • ' + Math.round(priceUsd).toLocaleString('fr-FR') + ' $';
       const chgEl = card.querySelector('[data-role="chg"]');
       chgEl.textContent = (isUp ? '+' : '') + pct.toFixed(2) + ' %';
       chgEl.className = 'fin-change ' + (isUp ? 'chg-up' : 'chg-down');
-      card.querySelector('[data-role="low"]').textContent = fmtEur(Number(tEur.lowPrice));
-      card.querySelector('[data-role="high"]').textContent = fmtEur(Number(tEur.highPrice));
+      card.querySelector('[data-role="low"]').textContent = fmtEur(lowEur);
+      card.querySelector('[data-role="high"]').textContent = fmtEur(highEur);
       card.querySelector('[data-role="diff"]').textContent = (diffEur >= 0 ? '+' : '') + fmtEur(diffEur);
-      if (closes.length > 1) {
+      if (closes && closes.length > 1) {
         const min7 = Math.min.apply(null, closes), max7 = Math.max.apply(null, closes);
         card.querySelector('[data-role="range"]').textContent = Math.round(min7).toLocaleString('fr-FR') + '€ – ' + Math.round(max7).toLocaleString('fr-FR') + '€';
         renderSparklineSvg(card.querySelector('[data-role="spark"]'), closes, closes[closes.length - 1] >= closes[0], 'grad_' + inst.id);
