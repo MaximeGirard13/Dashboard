@@ -16,375 +16,23 @@
   <div class="top-toolbar" id="topToolbar">
     <div class="pages-bar" id="pagesBar"></div>
     <div class="toolbar-right">
-      <button class="tool-btn" id="btnOpenStock" title="Ajouter ou retirer des widgets">+ Widgets</button>
+      <button class="tool-btn" id="btnOpenStock" title="Ajouter des exemplaires de widgets">+ Widgets</button>
       <button class="tool-btn" id="btnOpenPageCfg" title="Titre et sections de grille de la page">⚙️ Page</button>
       <button class="tool-btn" id="btnNewPage" title="Créer une nouvelle page">+ Page</button>
       <button class="tool-btn" id="btnEditLayout">✏️ Modifier</button>
+      <button class="tool-btn" id="btnFullscreen" title="Plein écran">⛶</button>
       <button class="tool-btn" id="btnResetPage" title="Réinitialiser la page active">↺</button>
     </div>
   </div>
 
+  <!-- Grille dynamique : les instances de widgets sont générées ici -->
   <div class="grid" id="appGrid">
     <div class="ghost-preview" id="ghostPreview"></div>
-
-    <!-- 1. HORLOGE NUMÉRIQUE (FUSEAU + MODES D'AFFICHAGE) -->
-    <div class="card card-clock" data-widget-id="clock" data-widget-name="Horloge Numérique" data-group="home" data-clock-mode="standard">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="clockCityLabel">Cugnaux</span>
-        </div>
-        <div class="card-title-right">
-          <span id="clockTzBadge" style="font-size:0.52rem;color:var(--accent)">Paris</span>
-          <button class="cfg-btn" id="btnOpenClockCfg" title="Fuseau horaire et mode d'affichage">⚙️</button>
-          <button class="cfg-btn" id="btnFullscreen" title="Plein écran">⛶</button>
-          <button class="remove-widget-btn" data-remove="clock" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="clock-row">
-        <div class="clock-digital">
-          <div class="time"><span id="hm">--:--</span><span class="sec" id="sec">--</span></div>
-          <div class="date" id="fullDate">Chargement...</div>
-          <div class="clock-tz-sub" id="clockTzSub">Europe/Paris</div>
-        </div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 2. HORLOGE MÉCANIQUE (ANALOGIQUE + FUSEAU HORAIRE) -->
-    <div class="card card-analog-clock" data-widget-id="analog_clock" data-widget-name="Horloge Mécanique" data-group="home">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Mécanique</span>
-        </div>
-        <div class="card-title-right">
-          <span id="analogTzLabel" style="font-size:0.52rem;color:var(--accent)">Paris</span>
-          <button class="cfg-btn" id="btnOpenAnalogCfg" title="Fuseau horaire horloge mécanique">⚙️</button>
-          <button class="remove-widget-btn" data-remove="analog_clock" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="analog-wrap">
-        <div class="analog-dial" id="analogDial">
-          <div class="analog-center"></div>
-          <div class="analog-hand hour-hand" id="analogHourHand"></div>
-          <div class="analog-hand min-hand" id="analogMinHand"></div>
-          <div class="analog-hand sec-hand" id="analogSecHand"></div>
-        </div>
-        <div class="analog-caption" id="analogDigitalSub">--:-- • Europe/Paris</div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 3. POUBELLES (2 SECTIONS : JAUNE & NOIR) -->
-    <div class="card card-trash-widget" data-widget-id="trash" data-widget-name="Poubelles (2 bacs)" data-group="home">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Collecte Poubelles</span>
-        </div>
-        <div class="card-title-right">
-          <button class="cfg-btn" id="btnOpenTrashCfg" title="Jour et fréquence des bacs">⚙️</button>
-          <button class="remove-widget-btn" data-remove="trash" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="trash-dual-grid">
-        <div class="trash-zone trash-zone-yellow" id="trashYellowZone">
-          <div class="trash-zone-title">🟡 Bac Jaune</div>
-          <div class="trash-zone-date" id="trashYellowDate">--</div>
-          <div class="trash-zone-freq" id="trashYellowFreq">--</div>
-          <div class="trash-zone-pill" id="trashYellowPill">--</div>
-        </div>
-        <div class="trash-zone trash-zone-black" id="trashBlackZone">
-          <div class="trash-zone-title">⚫ Bac Noir</div>
-          <div class="trash-zone-date" id="trashBlackDate">--</div>
-          <div class="trash-zone-freq" id="trashBlackFreq">--</div>
-          <div class="trash-zone-pill" id="trashBlackPill">--</div>
-        </div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 4. MÉTÉO CARTE + PLUIE 1H (VILLE CONFIGURABLE) -->
-    <div class="card card-today sky-weather-card" data-widget-id="today" data-widget-name="Météo & Pluie 1h" data-group="home" data-group-m="meteo">
-      <div class="card-title" style="color:rgba(243,244,246,0.85)">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="todayCityTitle">Météo • Cugnaux</span>
-        </div>
-        <div class="card-title-right">
-          <span id="sunTimes" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span>
-          <button class="cfg-btn" data-weather-city-cfg="today" title="Choisir la ville">⚙️</button>
-          <button class="remove-widget-btn" data-remove="today" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="sky-top-row">
-        <div class="sky-sub-left">
-          <div class="sky-city-line" id="skyCondText">Chargement...</div>
-          <div class="sky-meta-line" id="skyWindHum">💨 -- km/h • 💧 --%</div>
-        </div>
-        <div class="sky-hero-right">
-          <span class="sky-hero-ico" id="weatherIcon">☀️</span>
-          <span class="sky-hero-temp" id="tempNow">--°</span>
-        </div>
-      </div>
-      <div class="sky-days-grid" id="skyDaysGrid"></div>
-      <div class="sky-rain-bar">
-        <span id="rainSummary">Pluie 1h : --</span>
-        <div class="sky-rain-slots" id="rainBars"></div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 5. PRÉVISIONS 4 JOURS MATIN / MIDI / SOIR (SANS AIR/POLLENS, VILLE CONFIGURABLE) -->
-    <div class="card card-forecast-wide" data-widget-id="forecast" data-widget-name="Prévisions 4j" data-group="home" data-group-m="meteo">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="forecastCityTitle">Prévisions 4j • Cugnaux</span>
-        </div>
-        <div class="card-title-right">
-          <button class="cfg-btn" id="btnRefreshWeather" title="Actualiser météo">🔄</button>
-          <button class="cfg-btn" data-weather-city-cfg="forecast" title="Choisir la ville">⚙️</button>
-          <button class="remove-widget-btn" data-remove="forecast" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="mms-head">
-        <span>Jour</span><span>🌅 Matin</span><span>☀️ Midi</span><span>🌙 Soir</span>
-      </div>
-      <div class="forecast-mms-list" id="forecastMms">Chargement des prévisions...</div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 6. QUALITÉ DE L'AIR & POLLENS (WIDGET DÉDIÉ, VILLE CONFIGURABLE) -->
-    <div class="card card-air-widget" data-widget-id="airquality" data-widget-name="Qualité de l'Air" data-group="home" data-group-m="meteo">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="airCityTitle">Air • Cugnaux</span>
-        </div>
-        <div class="card-title-right">
-          <button class="cfg-btn" id="btnRefreshAir" title="Actualiser air">🔄</button>
-          <button class="cfg-btn" data-weather-city-cfg="airquality" title="Choisir la ville">⚙️</button>
-          <button class="remove-widget-btn" data-remove="airquality" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="air-dedicated-body">
-        <div class="air-main-row">
-          <span class="aqi-badge" id="aqiBadge">Air --</span>
-          <span class="air-index-num" id="aqiScoreNum">IQA --</span>
-        </div>
-        <div class="pollen-dedicated-grid" id="pollenDedicatedGrid"></div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 7. BANDEAU HORAIRE & VENT (VILLE CONFIGURABLE) -->
-    <div class="card card-mid-banner" data-widget-id="banner" data-widget-name="Bandeau Horaire & Vent" data-group="home" data-group-m="meteo">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="bannerCityTitle">Horaires & vent • Cugnaux (jusqu'à minuit demain)</span>
-        </div>
-        <div class="card-title-right">
-          <span id="midBannerInfo" style="color:var(--accent);font-weight:700">-- créneaux</span>
-          <button class="cfg-btn" data-weather-city-cfg="banner" title="Choisir la ville">⚙️</button>
-          <button class="remove-widget-btn" data-remove="banner" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="mid-banner-body" id="midHourlyStrip">Chargement des prévisions horaires...</div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 8. VOLET SHELLY -->
-    <div class="card card-shutter" data-widget-id="shutter" data-widget-name="Volet Shelly" data-group="home" data-group-d="domo">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Volet Roulant</span>
-        </div>
-        <div class="card-title-right">
-          <button class="cfg-btn" id="btnCfgShelly" title="Configurer">⚙️</button>
-          <button class="remove-widget-btn" data-remove="shutter" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="shutter-block">
-        <div class="shutter-stage-wrap">
-          <div class="window-frame" id="windowFrame">
-            <div class="shutter-hood"></div>
-            <div class="window-sun"></div>
-            <div class="window-panes"></div>
-            <div class="shutter-curtain" id="shutterCurtain"></div>
-          </div>
-          <div class="shutter-meta">
-            <div class="shutter-state-label" id="shutterLabel">☀️ Ouvert</div>
-            <div class="shutter-pct-num" id="shutterPctText">100 %</div>
-            <div class="shutter-sub" id="shutterSubHint">Ouvert 100%</div>
-          </div>
-          <div class="v-gauge-col" title="0% fermé à 100% ouvert">
-            <span class="v-gauge-mark">100</span>
-            <div class="v-gauge-track"><div class="v-gauge-fill" id="shutterVFill"></div></div>
-            <span class="v-gauge-mark">0</span>
-          </div>
-        </div>
-        <div class="shelly-btns">
-          <button class="btn btn-open" data-sh-cmd="Open">▲ Ouv</button>
-          <button class="btn btn-stop" data-sh-cmd="Stop">■ Stop</button>
-          <button class="btn btn-close" data-sh-cmd="Close">▼ Ferm</button>
-        </div>
-        <div class="status-msg" id="shellyStatus">⚙️ pour régler le Shelly</div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 9. ACTION BOURSIÈRE SÉLECTIONNABLE (LISTE + SYMBOLE PERSO) -->
-    <div class="card card-ai" data-widget-id="stock" data-widget-name="Action Boursière" data-group="home" data-group-f="fin" style="padding:5px">
-      <div class="card-title" style="padding:0 2px">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span id="stockWidgetTitle">Air Liquide • AI</span>
-        </div>
-        <div class="card-title-right">
-          <span id="marketSessionStatus">● --</span>
-          <button class="cfg-btn" id="btnOpenStockPicker" title="Choisir une action">⚙️</button>
-          <button class="remove-widget-btn" data-remove="stock" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="tradingview-widget-container" id="tvStockContainer" style="width:100%;flex:1;min-height:0;border-radius:8px;overflow:hidden"></div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 10. BITCOIN -->
-    <div class="card card-btc" data-widget-id="bitcoin" data-widget-name="Bitcoin" data-group="home" data-group-f="fin">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Crypto • Temps réel</span>
-        </div>
-        <div class="card-title-right">
-          <span id="btcSyncTime">--:--</span>
-          <button class="cfg-btn" id="btnRefreshBtc" title="Actualiser">🔄</button>
-          <button class="remove-widget-btn" data-remove="bitcoin" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="fin-top">
-        <div class="fin-logo">₿</div>
-        <div style="min-width:0">
-          <div class="fin-name">Bitcoin</div>
-          <div class="fin-ticker" id="btcUsdSub">BTC/EUR • -- $</div>
-        </div>
-      </div>
-      <div class="fin-price-row">
-        <div class="fin-price" id="btcPrice">-- €</div>
-        <div class="fin-change chg-up" id="btcChange">-- %</div>
-      </div>
-      <div class="spark-box">
-        <svg class="spark-svg" id="btcSpark" viewBox="0 0 260 70" preserveAspectRatio="none"></svg>
-        <div class="spark-caption"><span>7 jours</span><span id="btcRange7d">-- € / -- €</span></div>
-      </div>
-      <div class="fin-stats">
-        <div class="fin-stat">Bas 24h<strong id="btcLow">-- €</strong></div>
-        <div class="fin-stat">Haut 24h<strong id="btcHigh">-- €</strong></div>
-        <div class="fin-stat">Var. 24h<strong id="btcDiffEur">-- €</strong></div>
-      </div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 11. ANNIVERSAIRES -->
-    <div class="card card-bday" data-widget-id="birthdays" data-widget-name="Anniversaires" data-group="home" data-group-d="prev">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Anniversaires</span>
-        </div>
-        <div class="card-title-right">
-          <span id="bdaySyncState" style="font-size:0.56rem">● Local</span>
-          <button class="cfg-btn" id="btnRefreshBday" title="Actualiser">🔄</button>
-          <button class="cfg-btn" id="btnOpenBdayCfg" title="Configurer">⚙️</button>
-          <button class="remove-widget-btn" data-remove="birthdays" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="bday-hero" id="bdayHero">
-        <div class="bday-ico" id="bdayHeroIco">🎂</div>
-        <div class="bday-hero-info">
-          <div class="bday-hero-kicker" id="bdayHeroKicker">Prochain anniversaire</div>
-          <div class="bday-hero-name" id="bdayHeroName">Aucun configuré</div>
-          <div class="bday-hero-date" id="bdayHeroDate">⚙️ pour lier l'agenda</div>
-        </div>
-        <div class="bday-pill" id="bdayHeroPill">--</div>
-      </div>
-      <div id="bdayListWrap" class="bday-empty">Ajoute tes dates ou un lien .ics via ⚙️</div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
-    <!-- 12. RENDEZ-VOUS (EN STOCK PAR DÉFAUT, MASQUÉ AU DÉMARRAGE) -->
-    <div class="card card-rdv" data-widget-id="appointments" data-widget-name="Rendez-vous" data-group="home" data-group-d="prev">
-      <div class="card-title">
-        <div class="card-title-left">
-          <span class="drag-handle" title="Déplacer">✥</span>
-          <span>Rendez-vous</span>
-        </div>
-        <div class="card-title-right">
-          <span id="rdvSyncState" style="font-size:0.56rem">● Local</span>
-          <button class="cfg-btn" id="btnRefreshRdv" title="Actualiser">🔄</button>
-          <button class="cfg-btn" id="btnOpenRdvCfg" title="Configurer">⚙️</button>
-          <button class="remove-widget-btn" data-remove="appointments" title="Retirer">✕</button>
-        </div>
-      </div>
-      <div class="rdv-hero" id="rdvHero">
-        <div class="rdv-ico">📌</div>
-        <div class="rdv-hero-info">
-          <div class="rdv-kicker" id="rdvHeroKicker">Prochain RDV</div>
-          <div class="rdv-title" id="rdvHeroTitle">Aucun rendez-vous</div>
-          <div class="rdv-meta" id="rdvHeroMeta">⚙️ pour ajouter ou lier un agenda</div>
-        </div>
-        <div class="rdv-pill" id="rdvHeroPill">--</div>
-      </div>
-      <div id="rdvListWrap" class="rdv-empty">Ajoute tes rendez-vous via ⚙️</div>
-      <span class="rz-handle rz-left" data-rz="left"></span>
-      <span class="rz-handle rz-right" data-rz="right"></span>
-      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
-      <span class="rz-handle rz-corner" data-rz="corner">⤡</span>
-    </div>
-
   </div>
 
-  <!-- BARRE PORTRAIT -->
+  <!-- Barre de navigation en mode portrait -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Maison</span></button>
+    <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Tout</span></button>
     <button class="nav-btn" data-target="meteo"><span class="ico">⛅</span><span>Météo</span></button>
     <button class="nav-btn" data-target="prev"><span class="ico">🎂</span><span>Dates</span></button>
     <button class="nav-btn" data-target="domo"><span class="ico">🪟</span><span>Volet</span></button>
@@ -393,10 +41,13 @@
 
 </div>
 
-<!-- MODALE HORLOGE NUMÉRIQUE (FUSEAU + MODES) -->
+<!-- MODALE HORLOGE NUMÉRIQUE (TITRE + FUSEAU + MODES + TAILLE DE POLICE) -->
 <div class="modal-backdrop" id="clockModal">
   <div class="modal">
     <h3>🕒 Horloge numérique</h3>
+    <label>Titre affiché (ville ou nom)</label>
+    <input id="cfgClockTitle" placeholder="Cugnaux, New York, Bureau...">
+
     <label>Fuseau horaire</label>
     <select id="cfgClockTz">
       <option value="Europe/Paris">Europe / Paris (France)</option>
@@ -404,14 +55,20 @@
       <option value="America/New_York">Amérique / New York</option>
       <option value="America/Los_Angeles">Amérique / Los Angeles</option>
       <option value="Asia/Tokyo">Asie / Tokyo</option>
+      <option value="Asia/Dubai">Asie / Dubaï</option>
       <option value="Australia/Sydney">Australie / Sydney</option>
     </select>
+
     <label>Mode d'affichage</label>
     <select id="cfgClockMode">
       <option value="standard">Standard (heure, secondes, date)</option>
       <option value="compact">Compact (heure & date uniquement)</option>
       <option value="full">Complet (avec fuseau horaire affiché)</option>
     </select>
+
+    <label>Taille de police : <strong id="clockScaleVal" style="color:var(--accent)">100%</strong></label>
+    <input type="range" id="cfgClockScale" min="50" max="200" step="5" value="100" style="padding:4px 0;accent-color:var(--accent)">
+
     <div class="modal-actions">
       <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveClockCfg">Enregistrer</button>
       <button class="btn" style="padding:9px 14px" id="btnCloseClockCfg">Fermer</button>
@@ -423,6 +80,9 @@
 <div class="modal-backdrop" id="analogModal">
   <div class="modal">
     <h3>🕰️ Horloge mécanique</h3>
+    <label>Titre affiché</label>
+    <input id="cfgAnalogTitle" placeholder="Mécanique">
+
     <label>Fuseau horaire</label>
     <select id="cfgAnalogTz">
       <option value="Europe/Paris">Europe / Paris (France)</option>
@@ -430,6 +90,7 @@
       <option value="America/New_York">Amérique / New York</option>
       <option value="America/Los_Angeles">Amérique / Los Angeles</option>
       <option value="Asia/Tokyo">Asie / Tokyo</option>
+      <option value="Asia/Dubai">Asie / Dubaï</option>
       <option value="Australia/Sydney">Australie / Sydney</option>
     </select>
     <div class="modal-actions">
@@ -444,7 +105,7 @@
   <div class="modal">
     <h3>🌍 Ville • <span id="weatherCityModalTarget">Météo</span></h3>
     <label>Nom de ville (recherche automatique Open-Meteo)</label>
-    <input id="cfgWeatherCityInput" placeholder="Ex : Toulouse, Lyon, Paris, Marseille...">
+    <input id="cfgWeatherCityInput" placeholder="Ex : Cugnaux, Toulouse, Lyon, Tokyo...">
     <div class="status-msg" id="weatherCityStatus" style="margin-top:6px"></div>
     <div class="modal-actions">
       <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveWeatherCity">Appliquer</button>
@@ -465,8 +126,10 @@
       <option value="EURONEXT:RMS|Hermès">Hermès (EURONEXT:RMS)</option>
       <option value="EURONEXT:SU|Schneider Electric">Schneider Electric (EURONEXT:SU)</option>
       <option value="EURONEXT:SAN|Sanofi">Sanofi (EURONEXT:SAN)</option>
+      <option value="EURONEXT:AIR|Airbus">Airbus (EURONEXT:AIR)</option>
       <option value="NASDAQ:AAPL|Apple">Apple (NASDAQ:AAPL)</option>
       <option value="NASDAQ:MSFT|Microsoft">Microsoft (NASDAQ:MSFT)</option>
+      <option value="NASDAQ:NVDA|Nvidia">Nvidia (NASDAQ:NVDA)</option>
       <option value="CUSTOM|Action perso">Symbole personnalisé...</option>
     </select>
     <label>Symbole personnalisé TradingView (si sélectionné)</label>
@@ -482,7 +145,7 @@
 <div class="modal-backdrop" id="trashModal">
   <div class="modal">
     <h3>🗑️ Jour & fréquence des poubelles</h3>
-    <p style="font-size:0.74rem;font-weight:700;color:var(--yellow);margin-top:8px">🟡 Bac Jaune</p>
+    <p style="font-size:0.74rem;font-weight:700;color:var(--yellow);margin-top:8px">🟡 Bac 1 (Jaune)</p>
     <div class="modal-two-cols">
       <div>
         <label>Jour</label>
@@ -499,10 +162,10 @@
         </select>
       </div>
     </div>
-    <label>Date de référence Bac Jaune (cycles 2–4 sem.)</label>
+    <label>Date de référence Bac 1 (cycles 2–4 sem.)</label>
     <input id="cfgYellowAnchor" type="date">
 
-    <p style="font-size:0.74rem;font-weight:700;color:#cbd5e1;margin-top:12px">⚫ Bac Noir</p>
+    <p style="font-size:0.74rem;font-weight:700;color:#cbd5e1;margin-top:12px">⚫ Bac 2 (Noir)</p>
     <div class="modal-two-cols">
       <div>
         <label>Jour</label>
@@ -519,7 +182,7 @@
         </select>
       </div>
     </div>
-    <label>Date de référence Bac Noir (cycles 2–4 sem.)</label>
+    <label>Date de référence Bac 2 (cycles 2–4 sem.)</label>
     <input id="cfgBlackAnchor" type="date">
 
     <div class="modal-actions">
@@ -529,12 +192,12 @@
   </div>
 </div>
 
-<!-- MODALE STOCK DE WIDGETS -->
+<!-- MODALE STOCK DE WIDGETS (AJOUT ILLIMITÉ D'EXEMPLAIRES) -->
 <div class="modal-backdrop" id="stockModal">
   <div class="modal">
-    <h3>🧩 Stock de widgets • <span id="stockPageName">Page</span></h3>
+    <h3>🧩 Catalogue de widgets • <span id="stockPageName">Page</span></h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.35">
-      Ajoute ou retire des widgets sur la page active. Si la page est pleine, la grille s'étend automatiquement sans chevauchement.
+      Tu peux ajouter autant d'exemplaires que souhaité d'un même widget. Pour retirer un exemplaire précis, passe en mode <strong>✏️ Modifier</strong> puis clique sur <strong>✕</strong> sur la carte.
     </p>
     <div id="stockList"></div>
     <div class="modal-actions">
@@ -551,8 +214,8 @@
     <input id="cfgPageTitle" placeholder="Accueil">
     <label>Sections en largeur (colonnes : 24 à 96)</label>
     <input id="cfgPageCols" type="number" min="24" max="96" step="2">
-    <label>Sections en hauteur (lignes : 6 à 36)</label>
-    <input id="cfgPageRows" type="number" min="6" max="36" step="1">
+    <label>Sections en hauteur (lignes : 6 à 48)</label>
+    <input id="cfgPageRows" type="number" min="6" max="48" step="1">
     <div class="modal-actions">
       <button class="btn btn-open" style="flex:1;padding:9px" id="btnSavePageCfg">Appliquer</button>
       <button class="btn" style="padding:9px 12px;border-color:rgba(248,113,113,0.6);color:var(--red)" id="btnDeletePage">Supprimer page</button>
@@ -605,8 +268,14 @@
 </div>
 
 <script type="module">
-  import { LayoutManager } from './js/layout-manager.js';
+  import { LayoutManager, WIDGET_CATALOG } from './js/layout-manager.js';
   import { DashboardServices } from './js/widgets-services.js';
+
+  const services = new DashboardServices({
+    defaultLat: 43.5386,
+    defaultLon: 1.3456,
+    defaultCity: 'Cugnaux'
+  });
 
   const layout = new LayoutManager({
     shellId: 'appShell',
@@ -614,22 +283,23 @@
     ghostId: 'ghostPreview',
     pagesBarId: 'pagesBar',
     editBtnId: 'btnEditLayout',
-    storageKey: 'mi10_multi_boards_v6'
-  });
-
-  const services = new DashboardServices({
-    defaultLat: 43.5386,
-    defaultLon: 1.3456,
-    defaultCity: 'Cugnaux',
-    onDayRollover: function() {
-      services.renderBirthdays();
-      services.renderAppointments();
+    catalog: WIDGET_CATALOG,
+    onBuildWidgetBody: function(card, inst) {
+      services.buildWidgetCardContent(card, inst);
+    },
+    onAfterPageRender: function(page) {
+      services.refreshAllVisibleInstances(page);
+    },
+    onInstanceRemoved: function(instId) {
+      services.cleanupRemovedInstance(instId);
     }
   });
 
+  services.attachLayout(layout);
   layout.init();
   services.init();
 
+  // Barre d'outils principale
   document.getElementById('btnOpenStock').addEventListener('click', function() { layout.openStockModal(); });
   document.getElementById('btnCloseStock').addEventListener('click', function() { layout.closeStockModal(); });
   document.getElementById('btnOpenPageCfg').addEventListener('click', function() { layout.openPageSettingsModal(); });
@@ -640,59 +310,46 @@
   document.getElementById('btnEditLayout').addEventListener('click', function() { layout.toggleEditMode(); });
   document.getElementById('btnResetPage').addEventListener('click', function() { layout.resetCurrentPageLayout(); });
 
-  document.getElementById('stockList').addEventListener('click', function(e) {
-    const btn = e.target.closest('[data-stock-toggle]');
-    if (btn) layout.toggleWidgetInActivePage(btn.dataset.stockToggle);
-  });
-
-  document.querySelectorAll('[data-remove]').forEach(function(btn) {
-    btn.addEventListener('click', function() { layout.removeWidgetFromPage(btn.dataset.remove); });
-  });
-
   document.getElementById('btnFullscreen').addEventListener('click', function() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {});
     else document.exitFullscreen().catch(function() {});
   });
 
-  document.getElementById('btnOpenClockCfg').addEventListener('click', function() { services.openClockModal(); });
+  // Catalogue : ajout ou retrait d'exemplaires
+  document.getElementById('stockList').addEventListener('click', function(e) {
+    const addBtn = e.target.closest('[data-stock-add]');
+    if (addBtn) {
+      layout.addWidgetInstance(addBtn.dataset.stockAdd);
+      return;
+    }
+    const remBtn = e.target.closest('[data-stock-rem-last]');
+    if (remBtn) {
+      layout.removeLastInstanceOfType(remBtn.dataset.stockRemLast);
+    }
+  });
+
+  // Modales des widgets (délégation par instance active)
   document.getElementById('btnCloseClockCfg').addEventListener('click', function() { services.closeClockModal(); });
   document.getElementById('btnSaveClockCfg').addEventListener('click', function() { services.saveClockConfig(); });
+  document.getElementById('cfgClockScale').addEventListener('input', function(e) {
+    services.previewClockScale(Number(e.target.value) || 100);
+  });
 
-  document.getElementById('btnOpenAnalogCfg').addEventListener('click', function() { services.openAnalogModal(); });
   document.getElementById('btnCloseAnalogCfg').addEventListener('click', function() { services.closeAnalogModal(); });
   document.getElementById('btnSaveAnalogCfg').addEventListener('click', function() { services.saveAnalogConfig(); });
 
-  document.querySelectorAll('[data-weather-city-cfg]').forEach(function(btn) {
-    btn.addEventListener('click', function() { services.openWeatherCityModal(btn.dataset.weatherCityCfg); });
-  });
   document.getElementById('btnCloseWeatherCity').addEventListener('click', function() { services.closeWeatherCityModal(); });
   document.getElementById('btnSaveWeatherCity').addEventListener('click', function() { services.saveWeatherCity(); });
 
-  document.getElementById('btnOpenStockPicker').addEventListener('click', function() { services.openStockPickerModal(); });
   document.getElementById('btnCloseStockPick').addEventListener('click', function() { services.closeStockPickerModal(); });
   document.getElementById('btnSaveStockPick').addEventListener('click', function() { services.saveStockPicker(); });
 
-  document.getElementById('btnOpenTrashCfg').addEventListener('click', function() { services.openTrashModal(); });
   document.getElementById('btnCloseTrash').addEventListener('click', function() { services.closeTrashModal(); });
   document.getElementById('btnSaveTrash').addEventListener('click', function() { services.saveTrashConfig(); });
 
-  document.getElementById('btnRefreshWeather').addEventListener('click', function() { services.fetchWeather(); });
-  document.getElementById('btnRefreshAir').addEventListener('click', function() { services.fetchAirAndPollen(); });
-
-  document.getElementById('btnCfgShelly').addEventListener('click', function() { services.configureShelly(); });
-  document.querySelectorAll('[data-sh-cmd]').forEach(function(btn) {
-    btn.addEventListener('click', function() { services.controlShelly(btn.dataset.shCmd); });
-  });
-
-  document.getElementById('btnRefreshBtc').addEventListener('click', function() { services.fetchBitcoin(); });
-
-  document.getElementById('btnRefreshBday').addEventListener('click', function() { services.syncBirthdays(); });
-  document.getElementById('btnOpenBdayCfg').addEventListener('click', function() { services.openBdayModal(); });
   document.getElementById('btnCloseBday').addEventListener('click', function() { services.closeBdayModal(); });
   document.getElementById('btnSaveBday').addEventListener('click', function() { services.saveBdayConfig(); });
 
-  document.getElementById('btnRefreshRdv').addEventListener('click', function() { services.syncAppointments(); });
-  document.getElementById('btnOpenRdvCfg').addEventListener('click', function() { services.openRdvModal(); });
   document.getElementById('btnCloseRdv').addEventListener('click', function() { services.closeRdvModal(); });
   document.getElementById('btnSaveRdv').addEventListener('click', function() { services.saveRdvConfig(); });
 
