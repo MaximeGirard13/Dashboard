@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dashboard Multi-Écrans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@500;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -17,7 +20,7 @@
     <div class="pages-bar" id="pagesBar"></div>
     <div class="toolbar-right">
       <button class="tool-btn" id="btnOpenStock" title="Ajouter des exemplaires de widgets">+ Widgets</button>
-      <button class="tool-btn" id="btnOpenPageCfg" title="Titre et sections de grille de la page">⚙️ Page</button>
+      <button class="tool-btn" id="btnOpenPageCfg" title="Titre, grille et police globale">⚙️ Page</button>
       <button class="tool-btn" id="btnNewPage" title="Créer une nouvelle page">+ Page</button>
       <button class="tool-btn" id="btnEditLayout">✏️ Modifier</button>
       <button class="tool-btn" id="btnFullscreen" title="Plein écran">⛶</button>
@@ -25,12 +28,10 @@
     </div>
   </div>
 
-  <!-- Grille dynamique : les instances de widgets sont générées ici -->
   <div class="grid" id="appGrid">
     <div class="ghost-preview" id="ghostPreview"></div>
   </div>
 
-  <!-- Barre de navigation en mode portrait -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Tout</span></button>
     <button class="nav-btn" data-target="meteo"><span class="ico">⛅</span><span>Météo</span></button>
@@ -41,11 +42,43 @@
 
 </div>
 
-<!-- MODALE HORLOGE NUMÉRIQUE (TITRE + FUSEAU + MODES + TAILLE DE POLICE) -->
+<!-- MODALE APPARENCE & TITRE DE LA CARTE (POUR N'IMPORTE QUEL WIDGET) -->
+<div class="modal-backdrop" id="cardStyleModal">
+  <div class="modal">
+    <h3>🎨 Apparence & Titre de la carte</h3>
+    <label>Titre personnalisé (laisser vide pour le titre par défaut)</label>
+    <input id="cfgCardCustomTitle" placeholder="Ex : Salon, Météo Mer, Portefeuille...">
+
+    <label>Thème d'arrière-plan</label>
+    <select id="cfgCardBgPreset">
+      <option value="default">Défaut du widget</option>
+      <option value="oled">Noir pur OLED (#000000)</option>
+      <option value="ocean">Bleu Océan (Dégradé)</option>
+      <option value="emerald">Émeraude Sombre (Dégradé)</option>
+      <option value="purple">Violet Cosmique (Dégradé)</option>
+      <option value="amber">Ambre Solaire (Dégradé)</option>
+      <option value="crimson">Rubis Profond (Dégradé)</option>
+      <option value="slate">Ardoise Métallique (Dégradé)</option>
+      <option value="custom">Couleur unie personnalisée...</option>
+    </select>
+
+    <div id="customColorWrap" style="display:none">
+      <label>Couleur d'arrière-plan personnalisée</label>
+      <input type="color" id="cfgCardCustomColor" value="#141824" style="height:40px;padding:3px;cursor:pointer">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveCardStyle">Appliquer</button>
+      <button class="btn" style="padding:9px 14px" id="btnCloseCardStyle">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE HORLOGE NUMÉRIQUE -->
 <div class="modal-backdrop" id="clockModal">
   <div class="modal">
     <h3>🕒 Horloge numérique</h3>
-    <label>Titre affiché (ville ou nom)</label>
+    <label>Titre par défaut (ville ou nom)</label>
     <input id="cfgClockTitle" placeholder="Cugnaux, New York, Bureau...">
 
     <label>Fuseau horaire</label>
@@ -80,7 +113,7 @@
 <div class="modal-backdrop" id="analogModal">
   <div class="modal">
     <h3>🕰️ Horloge mécanique</h3>
-    <label>Titre affiché</label>
+    <label>Titre par défaut</label>
     <input id="cfgAnalogTitle" placeholder="Mécanique">
 
     <label>Fuseau horaire</label>
@@ -192,12 +225,12 @@
   </div>
 </div>
 
-<!-- MODALE STOCK DE WIDGETS (AJOUT ILLIMITÉ D'EXEMPLAIRES) -->
+<!-- MODALE STOCK DE WIDGETS -->
 <div class="modal-backdrop" id="stockModal">
   <div class="modal">
     <h3>🧩 Catalogue de widgets • <span id="stockPageName">Page</span></h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.35">
-      Tu peux ajouter autant d'exemplaires que souhaité d'un même widget. Pour retirer un exemplaire précis, passe en mode <strong>✏️ Modifier</strong> puis clique sur <strong>✕</strong> sur la carte.
+      Ajoute autant d'exemplaires que souhaité. Clique sur <strong>🎨</strong> sur une carte pour changer son titre ou sa couleur de fond.
     </p>
     <div id="stockList"></div>
     <div class="modal-actions">
@@ -206,16 +239,33 @@
   </div>
 </div>
 
-<!-- MODALE PARAMÈTRES PAGE -->
+<!-- MODALE PARAMÈTRES PAGE + POLICE GLOBALE -->
 <div class="modal-backdrop" id="pageSettingsModal">
   <div class="modal">
-    <h3>⚙️ Paramètres de la page</h3>
+    <h3>⚙️ Paramètres de la page & Police</h3>
     <label>Titre de la page</label>
     <input id="cfgPageTitle" placeholder="Accueil">
-    <label>Sections en largeur (colonnes : 24 à 96)</label>
-    <input id="cfgPageCols" type="number" min="24" max="96" step="2">
-    <label>Sections en hauteur (lignes : 6 à 48)</label>
-    <input id="cfgPageRows" type="number" min="6" max="48" step="1">
+
+    <div class="modal-two-cols">
+      <div>
+        <label>Colonnes (24 à 96)</label>
+        <input id="cfgPageCols" type="number" min="24" max="96" step="2">
+      </div>
+      <div>
+        <label>Lignes (6 à 48)</label>
+        <input id="cfgPageRows" type="number" min="6" max="48" step="1">
+      </div>
+    </div>
+
+    <label>Police globale de l'application</label>
+    <select id="cfgGlobalFont">
+      <option value="system">Moderne UI (Inter / Système)</option>
+      <option value="outfit">Arrondie & Design (Outfit)</option>
+      <option value="space">Tech & Géométrique (Space Grotesk)</option>
+      <option value="mono">Digitale / Terminal (JetBrains Mono)</option>
+      <option value="serif">Éditoriale & Classique (Playfair Display)</option>
+    </select>
+
     <div class="modal-actions">
       <button class="btn btn-open" style="flex:1;padding:9px" id="btnSavePageCfg">Appliquer</button>
       <button class="btn" style="padding:9px 12px;border-color:rgba(248,113,113,0.6);color:var(--red)" id="btnDeletePage">Supprimer page</button>
@@ -328,7 +378,14 @@
     }
   });
 
-  // Modales des widgets (délégation par instance active)
+  // Modale Apparence & Titre de carte
+  document.getElementById('cfgCardBgPreset').addEventListener('change', function(e) {
+    document.getElementById('customColorWrap').style.display = e.target.value === 'custom' ? 'block' : 'none';
+  });
+  document.getElementById('btnCloseCardStyle').addEventListener('click', function() { services.closeCardStyleModal(); });
+  document.getElementById('btnSaveCardStyle').addEventListener('click', function() { services.saveCardStyle(); });
+
+  // Modales des widgets
   document.getElementById('btnCloseClockCfg').addEventListener('click', function() { services.closeClockModal(); });
   document.getElementById('btnSaveClockCfg').addEventListener('click', function() { services.saveClockConfig(); });
   document.getElementById('cfgClockScale').addEventListener('input', function(e) {
