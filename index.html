@@ -174,31 +174,34 @@
   .trash-urgent .trash-pill { background: var(--yellow); color: #111318; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.76; } }
 
-  /* ==================== 2. MÉTÉO DU JOUR & DÉTAIL TEMPÉRATURE ==================== */
+  /* ==================== 2. MÉTÉO DU JOUR ==================== */
   .today-main {
-    display: grid;
-    grid-template-columns: auto minmax(88px, 1fr) auto;
+    display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 10px;
     background: var(--card-soft);
-    padding: 8px 10px;
+    padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
     flex-shrink: 0;
   }
-  .temp-now { font-size: 1.95rem; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .temp-feels { font-size: 0.72rem; color: var(--muted); margin-top: 2px; white-space: nowrap; }
-  .temp-hi-lo { font-size: 0.72rem; font-weight: 700; color: var(--accent); margin-top: 1px; white-space: nowrap; }
-
-  .temp-detail-box {
-    display: flex; flex-direction: column; justify-content: center; gap: 3px;
-    min-width: 0; padding: 0 6px; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  .today-temp-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
   }
-  .temp-slots-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; text-align: center; }
-  .temp-slot-item { background: #0c0e14; border: 1px solid var(--border); border-radius: 6px; padding: 2px 1px; line-height: 1.1; min-width: 0; }
-  .temp-slot-h { color: var(--muted); display: block; font-size: 0.54rem; white-space: nowrap; }
-  .temp-slot-v { color: var(--text); font-weight: 800; font-size: 0.66rem; white-space: nowrap; }
-  .temp-span-line { font-size: 0.58rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .temp-now { font-size: 2.05rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .temp-side-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .temp-feels { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+  .temp-hi-lo { font-size: 0.74rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
 
   .weather-right { text-align: right; min-width: 0; }
   .weather-emoji { font-size: 2rem; line-height: 1; }
@@ -254,7 +257,7 @@
   }
   .p-chip span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 
-  /* ==================== 4. BANDEAU HORAIRE CENTRAL (JOUR + LENDEMAIN JUSQU'À MINUIT + VENT) ==================== */
+  /* ==================== 4. BANDEAU HORAIRE CENTRAL ==================== */
   .mid-banner-body {
     flex: 1;
     min-height: 0;
@@ -385,7 +388,7 @@
   .bday-row-tag { font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #0c0e14; color: var(--accent); flex-shrink: 0; }
   .bday-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.68rem; color: var(--muted); padding: 6px; background: var(--card-soft); border-radius: 8px; margin-top: 5px; line-height: 1.3; }
 
-  /* ==================== PAYSAGE SMARTPHONE : 3 LIGNES (HAUT + BANDEAU "ICI" + BAS) ==================== */
+  /* ==================== PAYSAGE SMARTPHONE : 3 LIGNES ==================== */
   @media (orientation: landscape) and (min-width: 640px) {
     .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 0; }
     .bottom-nav { display: none !important; }
@@ -399,15 +402,10 @@
 
     .card { display: flex !important; padding: 4px 6px; border-radius: 10px; }
 
-    /* Ligne 1 : Horloge (3) + Météo (9) + Prévisions 4j (12) = 24 */
     .card-clock         { grid-column: span 3; grid-row: 1; padding: 4px; }
     .card-today         { grid-column: span 9; grid-row: 1; }
     .card-forecast-wide { grid-column: span 12; grid-row: 1; }
-
-    /* Ligne 2 ("ICI") : Bandeau horaire jour + lendemain jusqu'à minuit sur toute la largeur (24/24) */
     .card-mid-banner    { grid-column: 1 / -1; grid-row: 2; padding: 4px 6px; }
-
-    /* Ligne 3 : Volet (5) + Air Liquide (6) + Bitcoin (6) + Anniversaires (7) = 24 */
     .card-shutter       { grid-column: span 5; grid-row: 3; }
     .card-ai            { grid-column: span 6; grid-row: 3; padding: 4px; }
     .card-btc           { grid-column: span 6; grid-row: 3; }
@@ -416,7 +414,6 @@
     .card-title { font-size: 0.5rem; margin-bottom: 2px; gap: 2px; }
     .cfg-btn { font-size: 0.54rem; padding: 1px 3px; margin-left: 1px; }
 
-    /* Carte 1 */
     .time { font-size: 1.24rem; letter-spacing: -0.8px; }
     .sec { font-size: 0.6rem; margin-left: 1px; }
     .date { font-size: 0.56rem; margin-top: 2px; }
@@ -425,18 +422,12 @@
     .trash-sub { font-size: 0.46rem; }
     .trash-pill { font-size: 0.48rem; padding: 1px 5px; }
 
-    /* Carte 2 */
-    .today-main { padding: 3px 6px; border-radius: 7px; gap: 5px; grid-template-columns: auto minmax(82px, 1fr) auto; }
-    .temp-now { font-size: 1.12rem; }
-    .temp-feels, .temp-hi-lo { font-size: 0.48rem; margin-top: 0; }
-    .temp-detail-box { padding: 0 4px; gap: 1px; }
-    .temp-slots-row { gap: 2px; }
-    .temp-slot-item { padding: 1px; border-radius: 4px; }
-    .temp-slot-h { font-size: 0.44rem; }
-    .temp-slot-v { font-size: 0.52rem; }
-    .temp-span-line { font-size: 0.46rem; }
-    .weather-emoji { font-size: 1.15rem; }
-    .weather-desc { font-size: 0.5rem; margin-top: 0; }
+    .today-main { padding: 4px 8px; border-radius: 7px; gap: 8px; }
+    .today-temp-cluster { gap: 8px; }
+    .temp-now { font-size: 1.24rem; }
+    .temp-feels, .temp-hi-lo { font-size: 0.5rem; }
+    .weather-emoji { font-size: 1.2rem; }
+    .weather-desc { font-size: 0.52rem; margin-top: 0; }
     .metrics-grid { gap: 3px; margin: 2px 0; }
     .metric-pill { padding: 2px 3px; font-size: 0.48rem; border-radius: 5px; }
     .metric-pill strong { font-size: 0.56rem; margin-top: 0; }
@@ -446,7 +437,6 @@
     .rain-slot { padding: 1px; font-size: 0.48rem; }
     .rain-val { font-size: 0.52rem; }
 
-    /* Carte 3 */
     .mms-head { font-size: 0.46rem; padding: 0 3px 1px; gap: 3px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
     .forecast-mms-list { gap: 2px; }
     .mms-row { padding: 1px 4px; gap: 3px; border-radius: 5px; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); }
@@ -461,7 +451,6 @@
     .aqi-badge { font-size: 0.46rem; padding: 1px 4px; }
     .p-chip { font-size: 0.45rem; padding: 1px 2px; border-radius: 4px; }
 
-    /* Bandeau central ("ICI") */
     .mid-slot { flex: 0 0 56px; padding: 2px 3px; border-radius: 6px; }
     .mid-day { font-size: 0.44rem; }
     .mid-hour { font-size: 0.56rem; }
@@ -470,7 +459,6 @@
     .mid-rain { font-size: 0.46rem; }
     .mid-wind { font-size: 0.46rem; }
 
-    /* Ligne 3 : Volet + Finance + Anniversaires */
     .shutter-stage-wrap { padding: 3px 5px; margin-bottom: 3px; gap: 5px; border-radius: 7px; }
     .window-frame { width: 32px; min-height: 28px; border-width: 1.5px; }
     .window-sun { width: 5px; height: 5px; top: 3px; right: 4px; }
@@ -561,15 +549,12 @@
       </div>
 
       <div class="today-main">
-        <div>
+        <div class="today-temp-cluster">
           <div class="temp-now" id="tempNow">--°C</div>
-          <div class="temp-feels" id="tempFeels">Ressenti --°C</div>
-          <div class="temp-hi-lo" id="tempHiLo">↓ --° / ↑ --°</div>
-        </div>
-
-        <div class="temp-detail-box">
-          <div class="temp-slots-row" id="tempHourlySlots"></div>
-          <div class="temp-span-line" id="tempPeakInfo">Évolution horaire</div>
+          <div class="temp-side-meta">
+            <div class="temp-feels" id="tempFeels">Ressenti --°C</div>
+            <div class="temp-hi-lo" id="tempHiLo">↓ --° / ↑ --°</div>
+          </div>
         </div>
 
         <div class="weather-right">
@@ -591,10 +576,10 @@
       </div>
     </div>
 
-    <!-- ==================== 3. PRÉVISIONS 4J MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
+    <!-- ==================== 3. PRÉVISIONS MATIN / MIDI / SOIR + AIR 1 LIGNE ==================== -->
     <div class="card card-forecast-wide" data-group="home" data-group-m="meteo">
       <div class="card-title">
-        <span>Prévisions 4 jours • Matin / Midi / Soir</span>
+        <span>Prévisions • Matin / Midi / Soir</span>
         <button class="cfg-btn" onclick="fetchWeather();fetchAirAndPollen()" title="Actualiser météo">🔄</button>
       </div>
 
@@ -613,7 +598,7 @@
       </div>
     </div>
 
-    <!-- ==================== 4. BANDEAU CENTRAL ("ICI") : AUJOURD'HUI + LENDEMAIN JUSQU'À MINUIT + VENT ==================== -->
+    <!-- ==================== 4. BANDEAU CENTRAL : AUJOURD'HUI + LENDEMAIN JUSQU'À MINUIT + VENT ==================== -->
     <div class="card card-mid-banner" data-group="home" data-group-m="meteo">
       <div class="card-title">
         <span>Prévisions horaires & vent • Aujourd'hui & lendemain jusqu'à minuit</span>
@@ -627,7 +612,6 @@
       <div class="card-title">
         <span>Volet Roulant</span>
         <div>
-          <button class="cfg-btn" onclick="syncShellyPosition()" title="Synchroniser">🔄</button>
           <button class="cfg-btn" onclick="configureShelly()" title="Configurer">⚙️</button>
         </div>
       </div>
@@ -661,7 +645,7 @@
           <button class="btn btn-stop" id="btnShStop" onclick="controlShelly('Stop')">■ Stop</button>
           <button class="btn btn-close" id="btnShClose" onclick="controlShelly('Close')">▼ Ferm</button>
         </div>
-        <div class="status-msg" id="shellyStatus">⚙️ pour régler le volet</div>
+        <div class="status-msg" id="shellyStatus">⚙️ pour régler le Shelly</div>
       </div>
     </div>
 
@@ -1016,7 +1000,7 @@
         + '&minutely_15=precipitation'
         + '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m'
         + '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max'
-        + '&timezone=Europe%2FParis&forecast_days=5';
+        + '&timezone=Europe%2FParis&forecast_days=6';
 
       const res = await fetch(url);
       const data = await res.json();
@@ -1032,42 +1016,11 @@
       document.getElementById('weatherIcon').textContent = cur.icon;
 
       const hTimes = (hData && hData.time) ? hData.time : [];
-      const hTemps = (hData && hData.temperature_2m) ? hData.temperature_2m : [];
       const nowObj = new Date();
       const nowEpoch = nowObj.getTime();
       let startIdx = hTimes.findIndex(function(t) { return new Date(t).getTime() >= nowEpoch; });
       if (startIdx < 0) startIdx = 0;
 
-      const offsets = [1, 3, 5, 7];
-      const slotHtml = offsets.map(function(step) {
-        const idx = startIdx + step;
-        const tStr = pick(hTimes, idx);
-        const tempVal = pick(hTemps, idx);
-        const hourLbl = tStr ? String(tStr).split('T')[1].slice(0, 2) + 'h' : '+' + step + 'h';
-        const valLbl = (typeof tempVal === 'number') ? Math.round(tempVal) + '°' : '--°';
-        return '<div class="temp-slot-item"><span class="temp-slot-h">' + hourLbl + '</span><span class="temp-slot-v">' + valLbl + '</span></div>';
-      }).join('');
-      const slotsEl = document.getElementById('tempHourlySlots');
-      if (slotsEl) slotsEl.innerHTML = slotHtml;
-
-      let peakTemp = -Infinity;
-      let peakHour = '';
-      for (let k = startIdx; k < Math.min(hTemps.length, startIdx + 12); k++) {
-        const val = pick(hTemps, k);
-        if (typeof val === 'number' && val > peakTemp) {
-          peakTemp = val;
-          const ts = pick(hTimes, k);
-          peakHour = ts ? String(ts).split('T')[1].slice(0, 5) : '';
-        }
-      }
-      const peakEl = document.getElementById('tempPeakInfo');
-      if (peakEl) {
-        peakEl.textContent = (peakTemp > -Infinity)
-          ? ('Pic ' + Math.round(peakTemp) + '°C vers ' + peakHour)
-          : 'Évolution horaire';
-      }
-
-      // Bandeau central ("ICI") : heure actuelle jusqu'à minuit (23h) du lendemain + vent
       const todayKey = formatLocalDayKey(nowObj);
       const tomorrowObj = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate() + 1);
       const tomorrowKey = formatLocalDayKey(tomorrowObj);
@@ -1141,10 +1094,11 @@
       }).join('');
 
       let mmsHtml = '';
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 2; i <= 5; i++) {
         const dayStr = pick(d.time, i);
+        if (!dayStr) continue;
         const dDate = new Date(dayStr + 'T12:00:00');
-        const dName = i === 1 ? 'Demain' : dDate.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+        const dName = dDate.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
         const tMin = Math.round(pick(d.temperature_2m_min, i));
         const tMax = Math.round(pick(d.temperature_2m_max, i));
         const windMax = Math.round(pick(d.wind_speed_10m_max, i) || 0);
@@ -1167,10 +1121,10 @@
       }
       document.getElementById('forecastMms').innerHTML = mmsHtml;
 
-      document.getElementById('syncStatus').textContent = '●';
+      document.getElementById('syncStatus').innerHTML = '●<span class="sync-txt"> À jour</span>';
       document.getElementById('syncStatus').style.color = 'var(--green)';
     } catch (e) {
-      document.getElementById('syncStatus').textContent = '⚠️';
+      document.getElementById('syncStatus').innerHTML = '⚠️<span class="sync-txt"> Hors ligne</span>';
       document.getElementById('syncStatus').style.color = 'var(--orange)';
     }
   }
@@ -1208,12 +1162,13 @@
     } catch (e) {}
   }
 
-  // ==================== 3. VOLET SHELLY PLUS 2PM (JAUGE VERTICALE + SYNC BOUTON MURAL) ====================
+  // ==================== 3. VOLET SHELLY PLUS 2PM (SANS POLLUTION CONSOLE HTTPS) ====================
   const SHUTTER_DURATION_MS = 32000;
   let shPct = Number(localStorage.getItem('shutter_open_pct'));
   if (isNaN(shPct)) shPct = 100;
   let shMove = 0;
   let shTimer = null;
+  let shellyPollDisabled = (window.location.protocol === 'https:');
 
   function updateShutterUI() {
     shPct = Math.max(0, Math.min(100, shPct));
@@ -1268,11 +1223,15 @@
     if (ip && ip.trim()) {
       localStorage.setItem('shelly_ip', ip.trim());
       updateShellyStatusText();
-      syncShellyPosition();
+      if (window.location.protocol !== 'https:') {
+        shellyPollDisabled = false;
+        syncShellyPosition();
+      }
     }
   }
 
   async function syncShellyPosition() {
+    if (shellyPollDisabled) return;
     const ip = localStorage.getItem('shelly_ip');
     if (!ip) return;
     try {
@@ -1289,7 +1248,9 @@
           else updateShutterUI();
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      shellyPollDisabled = true;
+    }
   }
 
   async function controlShelly(action) {
@@ -1304,7 +1265,6 @@
     try {
       await fetch('http://' + ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
       if (el) el.textContent = '✅ "' + action + '" (' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')';
-      setTimeout(syncShellyPosition, 1200);
     } catch (e) {
       if (el) el.textContent = '❌ Erreur connexion';
     }
@@ -1676,14 +1636,14 @@
   fetchAirAndPollen();
   fetchBitcoin();
   syncBirthdays();
-  syncShellyPosition();
+  if (!shellyPollDisabled) syncShellyPosition();
 
   setInterval(updateClockAndTrash, 1000);
   setInterval(updateEuronextStatus, 60 * 1000);
   setInterval(fetchBitcoin, 60 * 1000);
   setInterval(fetchWeather, 10 * 60 * 1000);
   setInterval(fetchAirAndPollen, 30 * 60 * 1000);
-  setInterval(syncShellyPosition, 3000);
+  if (!shellyPollDisabled) setInterval(syncShellyPosition, 5000);
   setInterval(syncBirthdays, 60 * 60 * 1000);
 </script>
 </body>
