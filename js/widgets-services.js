@@ -1,4 +1,15 @@
 const INSTANCE_CONFIGS_KEY = 'mi10_instance_configs_v1';
+const CARD_STYLES_KEY = 'mi10_card_styles_v1';
+
+const BG_PRESETS = {
+  oled:    '#000000',
+  slate:   'linear-gradient(155deg, #1e293b 0%, #0f172a 100%)',
+  ocean:   'linear-gradient(160deg, #1d568d 0%, #11355b 55%, #0b192c 100%)',
+  emerald: 'linear-gradient(155deg, #064e3b 0%, #022c22 100%)',
+  amber:   'linear-gradient(155deg, #78350f 0%, #271306 100%)',
+  violet:  'linear-gradient(155deg, #4c1d95 0%, #1e1038 100%)',
+  ruby:    'linear-gradient(155deg, #7f1d1d 0%, #2a0a0e 100%)'
+};
 
 function pick(arr, idx) {
   return arr ? Reflect.get(arr, idx) : undefined;
@@ -58,6 +69,7 @@ export class DashboardServices {
     this.defaultCity = opts.defaultCity || 'Cugnaux';
     this.layout = null;
     this.configs = {};
+    this.cardStyles = {};
     this.activeModalInstId = null;
     this.activeModalType = null;
     this.lastRenderedDay = -1;
@@ -77,6 +89,11 @@ export class DashboardServices {
     } catch (e) {
       this.configs = {};
     }
+    try {
+      this.cardStyles = JSON.parse(localStorage.getItem(CARD_STYLES_KEY) || '{}') || {};
+    } catch (e) {
+      this.cardStyles = {};
+    }
     this.migrateLegacyConfigsIntoMap();
   }
 
@@ -84,24 +101,28 @@ export class DashboardServices {
     localStorage.setItem(INSTANCE_CONFIGS_KEY, JSON.stringify(this.configs));
   }
 
+  saveAllCardStyles() {
+    localStorage.setItem(CARD_STYLES_KEY, JSON.stringify(this.cardStyles));
+  }
+
   migrateLegacyConfigsIntoMap() {
     let changed = false;
 
-    // Migration horloge numérique
     if (!this.configs.clock) {
       try {
         const oldClk = JSON.parse(localStorage.getItem('mi10_clock_cfg_v1') || 'null');
-        if (oldClk) { this.configs.clock = { title: this.defaultCity, tz: oldClk.tz || 'Europe/Paris', mode: oldClk.mode || 'standard', scale: Number(oldClk.scale) || 100 }; changed = true; }
+        if (oldClk) {
+          this.configs.clock = { title: this.defaultCity, tz: oldClk.tz || 'Europe/Paris', mode: oldClk.mode || 'standard', scale: Number(oldClk.scale) || 100 };
+          changed = true;
+        }
       } catch (e) {}
     }
 
-    // Migration horloge mécanique
     if (!this.configs.analog_clock && localStorage.getItem('mi10_analog_tz_v1')) {
       this.configs.analog_clock = { title: 'Mécanique', tz: localStorage.getItem('mi10_analog_tz_v1') };
       changed = true;
     }
 
-    // Migration poubelles
     if (!this.configs.trash) {
       const rawTrash = localStorage.getItem('mi10_trash_config') || localStorage.getItem('mi10_trash_cfg_v1');
       if (rawTrash) {
@@ -109,7 +130,6 @@ export class DashboardServices {
       }
     }
 
-    // Migration villes météo / air
     try {
       const oldLocs = JSON.parse(localStorage.getItem('mi10_widget_locations_v1') || '{}') || {};
       ['today', 'forecast', 'airquality', 'banner'].forEach((k) => {
@@ -120,12 +140,10 @@ export class DashboardServices {
       });
     } catch (e) {}
 
-    // Migration action boursière
     if (!this.configs.stock && localStorage.getItem('mi10_stock_cfg_v1')) {
       try { this.configs.stock = JSON.parse(localStorage.getItem('mi10_stock_cfg_v1')); changed = true; } catch (e) {}
     }
 
-    // Migration volet Shelly
     if (!this.configs.shutter && localStorage.getItem('shelly_ip')) {
       this.configs.shutter = {
         ip: localStorage.getItem('shelly_ip') || '',
@@ -134,7 +152,6 @@ export class DashboardServices {
       changed = true;
     }
 
-    // Migration anniversaires & RDV
     if (!this.configs.birthdays && (localStorage.getItem('bday_url') || localStorage.getItem('bday_manual'))) {
       this.configs.birthdays = {
         url: localStorage.getItem('bday_url') || '',
@@ -154,6 +171,101 @@ export class DashboardServices {
     if (changed) this.saveAllInstanceConfigs();
   }
 
+  /* ==================== APPARENCE (ARRIÈRE-PLAN) & TITRE PERSONNALISÉ PAR CARTE ==================== */
+  getCardStyle(instId) {
+    const s = Reflect.get(this.cardStyles, instId) || {};
+    return {
+      customTitle: s.customTitle || '',
+      bgPreset: s.bgPreset || 'default',
+      bgColor: s.bgColor || '#121826'
+    };
+  }
+
+  resolveCardTitle(instId, fallbackTitle) {
+    const st = this.getCardStyle(instId);
+    return st.customTitle.trim() ? st.customTitle.trim() : fallbackTitle;
+  }
+
+  updateCardHeaderTitle(instId, defaultTitle) {
+    const card = this.getCardEl(instId);
+    if (!card) return;
+    card.dataset.defaultTitle = defaultTitle;
+    const titleSpan = card.querySelector('[data-role="card-header-title"]');
+    if (titleSpan) {
+      titleSpan.textContent = this.resolveCardTitle(instId, defaultTitle);
+    }
+  }
+
+  applyVisualStyleToCard(instId) {
+    const card = this.getCardEl(instId);
+    if (!card) return;
+    const st = this.getCardStyle(instId);
+
+    if (st.bgPreset === 'default') {
+      card.classList.remove('has-custom-bg');
+      card.style.removeProperty('--custom-card-bg');
+    } else if (st.bgPreset === 'custom') {
+      card.classList.add('has-custom-bg');
+      card.style.setProperty('--custom-card-bg', st.bgColor || '#121826');
+    } else {
+      const cssVal = Reflect.get(BG_PRESETS, st.bgPreset);
+      if (cssVal) {
+        card.classList.add('has-custom-bg');
+        card.style.setProperty('--custom-card-bg', cssVal);
+      } else {
+        card.classList.remove('has-custom-bg');
+        card.style.removeProperty('--custom-card-bg');
+      }
+    }
+
+    const defTitle = card.dataset.defaultTitle || '';
+    if (defTitle) {
+      this.updateCardHeaderTitle(instId, defTitle);
+    }
+  }
+
+  openCardStyleModal(instId) {
+    this.activeModalInstId = instId;
+    const st = this.getCardStyle(instId);
+    const card = this.getCardEl(instId);
+    const placeholder = (card && card.dataset.defaultTitle) ? card.dataset.defaultTitle : 'Titre automatique';
+
+    const titleInput = document.getElementById('cfgCardCustomTitle');
+    titleInput.value = st.customTitle;
+    titleInput.placeholder = 'Par défaut : ' + placeholder;
+
+    document.getElementById('cfgCardBgPreset').value = st.bgPreset;
+    document.getElementById('cfgCardBgColor').value = st.bgColor;
+    document.getElementById('cfgCardBgHex').textContent = st.bgColor;
+    document.getElementById('customColorRow').style.display = st.bgPreset === 'custom' ? 'block' : 'none';
+    document.getElementById('cardStyleModal').style.display = 'flex';
+  }
+
+  closeCardStyleModal() {
+    document.getElementById('cardStyleModal').style.display = 'none';
+  }
+
+  saveCardStyle() {
+    if (!this.activeModalInstId) return;
+    Reflect.set(this.cardStyles, this.activeModalInstId, {
+      customTitle: document.getElementById('cfgCardCustomTitle').value.trim(),
+      bgPreset: document.getElementById('cfgCardBgPreset').value || 'default',
+      bgColor: document.getElementById('cfgCardBgColor').value || '#121826'
+    });
+    this.saveAllCardStyles();
+    this.applyVisualStyleToCard(this.activeModalInstId);
+    this.closeCardStyleModal();
+  }
+
+  resetCardStyle() {
+    if (!this.activeModalInstId) return;
+    Reflect.deleteProperty(this.cardStyles, this.activeModalInstId);
+    this.saveAllCardStyles();
+    this.applyVisualStyleToCard(this.activeModalInstId);
+    this.closeCardStyleModal();
+  }
+
+  /* ==================== CONFIGURATION MÉTIER PAR INSTANCE ==================== */
   getInstanceCfg(instId, type) {
     const saved = Reflect.get(this.configs, instId) || {};
     if (type === 'clock') {
@@ -224,10 +336,11 @@ export class DashboardServices {
       clearInterval(this.shutterRuntime[instId].timer);
     }
     Reflect.deleteProperty(this.shutterRuntime, instId);
-    // Supprime uniquement les configs d'instances clonées (garde les IDs de base au cas où d'autres pages les réutilisent)
     if (instId.indexOf('_') !== -1) {
       Reflect.deleteProperty(this.configs, instId);
+      Reflect.deleteProperty(this.cardStyles, instId);
       this.saveAllInstanceConfigs();
+      this.saveAllCardStyles();
     }
   }
 
@@ -242,87 +355,105 @@ export class DashboardServices {
     return type ? page.items.filter((it) => it.type === type) : page.items;
   }
 
+  makeHeaderActionsHtml(id, extraRightHtml) {
+    return (extraRightHtml || '')
+      + '<button class="style-widget-btn" data-style-instance="' + id + '" title="Personnaliser fond et titre">🎨</button>'
+      + '<button class="remove-widget-btn" data-remove-instance="' + id + '" title="Retirer">✕</button>';
+  }
+
+  bindCommonCardButtons(card, instId, defaultTitle) {
+    card.dataset.defaultTitle = defaultTitle;
+    const styleBtn = card.querySelector('[data-style-instance]');
+    if (styleBtn) {
+      styleBtn.addEventListener('click', () => this.openCardStyleModal(instId));
+    }
+    this.applyVisualStyleToCard(instId);
+  }
+
   /* Construction du HTML interne de chaque carte selon son type */
   buildWidgetCardContent(card, inst) {
     const id = inst.id;
     const t = inst.type;
 
     if (t === 'clock') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="title">Cugnaux</span></div>'
-        + '<div class="card-title-right"><span data-role="tz-badge" style="font-size:0.52rem;color:var(--accent)">Paris</span>'
-        + '<button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Cugnaux</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="tz-badge" style="font-size:0.52rem;color:var(--accent)">Paris</span><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="clock-row"><div class="clock-digital"><div class="time"><span data-role="hm">--:--</span><span class="sec" data-role="sec">--</span></div>'
         + '<div class="date" data-role="date">--</div><div class="clock-tz-sub" data-role="tz-sub">Europe/Paris</div></div></div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openClockModal(id));
+      this.bindCommonCardButtons(card, id, this.defaultCity);
       return;
     }
 
     if (t === 'analog_clock') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="title">Mécanique</span></div>'
-        + '<div class="card-title-right"><span data-role="tz-badge" style="font-size:0.52rem;color:var(--accent)">Paris</span>'
-        + '<button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Mécanique</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="tz-badge" style="font-size:0.52rem;color:var(--accent)">Paris</span><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="analog-wrap"><div class="analog-dial"><div class="analog-center"></div>'
         + '<div class="analog-hand hour-hand" data-role="h-hand"></div><div class="analog-hand min-hand" data-role="m-hand"></div><div class="analog-hand sec-hand" data-role="s-hand"></div></div>'
         + '<div class="analog-caption" data-role="sub">--:--</div></div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openAnalogModal(id));
+      this.bindCommonCardButtons(card, id, 'Mécanique');
       return;
     }
 
     if (t === 'trash') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span>Collecte Poubelles</span></div>'
-        + '<div class="card-title-right"><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Collecte Poubelles</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="trash-dual-grid">'
         + '<div class="trash-zone trash-zone-yellow" data-role="y-zone"><div class="trash-zone-title">🟡 Bac Jaune</div><div class="trash-zone-date" data-role="y-date">--</div><div class="trash-zone-freq" data-role="y-freq">--</div><div class="trash-zone-pill" data-role="y-pill">--</div></div>'
         + '<div class="trash-zone trash-zone-black" data-role="b-zone"><div class="trash-zone-title">⚫ Bac Noir</div><div class="trash-zone-date" data-role="b-date">--</div><div class="trash-zone-freq" data-role="b-freq">--</div><div class="trash-zone-pill" data-role="b-pill">--</div></div>'
         + '</div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openTrashModal(id));
+      this.bindCommonCardButtons(card, id, 'Collecte Poubelles');
       return;
     }
 
     if (t === 'today') {
-      card.innerHTML = '<div class="card-title" style="color:rgba(243,244,246,0.85)"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="city-title">Météo</span></div>'
-        + '<div class="card-title-right"><span data-role="sun" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span>'
-        + '<button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title" style="color:rgba(243,244,246,0.85)"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Météo</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="sun" style="font-size:0.52rem">🌅 --:-- • 🌇 --:--</span><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="sky-top-row"><div class="sky-sub-left"><div class="sky-city-line" data-role="cond">Chargement...</div><div class="sky-meta-line" data-role="wind-hum">💨 -- • 💧 --</div></div>'
         + '<div class="sky-hero-right"><span class="sky-hero-ico" data-role="ico">☀️</span><span class="sky-hero-temp" data-role="temp">--°</span></div></div>'
         + '<div class="sky-days-grid" data-role="days"></div>'
         + '<div class="sky-rain-bar"><span data-role="rain-sum">Pluie 1h : --</span><div class="sky-rain-slots" data-role="rain-bars"></div></div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openWeatherCityModal(id, 'today'));
+      this.bindCommonCardButtons(card, id, 'Météo');
       return;
     }
 
     if (t === 'forecast') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="city-title">Prévisions 4j</span></div>'
-        + '<div class="card-title-right"><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Prévisions 4j</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="mms-head"><span>Jour</span><span>🌅 Matin</span><span>☀️ Midi</span><span>🌙 Soir</span></div>'
         + '<div class="forecast-mms-list" data-role="mms">Chargement...</div>';
       card.querySelector('[data-role="refresh"]').addEventListener('click', () => this.fetchWeatherForInstance(inst));
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openWeatherCityModal(id, 'forecast'));
+      this.bindCommonCardButtons(card, id, 'Prévisions 4j');
       return;
     }
 
     if (t === 'airquality') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="city-title">Air</span></div>'
-        + '<div class="card-title-right"><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Air</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="air-dedicated-body"><div class="air-main-row"><span class="aqi-badge" data-role="badge">Air --</span><span class="air-index-num" data-role="score">IQA --</span></div>'
         + '<div class="pollen-dedicated-grid" data-role="pollens"></div></div>';
       card.querySelector('[data-role="refresh"]').addEventListener('click', () => this.fetchAirForInstance(inst));
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openWeatherCityModal(id, 'airquality'));
+      this.bindCommonCardButtons(card, id, 'Air');
       return;
     }
 
     if (t === 'banner') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="city-title">Horaires & vent</span></div>'
-        + '<div class="card-title-right"><span data-role="info" style="color:var(--accent);font-weight:700">--</span>'
-        + '<button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Horaires & vent</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="info" style="color:var(--accent);font-weight:700">--</span><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="mid-banner-body" data-role="strip">Chargement...</div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openWeatherCityModal(id, 'banner'));
+      this.bindCommonCardButtons(card, id, 'Horaires & vent');
       return;
     }
 
     if (t === 'shutter') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span>Volet Roulant</span></div>'
-        + '<div class="card-title-right"><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Volet Roulant</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="shutter-block"><div class="shutter-stage-wrap"><div class="window-frame" data-role="frame"><div class="shutter-hood"></div><div class="window-sun"></div><div class="window-panes"></div><div class="shutter-curtain" data-role="curtain"></div></div>'
         + '<div class="shutter-meta"><div class="shutter-state-label" data-role="lbl">☀️ Ouvert</div><div class="shutter-pct-num" data-role="pct">100 %</div><div class="shutter-sub" data-role="sub">Ouvert 100%</div></div>'
         + '<div class="v-gauge-col"><span class="v-gauge-mark">100</span><div class="v-gauge-track"><div class="v-gauge-fill" data-role="vfill"></div></div><span class="v-gauge-mark">0</span></div></div>'
@@ -332,45 +463,50 @@ export class DashboardServices {
       card.querySelectorAll('[data-cmd]').forEach((b) => {
         b.addEventListener('click', () => this.controlShelly(id, b.dataset.cmd));
       });
+      this.bindCommonCardButtons(card, id, 'Volet Roulant');
       return;
     }
 
     if (t === 'stock') {
-      card.innerHTML = '<div class="card-title" style="padding:0 2px"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="title">Action</span></div>'
-        + '<div class="card-title-right"><span data-role="session">● --</span><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title" style="padding:0 2px"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Action</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="session">● --</span><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="tradingview-widget-container" data-role="tv" style="width:100%;flex:1;min-height:0;border-radius:8px;overflow:hidden"></div>';
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openStockPickerModal(id));
+      this.bindCommonCardButtons(card, id, 'Action');
       return;
     }
 
     if (t === 'bitcoin') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span>Crypto • Temps réel</span></div>'
-        + '<div class="card-title-right"><span data-role="sync">--:--</span><button class="cfg-btn" data-role="refresh">🔄</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Crypto • Temps réel</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="sync">--:--</span><button class="cfg-btn" data-role="refresh">🔄</button>') + '</div></div>'
         + '<div class="fin-top"><div class="fin-logo">₿</div><div style="min-width:0"><div class="fin-name">Bitcoin</div><div class="fin-ticker" data-role="usd">BTC/EUR • -- $</div></div></div>'
         + '<div class="fin-price-row"><div class="fin-price" data-role="price">-- €</div><div class="fin-change chg-up" data-role="chg">-- %</div></div>'
         + '<div class="spark-box"><svg class="spark-svg" data-role="spark" viewBox="0 0 260 70" preserveAspectRatio="none"></svg><div class="spark-caption"><span>7 jours</span><span data-role="range">-- €</span></div></div>'
         + '<div class="fin-stats"><div class="fin-stat">Bas 24h<strong data-role="low">-- €</strong></div><div class="fin-stat">Haut 24h<strong data-role="high">-- €</strong></div><div class="fin-stat">Var. 24h<strong data-role="diff">-- €</strong></div></div>';
       card.querySelector('[data-role="refresh"]').addEventListener('click', () => this.fetchBitcoin(true));
+      this.bindCommonCardButtons(card, id, 'Crypto • Temps réel');
       return;
     }
 
     if (t === 'birthdays') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span>Anniversaires</span></div>'
-        + '<div class="card-title-right"><span data-role="state" style="font-size:0.54rem">● Local</span><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Anniversaires</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="state" style="font-size:0.54rem">● Local</span><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="bday-hero" data-role="hero"><div class="bday-ico" data-role="ico">🎂</div><div class="bday-hero-info"><div class="bday-hero-kicker" data-role="kicker">Prochain anniversaire</div><div class="bday-hero-name" data-role="name">Aucun configuré</div><div class="bday-hero-date" data-role="date">⚙️ pour configurer</div></div><div class="bday-pill" data-role="pill">--</div></div>'
         + '<div class="bday-empty" data-role="list">Ajoute tes dates ou un lien .ics via ⚙️</div>';
       card.querySelector('[data-role="refresh"]').addEventListener('click', () => this.syncBirthdaysInstance(inst));
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openBdayModal(id));
+      this.bindCommonCardButtons(card, id, 'Anniversaires');
       return;
     }
 
     if (t === 'appointments') {
-      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span>Rendez-vous</span></div>'
-        + '<div class="card-title-right"><span data-role="state" style="font-size:0.54rem">● Local</span><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button><button class="remove-widget-btn" data-remove-instance="' + id + '">✕</button></div></div>'
+      card.innerHTML = '<div class="card-title"><div class="card-title-left"><span class="drag-handle">✥</span><span data-role="card-header-title">Rendez-vous</span></div>'
+        + '<div class="card-title-right">' + this.makeHeaderActionsHtml(id, '<span data-role="state" style="font-size:0.54rem">● Local</span><button class="cfg-btn" data-role="refresh">🔄</button><button class="cfg-btn" data-role="cfg">⚙️</button>') + '</div></div>'
         + '<div class="rdv-hero" data-role="hero"><div class="rdv-ico">📌</div><div class="rdv-hero-info"><div class="rdv-kicker" data-role="kicker">Prochain RDV</div><div class="rdv-title" data-role="title">Aucun rendez-vous</div><div class="rdv-meta" data-role="meta">⚙️ pour configurer</div></div><div class="rdv-pill" data-role="pill">--</div></div>'
         + '<div class="rdv-empty" data-role="list">Ajoute tes rendez-vous via ⚙️</div>';
       card.querySelector('[data-role="refresh"]').addEventListener('click', () => this.syncAppointmentsInstance(inst));
       card.querySelector('[data-role="cfg"]').addEventListener('click', () => this.openRdvModal(id));
+      this.bindCommonCardButtons(card, id, 'Rendez-vous');
     }
   }
 
@@ -390,6 +526,7 @@ export class DashboardServices {
     if (!page || !Array.isArray(page.items)) return;
     this.tickClocksAndTrash();
     page.items.forEach((inst) => {
+      this.applyVisualStyleToCard(inst.id);
       if (inst.type === 'clock') this.applyClockStyleToCard(inst.id);
       else if (inst.type === 'today' || inst.type === 'forecast' || inst.type === 'banner') this.fetchWeatherForInstance(inst);
       else if (inst.type === 'airquality') this.fetchAirForInstance(inst);
@@ -425,7 +562,7 @@ export class DashboardServices {
     }
   }
 
-  /* ==================== HORLOGES (NUMÉRIQUE AVEC TAILLE DE POLICE + MÉCANIQUE) & POUBELLES ==================== */
+  /* ==================== HORLOGES & POUBELLES ==================== */
   applyClockStyleToCard(instId) {
     const card = this.getCardEl(instId);
     if (!card) return;
@@ -433,7 +570,7 @@ export class DashboardServices {
     card.setAttribute('data-clock-mode', cfg.mode);
     card.style.setProperty('--clock-scale', String(cfg.scale / 100));
     const shortTz = (cfg.tz.split('/')[1] || cfg.tz).replace('_', ' ');
-    card.querySelector('[data-role="title"]').textContent = cfg.title;
+    this.updateCardHeaderTitle(instId, cfg.title);
     card.querySelector('[data-role="tz-badge"]').textContent = shortTz;
     card.querySelector('[data-role="tz-sub"]').textContent = cfg.tz;
   }
@@ -542,7 +679,6 @@ export class DashboardServices {
     const now = new Date();
     const isDaylight = now.getHours() >= 7 && now.getHours() < 19;
 
-    // Toutes les horloges numériques visibles
     this.getActiveItemsOfType('clock').forEach((inst) => {
       const card = this.getCardEl(inst.id);
       if (!card) return;
@@ -557,7 +693,6 @@ export class DashboardServices {
       card.querySelector('[data-role="date"]').textContent = (g('weekday') + ' ' + g('day') + ' ' + g('month')).trim();
     });
 
-    // Toutes les horloges mécaniques visibles
     this.getActiveItemsOfType('analog_clock').forEach((inst) => {
       const card = this.getCardEl(inst.id);
       if (!card) return;
@@ -571,12 +706,11 @@ export class DashboardServices {
       card.querySelector('[data-role="m-hand"]').style.transform = 'rotate(' + ((am + as / 60) * 6).toFixed(1) + 'deg)';
       card.querySelector('[data-role="s-hand"]').style.transform = 'rotate(' + (as * 6).toFixed(1) + 'deg)';
       const shortTz = (cfg.tz.split('/')[1] || cfg.tz).replace('_', ' ');
-      card.querySelector('[data-role="title"]').textContent = cfg.title;
+      this.updateCardHeaderTitle(inst.id, cfg.title);
       card.querySelector('[data-role="tz-badge"]').textContent = shortTz;
       card.querySelector('[data-role="sub"]').textContent = String(aG('hour')).padStart(2, '0') + ':' + String(am).padStart(2, '0') + ' • ' + shortTz;
     });
 
-    // Tous les widgets poubelles visibles
     this.getActiveItemsOfType('trash').forEach((inst) => {
       const card = this.getCardEl(inst.id);
       if (!card) return;
@@ -597,7 +731,6 @@ export class DashboardServices {
       card.querySelector('[data-role="b-zone"]').className = 'trash-zone trash-zone-black' + (bPass.daysUntil <= 1 ? ' trash-zone-urgent' : '');
     });
 
-    // Fond jour/nuit des volets
     this.getActiveItemsOfType('shutter').forEach((inst) => {
       const card = this.getCardEl(inst.id);
       if (!card) return;
@@ -632,7 +765,7 @@ export class DashboardServices {
     if (!query) return;
     statusEl.textContent = 'Recherche de la ville...';
     try {
-      const geoRes = await this.fetchWithTimeout('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) + '&count=1&language=fr&format=json', 6000);
+      const geoRes = await this.fetchWithTimeout('[https://geocoding-api.open-meteo.com/v1/search?name=](https://geocoding-api.open-meteo.com/v1/search?name=)' + encodeURIComponent(query) + '&count=1&language=fr&format=json', 6000);
       const geoData = await geoRes.json();
       const first = geoData && Array.isArray(geoData.results) ? pick(geoData.results, 0) : null;
       if (!first) { statusEl.textContent = 'Ville introuvable.'; return; }
@@ -658,9 +791,9 @@ export class DashboardServices {
     const loc = this.getInstanceCfg(inst.id, inst.type);
 
     if (inst.type === 'today') {
-      card.querySelector('[data-role="city-title"]').textContent = 'Météo • ' + loc.name;
+      this.updateCardHeaderTitle(inst.id, 'Météo • ' + loc.name);
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
+        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
           + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m'
           + '&minutely_15=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=4';
@@ -699,9 +832,9 @@ export class DashboardServices {
     }
 
     if (inst.type === 'forecast') {
-      card.querySelector('[data-role="city-title"]').textContent = 'Prévisions 4j • ' + loc.name;
+      this.updateCardHeaderTitle(inst.id, 'Prévisions 4j • ' + loc.name);
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
+        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
           + '&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=6';
         const data = await (await this.fetchWithTimeout(url, 8000)).json();
@@ -730,9 +863,9 @@ export class DashboardServices {
     }
 
     if (inst.type === 'banner') {
-      card.querySelector('[data-role="city-title"]').textContent = 'Horaires & vent • ' + loc.name;
+      this.updateCardHeaderTitle(inst.id, 'Horaires & vent • ' + loc.name);
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon
+        const url = '[https://api.open-meteo.com/v1/forecast?latitude=](https://api.open-meteo.com/v1/forecast?latitude=)' + loc.lat + '&longitude=' + loc.lon
           + '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m'
           + '&timezone=' + encodeURIComponent(loc.tz) + '&forecast_days=2';
         const data = await (await this.fetchWithTimeout(url, 8000)).json();
@@ -778,9 +911,9 @@ export class DashboardServices {
     const card = this.getCardEl(inst.id);
     if (!card) return;
     const loc = this.getInstanceCfg(inst.id, 'airquality');
-    card.querySelector('[data-role="city-title"]').textContent = 'Air • ' + loc.name;
+    this.updateCardHeaderTitle(inst.id, 'Air • ' + loc.name);
     try {
-      const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + loc.lat + '&longitude=' + loc.lon
+      const url = '[https://air-quality-api.open-meteo.com/v1/air-quality?latitude=](https://air-quality-api.open-meteo.com/v1/air-quality?latitude=)' + loc.lat + '&longitude=' + loc.lon
         + '&current=european_aqi,grass_pollen,birch_pollen,alder_pollen,ragweed_pollen&timezone=' + encodeURIComponent(loc.tz);
       const c = (await (await this.fetchWithTimeout(url, 8000)).json()).current;
       const aqi = Math.round(c.european_aqi || 0);
@@ -823,7 +956,7 @@ export class DashboardServices {
     const card = this.getCardEl(instId);
     if (!card) return;
     const info = this.getStockSymbolAndName(instId);
-    card.querySelector('[data-role="title"]').textContent = info.name + ' • ' + info.symbol.split(':').pop();
+    this.updateCardHeaderTitle(instId, info.name + ' • ' + info.symbol.split(':').pop());
     const container = card.querySelector('[data-role="tv"]');
     container.innerHTML = '';
 
@@ -834,7 +967,7 @@ export class DashboardServices {
 
     const script = document.createElement('script');
     script.type = 'text/javascript';
-    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+    script.src = '[https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js](https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js)';
     script.async = true;
     script.textContent = JSON.stringify({
       symbol: info.symbol, width: '100%', height: '100%', locale: 'fr',
@@ -969,7 +1102,7 @@ export class DashboardServices {
         cfg.openPct = Math.round(st.pct);
         this.setInstanceCfg(instId, cfg);
         if (data.state === 'opening' && st.move !== 1) this.setShutterDirection(instId, 1);
-        else if (data.state === 'closing' && st.move !== -1) this.setShutterDirection(instId, -1);
+        else if (data.state === 'closing' && st.move !== -1) this.setShutterDirection(-1);
         else if (data.state !== 'opening' && data.state !== 'closing') {
           if (st.move !== 0) this.setShutterDirection(instId, 0);
           else this.updateShutterCardUI(instId);
@@ -985,7 +1118,7 @@ export class DashboardServices {
   async controlShelly(instId, action) {
     if (action === 'Open') this.setShutterDirection(instId, 1);
     else if (action === 'Close') this.setShutterDirection(instId, -1);
-    else this.setShutterDirection(instId, 0);
+    else this.setShutterDirection(0);
 
     const cfg = this.getInstanceCfg(instId, 'shutter');
     if (!cfg.ip) { this.configureShelly(instId); return; }
@@ -1008,9 +1141,9 @@ export class DashboardServices {
     if (forceNetwork || !this.btcCache) {
       try {
         const [tEurRes, tUsdRes, kRes] = await Promise.all([
-          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR', 6000),
-          this.fetchWithTimeout('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 6000),
-          this.fetchWithTimeout('https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42', 6000)
+          this.fetchWithTimeout('[https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR](https://api.binance.com/api/v3/ticker/24hr?symbol=BTCEUR)', 6000),
+          this.fetchWithTimeout('[https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT](https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT)', 6000),
+          this.fetchWithTimeout('[https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42](https://api.binance.com/api/v3/klines?symbol=BTCEUR&interval=4h&limit=42)', 6000)
         ]);
         this.btcCache = {
           tEur: await tEurRes.json(),
