@@ -1,6 +1,21 @@
 const TABS = ['home', 'meteo', 'prev', 'domo', 'fin'];
 const STABLE_LAYOUT_KEY = 'mi10_boards_state';
 
+export const WIDGET_CATALOG = [
+  { type: 'clock',        name: 'Horloge Numérique',       tab: 'home',  span: 6,  rspan: 4, extraClass: 'card-clock' },
+  { type: 'analog_clock', name: 'Horloge Mécanique',       tab: 'home',  span: 8,  rspan: 4, extraClass: 'card-analog-clock' },
+  { type: 'trash',        name: 'Poubelles (2 bacs)',      tab: 'home',  span: 6,  rspan: 3, extraClass: 'card-trash-widget' },
+  { type: 'today',        name: 'Météo & Pluie 1h',        tab: 'meteo', span: 16, rspan: 4, extraClass: 'card-today sky-weather-card' },
+  { type: 'forecast',     name: 'Prévisions 4j',           tab: 'meteo', span: 16, rspan: 4, extraClass: 'card-forecast-wide' },
+  { type: 'airquality',   name: 'Qualité de l\'Air',       tab: 'meteo', span: 10, rspan: 4, extraClass: 'card-air-widget' },
+  { type: 'banner',       name: 'Bandeau Horaire & Vent',  tab: 'meteo', span: 42, rspan: 3, extraClass: 'card-mid-banner' },
+  { type: 'shutter',      name: 'Volet Shelly',            tab: 'domo',  span: 9,  rspan: 5, extraClass: 'card-shutter' },
+  { type: 'stock',        name: 'Action Boursière',        tab: 'fin',   span: 12, rspan: 5, extraClass: 'card-ai' },
+  { type: 'bitcoin',      name: 'Bitcoin',                 tab: 'fin',   span: 12, rspan: 5, extraClass: 'card-btc' },
+  { type: 'birthdays',    name: 'Anniversaires',           tab: 'prev',  span: 15, rspan: 5, extraClass: 'card-bday' },
+  { type: 'appointments', name: 'Rendez-vous',             tab: 'prev',  span: 12, rspan: 5, extraClass: 'card-rdv' }
+];
+
 function pick(arr, idx) {
   return arr ? Reflect.get(arr, idx) : undefined;
 }
@@ -20,12 +35,21 @@ export class LayoutManager {
     this.ghost = document.getElementById(opts.ghostId);
     this.pagesBar = document.getElementById(opts.pagesBarId);
     this.editBtn = document.getElementById(opts.editBtnId);
+    this.catalog = opts.catalog || WIDGET_CATALOG;
+    this.onBuildWidgetBody = opts.onBuildWidgetBody || function() {};
+    this.onAfterPageRender = opts.onAfterPageRender || function() {};
+    this.onInstanceRemoved = opts.onInstanceRemoved || function() {};
     this.storageKey = STABLE_LAYOUT_KEY;
     this.isEditMode = false;
     this.state = {
+      schemaVersion: 2,
       activePageId: 'page_1',
       pages: this.createDefaultPages()
     };
+  }
+
+  getCatalogEntry(type) {
+    return this.catalog.find((c) => c.type === type) || pick(this.catalog, 0);
   }
 
   createDefaultPages() {
@@ -35,37 +59,63 @@ export class LayoutManager {
         title: 'Accueil',
         cols: 48,
         rows: 12,
-        widgets: {
-          clock:      { col: 1,  span: 6,  row: 1, rspan: 4 },
-          trash:      { col: 1,  span: 6,  row: 5, rspan: 3 },
-          today:      { col: 7,  span: 16, row: 1, rspan: 4 },
-          forecast:   { col: 23, span: 16, row: 1, rspan: 4 },
-          airquality: { col: 39, span: 10, row: 1, rspan: 4 },
-          banner:     { col: 7,  span: 42, row: 5, rspan: 3 },
-          shutter:    { col: 1,  span: 9,  row: 8, rspan: 5 },
-          stock:      { col: 10, span: 12, row: 8, rspan: 5 },
-          bitcoin:    { col: 22, span: 12, row: 8, rspan: 5 },
-          birthdays:  { col: 34, span: 15, row: 8, rspan: 5 }
-        }
+        items: [
+          { id: 'clock',      type: 'clock',      col: 1,  span: 6,  row: 1, rspan: 4 },
+          { id: 'trash',      type: 'trash',      col: 1,  span: 6,  row: 5, rspan: 3 },
+          { id: 'today',      type: 'today',      col: 7,  span: 16, row: 1, rspan: 4 },
+          { id: 'forecast',   type: 'forecast',   col: 23, span: 16, row: 1, rspan: 4 },
+          { id: 'airquality', type: 'airquality', col: 39, span: 10, row: 1, rspan: 4 },
+          { id: 'banner',     type: 'banner',     col: 7,  span: 42, row: 5, rspan: 3 },
+          { id: 'shutter',    type: 'shutter',    col: 1,  span: 9,  row: 8, rspan: 5 },
+          { id: 'stock',      type: 'stock',      col: 10, span: 12, row: 8, rspan: 5 },
+          { id: 'bitcoin',    type: 'bitcoin',    col: 22, span: 12, row: 8, rspan: 5 },
+          { id: 'birthdays',  type: 'birthdays',  col: 34, span: 15, row: 8, rspan: 5 }
+        ]
       },
       {
         id: 'page_2',
         title: 'Météo & Air',
         cols: 48,
         rows: 12,
-        widgets: {
-          today:      { col: 1,  span: 18, row: 1, rspan: 6 },
-          forecast:   { col: 19, span: 20, row: 1, rspan: 6 },
-          airquality: { col: 39, span: 10, row: 1, rspan: 6 },
-          banner:     { col: 1,  span: 48, row: 7, rspan: 6 }
-        }
+        items: [
+          { id: 'today_p2',      type: 'today',      col: 1,  span: 18, row: 1, rspan: 6 },
+          { id: 'forecast_p2',   type: 'forecast',   col: 19, span: 20, row: 1, rspan: 6 },
+          { id: 'airquality_p2', type: 'airquality', col: 39, span: 10, row: 1, rspan: 6 },
+          { id: 'banner_p2',     type: 'banner',     col: 1,  span: 48, row: 7, rspan: 6 }
+        ]
       }
     ];
   }
 
-  migrateLegacyBoardState() {
-    if (localStorage.getItem(this.storageKey)) return;
-    const legacyKeys = [
+  convertWidgetsMapToItemsArray(pageObj) {
+    if (Array.isArray(pageObj.items)) return pageObj;
+    const items = [];
+    const wMap = pageObj.widgets || {};
+    Object.keys(wMap).forEach((k) => {
+      const pos = Reflect.get(wMap, k);
+      if (!pos) return;
+      const normalizedType = k === 'airliquide' ? 'stock' : k;
+      items.push({
+        id: normalizedType,
+        type: normalizedType,
+        col: Number(pos.col) || 1,
+        span: Number(pos.span) || 12,
+        row: Number(pos.row) || 1,
+        rspan: Number(pos.rspan) || 4
+      });
+    });
+    return {
+      id: pageObj.id || ('page_' + Date.now()),
+      title: pageObj.title || 'Page',
+      cols: Number(pageObj.cols) || 48,
+      rows: Number(pageObj.rows) || 12,
+      items: items
+    };
+  }
+
+  loadState() {
+    const candidateKeys = [
+      this.storageKey,
       'mi10_multi_boards_v6',
       'mi10_multi_boards_v5',
       'mi10_multi_boards_v4',
@@ -73,24 +123,30 @@ export class LayoutManager {
       'mi10_multi_boards_v2',
       'mi10_multi_boards_v1'
     ];
-    for (let i = 0; i < legacyKeys.length; i++) {
-      const raw = localStorage.getItem(pick(legacyKeys, i));
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.pages)) {
-            parsed.pages.forEach((p) => {
-              if (p.widgets && p.widgets.airliquide && !p.widgets.stock) {
-                p.widgets.stock = p.widgets.airliquide;
-                delete p.widgets.airliquide;
-              }
-            });
-            localStorage.setItem(this.storageKey, JSON.stringify(parsed));
-            break;
+    for (let i = 0; i < candidateKeys.length; i++) {
+      const raw = localStorage.getItem(pick(candidateKeys, i));
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+          const convertedPages = parsed.pages.map((p) => this.convertWidgetsMapToItemsArray(p));
+          this.state = {
+            schemaVersion: 2,
+            activePageId: parsed.activePageId || pick(convertedPages, 0).id,
+            pages: convertedPages
+          };
+          if (!this.state.pages.some((p) => p.id === this.state.activePageId)) {
+            this.state.activePageId = pick(this.state.pages, 0).id;
           }
-        } catch (e) {}
-      }
+          this.saveState();
+          return;
+        }
+      } catch (e) {}
     }
+  }
+
+  saveState() {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.state));
   }
 
   init() {
@@ -103,96 +159,79 @@ export class LayoutManager {
     window.addEventListener('resize', () => this.applyPortraitFiltering());
   }
 
-  loadState() {
-    this.migrateLegacyBoardState();
-    try {
-      const parsed = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
-      if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-        this.state = parsed;
-        if (!this.state.pages.some((p) => p.id === this.state.activePageId)) {
-          this.state.activePageId = pick(this.state.pages, 0).id;
-        }
-      }
-    } catch (e) {}
-  }
-
-  saveState() {
-    localStorage.setItem(this.storageKey, JSON.stringify(this.state));
-  }
-
   getActivePage() {
     return this.state.pages.find((p) => p.id === this.state.activePageId) || pick(this.state.pages, 0);
   }
 
-  canPlaceWidget(page, targetWidgetId, cand) {
-    if (!page || !page.widgets) return true;
-    const keys = Object.keys(page.widgets);
-    for (let i = 0; i < keys.length; i++) {
-      const k = pick(keys, i);
-      if (!k || k === targetWidgetId) continue;
-      const other = Reflect.get(page.widgets, k);
-      if (other && rectsOverlap(cand, other)) return false;
+  canPlaceItem(page, ignoreInstId, cand) {
+    if (!page || !Array.isArray(page.items)) return true;
+    for (let i = 0; i < page.items.length; i++) {
+      const other = pick(page.items, i);
+      if (!other || other.id === ignoreInstId) continue;
+      if (rectsOverlap(cand, other)) return false;
     }
     return true;
   }
 
-  findOrExpandSpotForWidget(page, desiredSpan, desiredRspan) {
+  findOrExpandSpot(page, desiredSpan, desiredRspan) {
     const cols = Math.max(24, Math.min(96, Number(page.cols) || 48));
-    let rows = Math.max(6, Math.min(36, Number(page.rows) || 12));
+    let rows = Math.max(6, Math.min(48, Number(page.rows) || 12));
     const span = Math.max(4, Math.min(cols, desiredSpan || 12));
     const rspan = Math.max(2, Math.min(rows, desiredRspan || 4));
 
     for (let r = 1; r <= rows + 1 - rspan; r++) {
       for (let c = 1; c <= cols + 1 - span; c += 2) {
         const cand = { col: c, span: span, row: r, rspan: rspan };
-        if (this.canPlaceWidget(page, null, cand)) return cand;
+        if (this.canPlaceItem(page, null, cand)) return cand;
       }
     }
 
     const oldRows = rows;
-    rows = Math.min(36, rows + rspan);
+    rows = Math.min(48, rows + rspan);
     page.rows = rows;
     return { col: 1, span: span, row: Math.max(1, Math.min(rows + 1 - rspan, oldRows + 1)), rspan: rspan };
   }
 
-  applyPlacementToCard(card, cfg, pageCols, pageRows) {
-    if (!card || !cfg) return;
+  applyPlacementToCard(card, item, pageCols, pageRows) {
     const cols = Math.max(24, Math.min(96, Number(pageCols) || 48));
-    const rows = Math.max(6, Math.min(36, Number(pageRows) || 12));
-    const col = Math.max(1, Math.min(cols, Number(cfg.col) || 1));
-    const span = Math.max(4, Math.min(cols + 1 - col, Number(cfg.span) || 12));
-    const row = Math.max(1, Math.min(rows, Number(cfg.row) || 1));
-    const rspan = Math.max(2, Math.min(rows + 1 - row, Number(cfg.rspan) || 3));
+    const rows = Math.max(6, Math.min(48, Number(pageRows) || 12));
+    const col = Math.max(1, Math.min(cols, Number(item.col) || 1));
+    const span = Math.max(4, Math.min(cols + 1 - col, Number(item.span) || 12));
+    const row = Math.max(1, Math.min(rows, Number(item.row) || 1));
+    const rspan = Math.max(2, Math.min(rows + 1 - row, Number(item.rspan) || 3));
 
-    cfg.col = col; cfg.span = span; cfg.row = row; cfg.rspan = rspan;
+    item.col = col; item.span = span; item.row = row; item.rspan = rspan;
     card.dataset.col = String(col); card.dataset.span = String(span);
     card.dataset.row = String(row); card.dataset.rspan = String(rspan);
     card.style.gridColumn = col + ' / span ' + span;
     card.style.gridRow = row + ' / span ' + rspan;
   }
 
-  applyPortraitFiltering() {
-    const isLandscapeGrid = window.innerWidth >= 560 && window.innerWidth > window.innerHeight;
-    const curTab = this.shell.getAttribute('data-tab') || 'home';
-    const page = this.getActivePage();
+  createCardElement(inst) {
+    const meta = this.getCatalogEntry(inst.type);
+    const card = document.createElement('div');
+    card.className = 'card ' + (meta.extraClass || '');
+    card.dataset.instanceId = inst.id;
+    card.dataset.widgetType = inst.type;
+    card.dataset.tabCategory = meta.tab || 'home';
+    if (inst.type === 'stock') card.style.padding = '5px';
 
-    document.querySelectorAll('.card[data-widget-id]').forEach((card) => {
-      const wId = card.dataset.widgetId;
-      const onPage = Boolean(page && page.widgets && Reflect.get(page.widgets, wId));
-      if (!onPage) {
-        card.classList.remove('page-visible');
-        return;
-      }
-      if (isLandscapeGrid || curTab === 'home') {
-        card.classList.add('page-visible');
-      } else {
-        const matchesTab = card.dataset.groupM === curTab
-          || card.dataset.groupD === curTab
-          || card.dataset.groupF === curTab;
-        card.classList.toggle('page-visible', matchesTab);
-      }
+    this.onBuildWidgetBody(card, inst);
+
+    ['left', 'right', 'bottom', 'corner'].forEach((edge) => {
+      const h = document.createElement('span');
+      h.className = 'rz-handle rz-' + edge;
+      h.dataset.rz = edge;
+      if (edge === 'corner') h.textContent = '⤡';
+      card.appendChild(h);
     });
-    this.grid.style.overflowY = isLandscapeGrid ? '' : 'auto';
+
+    const remBtn = card.querySelector('[data-remove-instance]');
+    if (remBtn) {
+      remBtn.addEventListener('click', () => this.removeInstance(inst.id));
+    }
+
+    return card;
   }
 
   renderPagesBar() {
@@ -209,30 +248,59 @@ export class LayoutManager {
   renderActivePage() {
     const page = this.getActivePage();
     if (!page) return;
+    if (!Array.isArray(page.items)) page.items = [];
+
     const cols = Math.max(24, Math.min(96, Number(page.cols) || 48));
-    const rows = Math.max(6, Math.min(36, Number(page.rows) || 12));
+    const rows = Math.max(6, Math.min(48, Number(page.rows) || 12));
     this.grid.style.setProperty('--page-cols', String(cols));
     this.grid.style.setProperty('--page-rows', String(rows));
 
-    document.querySelectorAll('.card[data-widget-id]').forEach((card) => {
-      const wId = card.dataset.widgetId;
-      const cfg = page.widgets ? Reflect.get(page.widgets, wId) : null;
-      if (cfg) this.applyPlacementToCard(card, cfg, cols, rows);
+    // Nettoie les anciennes cartes DOM en conservant #ghostPreview
+    Array.from(this.grid.querySelectorAll('.card[data-instance-id]')).forEach((el) => el.remove());
+
+    page.items.forEach((inst) => {
+      const card = this.createCardElement(inst);
+      this.applyPlacementToCard(card, inst, cols, rows);
+      this.grid.appendChild(card);
     });
 
     this.applyPortraitFiltering();
     this.renderPagesBar();
     this.saveState();
+    this.onAfterPageRender(page);
   }
 
-  selectPage(pageId) { this.state.activePageId = pageId; this.renderActivePage(); }
+  applyPortraitFiltering() {
+    const isLandscapeGrid = window.innerWidth >= 560 && window.innerWidth > window.innerHeight;
+    const curTab = this.shell.getAttribute('data-tab') || 'home';
+
+    this.grid.querySelectorAll('.card[data-instance-id]').forEach((card) => {
+      if (isLandscapeGrid || curTab === 'home') {
+        card.classList.add('page-visible');
+      } else {
+        card.classList.toggle('page-visible', card.dataset.tabCategory === curTab);
+      }
+    });
+  }
+
+  selectPage(pageId) {
+    this.state.activePageId = pageId;
+    this.renderActivePage();
+  }
 
   createNewPage() {
     const idx = this.state.pages.length + 1;
     const newId = 'page_' + Date.now();
+    const suffix = '_' + Date.now().toString(36);
     this.state.pages.push({
-      id: newId, title: 'Page ' + idx, cols: 48, rows: 12,
-      widgets: { clock: { col: 1, span: 10, row: 1, rspan: 6 }, today: { col: 11, span: 38, row: 1, rspan: 12 } }
+      id: newId,
+      title: 'Page ' + idx,
+      cols: 48,
+      rows: 12,
+      items: [
+        { id: 'clock' + suffix, type: 'clock', col: 1, span: 10, row: 1, rspan: 6 },
+        { id: 'today' + suffix, type: 'today', col: 11, span: 38, row: 1, rspan: 12 }
+      ]
     });
     this.state.activePageId = newId;
     this.renderActivePage();
@@ -256,14 +324,16 @@ export class LayoutManager {
     document.getElementById('pageSettingsModal').style.display = 'flex';
   }
 
-  closePageSettingsModal() { document.getElementById('pageSettingsModal').style.display = 'none'; }
+  closePageSettingsModal() {
+    document.getElementById('pageSettingsModal').style.display = 'none';
+  }
 
   savePageSettings() {
     const page = this.getActivePage();
     if (!page) return;
     page.title = document.getElementById('cfgPageTitle').value.trim() || 'Page';
     page.cols = Math.max(24, Math.min(96, Number(document.getElementById('cfgPageCols').value) || 48));
-    page.rows = Math.max(6, Math.min(36, Number(document.getElementById('cfgPageRows').value) || 12));
+    page.rows = Math.max(6, Math.min(48, Number(document.getElementById('cfgPageRows').value) || 12));
     this.closePageSettingsModal();
     this.renderActivePage();
   }
@@ -272,39 +342,63 @@ export class LayoutManager {
     const page = this.getActivePage();
     if (!page) return;
     document.getElementById('stockPageName').textContent = page.title;
-    const cards = Array.from(document.querySelectorAll('.card[data-widget-id]'));
-    document.getElementById('stockList').innerHTML = cards.map((card) => {
-      const wId = card.dataset.widgetId;
-      const wName = card.dataset.widgetName || wId;
-      const active = Boolean(page.widgets && Reflect.get(page.widgets, wId));
-      return '<div class="stock-item"><strong>' + wName + '</strong>'
-        + '<button class="stock-toggle ' + (active ? 'on' : '') + '" data-stock-toggle="' + wId + '">'
-        + (active ? '✓ Sur la page' : '+ Ajouter') + '</button></div>';
+    document.getElementById('stockList').innerHTML = this.catalog.map((entry) => {
+      const count = (page.items || []).filter((it) => it.type === entry.type).length;
+      return '<div class="stock-item">'
+        + '<div class="stock-item-meta"><strong>' + entry.name + '</strong>'
+        + (count > 0 ? '<span class="stock-count-badge">×' + count + '</span>' : '')
+        + '</div>'
+        + '<div class="stock-item-meta">'
+        + (count > 0 ? '<button class="stock-btn stock-btn-rem" data-stock-rem-last="' + entry.type + '" title="Retirer le dernier exemplaire">−1</button>' : '')
+        + '<button class="stock-btn stock-btn-add" data-stock-add="' + entry.type + '">+ Ajouter</button>'
+        + '</div></div>';
     }).join('');
     document.getElementById('stockModal').style.display = 'flex';
   }
 
-  closeStockModal() { document.getElementById('stockModal').style.display = 'none'; }
+  closeStockModal() {
+    document.getElementById('stockModal').style.display = 'none';
+  }
 
-  toggleWidgetInActivePage(wId) {
+  addWidgetInstance(type) {
     const page = this.getActivePage();
     if (!page) return;
-    if (!page.widgets) page.widgets = {};
-    if (Reflect.get(page.widgets, wId)) {
-      Reflect.deleteProperty(page.widgets, wId);
-    } else {
-      const span = wId === 'banner' ? 48 : (wId === 'forecast' ? 18 : 12);
-      const rspan = wId === 'banner' ? 3 : 4;
-      Reflect.set(page.widgets, wId, this.findOrExpandSpotForWidget(page, span, rspan));
+    if (!Array.isArray(page.items)) page.items = [];
+    const meta = this.getCatalogEntry(type);
+    const spot = this.findOrExpandSpot(page, meta.span, meta.rspan);
+    const newInstId = type + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000);
+    page.items.push({
+      id: newInstId,
+      type: type,
+      col: spot.col,
+      span: spot.span,
+      row: spot.row,
+      rspan: spot.rspan
+    });
+    this.renderActivePage();
+    this.openStockModal();
+  }
+
+  removeLastInstanceOfType(type) {
+    const page = this.getActivePage();
+    if (!page || !Array.isArray(page.items)) return;
+    for (let i = page.items.length - 1; i >= 0; i--) {
+      const it = pick(page.items, i);
+      if (it && it.type === type) {
+        page.items.splice(i, 1);
+        this.onInstanceRemoved(it.id);
+        break;
+      }
     }
     this.renderActivePage();
     this.openStockModal();
   }
 
-  removeWidgetFromPage(wId) {
+  removeInstance(instId) {
     const page = this.getActivePage();
-    if (!page || !page.widgets) return;
-    Reflect.deleteProperty(page.widgets, wId);
+    if (!page || !Array.isArray(page.items)) return;
+    page.items = page.items.filter((it) => it.id !== instId);
+    this.onInstanceRemoved(instId);
     this.renderActivePage();
   }
 
@@ -313,8 +407,9 @@ export class LayoutManager {
     if (!page) return;
     const defaults = this.createDefaultPages();
     const matched = defaults.find((d) => d.id === page.id) || pick(defaults, 0);
-    page.cols = matched.cols; page.rows = matched.rows;
-    page.widgets = JSON.parse(JSON.stringify(matched.widgets));
+    page.cols = matched.cols;
+    page.rows = matched.rows;
+    page.items = JSON.parse(JSON.stringify(matched.items));
     this.renderActivePage();
   }
 
@@ -352,7 +447,7 @@ export class LayoutManager {
       if (!this.isEditMode) return;
       const rzHandle = e.target.closest('.rz-handle');
       if (rzHandle) {
-        const card = rzHandle.closest('.card[data-widget-id]');
+        const card = rzHandle.closest('.card[data-instance-id]');
         if (!card) return;
         e.preventDefault(); e.stopPropagation();
         activeResizeCard = card; resizeEdge = rzHandle.dataset.rz || 'corner';
@@ -364,7 +459,7 @@ export class LayoutManager {
       }
       const dragHandle = e.target.closest('.drag-handle');
       if (dragHandle) {
-        const card = dragHandle.closest('.card[data-widget-id]');
+        const card = dragHandle.closest('.card[data-instance-id]');
         if (!card) return;
         e.preventDefault(); e.stopPropagation();
         activeDragCard = card;
@@ -380,13 +475,16 @@ export class LayoutManager {
     window.addEventListener('pointermove', (e) => {
       const page = this.getActivePage();
       const pageCols = Math.max(24, Math.min(96, Number(page && page.cols) || 48));
-      const pageRows = Math.max(6, Math.min(36, Number(page && page.rows) || 12));
+      const pageRows = Math.max(6, Math.min(48, Number(page && page.rows) || 12));
       const rect = this.grid.getBoundingClientRect();
       const colWidth = Math.max(4, rect.width / pageCols);
       const rowHeight = Math.max(8, rect.height / pageRows);
 
       if (activeResizeCard) {
-        const wId = activeResizeCard.dataset.widgetId;
+        const instId = activeResizeCard.dataset.instanceId;
+        const itemObj = (page.items || []).find((it) => it.id === instId);
+        if (!itemObj) return;
+
         const deltaCols = Math.round((e.clientX - resizeStartX) / colWidth);
         const deltaRows = Math.round((e.clientY - resizeStartY) / rowHeight);
         let nextCol = startCol, nextSpan = startSpan, nextRspan = startRspan;
@@ -396,16 +494,17 @@ export class LayoutManager {
           nextSpan = (startCol + startSpan) - proposedCol; nextCol = proposedCol;
         }
         if (resizeEdge === 'bottom' || resizeEdge === 'corner') nextRspan = Math.max(2, Math.min(pageRows + 1 - startRow, startRspan + deltaRows));
+
         const candidate = { col: nextCol, span: nextSpan, row: startRow, rspan: nextRspan };
-        if (this.canPlaceWidget(page, wId, candidate)) {
-          this.applyPlacementToCard(activeResizeCard, candidate, pageCols, pageRows);
-          if (page && page.widgets) Reflect.set(page.widgets, wId, candidate);
+        if (this.canPlaceItem(page, instId, candidate)) {
+          Object.assign(itemObj, candidate);
+          this.applyPlacementToCard(activeResizeCard, itemObj, pageCols, pageRows);
         }
         return;
       }
 
       if (activeDragCard) {
-        const wId = activeDragCard.dataset.widgetId;
+        const instId = activeDragCard.dataset.instanceId;
         const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
         const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
         const hoverCol = Math.floor(relX / colWidth) + 1;
@@ -415,23 +514,31 @@ export class LayoutManager {
         const centeredCol = Math.max(1, Math.min(pageCols + 1 - span, hoverCol - Math.floor(span / 2)));
         const centeredRow = Math.max(1, Math.min(pageRows + 1 - rspan, hoverRow - Math.floor(rspan / 2)));
         const candidate = { col: centeredCol, span, row: centeredRow, rspan };
-        const ok = this.canPlaceWidget(page, wId, candidate);
+        const ok = this.canPlaceItem(page, instId, candidate);
         pendingDragCfg = ok ? candidate : null;
         showGhost(candidate, ok);
       }
     });
 
     window.addEventListener('pointerup', () => {
-      if (activeResizeCard) { activeResizeCard.classList.remove('resizing'); activeResizeCard = null; this.saveState(); }
+      if (activeResizeCard) {
+        activeResizeCard.classList.remove('resizing');
+        activeResizeCard = null;
+        this.saveState();
+      }
       if (activeDragCard) {
         const page = this.getActivePage();
         const pageCols = Math.max(24, Math.min(96, Number(page && page.cols) || 48));
-        const pageRows = Math.max(6, Math.min(36, Number(page && page.rows) || 12));
+        const pageRows = Math.max(6, Math.min(48, Number(page && page.rows) || 12));
         activeDragCard.classList.remove('dragging');
-        if (pendingDragCfg && page && page.widgets) {
-          this.applyPlacementToCard(activeDragCard, pendingDragCfg, pageCols, pageRows);
-          Reflect.set(page.widgets, activeDragCard.dataset.widgetId, pendingDragCfg);
-          this.saveState();
+        if (pendingDragCfg && page && Array.isArray(page.items)) {
+          const instId = activeDragCard.dataset.instanceId;
+          const itemObj = page.items.find((it) => it.id === instId);
+          if (itemObj) {
+            Object.assign(itemObj, pendingDragCfg);
+            this.applyPlacementToCard(activeDragCard, itemObj, pageCols, pageRows);
+            this.saveState();
+          }
         }
         activeDragCard = null; pendingDragCfg = null;
         if (this.ghost) this.ghost.classList.remove('visible');
