@@ -12,7 +12,24 @@
   --red: #f87171;
   --pink: #f472b6;
   --violet: #a78bfa;
-  --app-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --app-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Sélection réduite de polices globales pour toute la page HTML */
+html[data-font="system"] {
+  --app-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+html[data-font="inter"] {
+  --app-font: "Inter", system-ui, -apple-system, sans-serif;
+}
+html[data-font="space"] {
+  --app-font: "Space Grotesk", system-ui, -apple-system, sans-serif;
+}
+html[data-font="mono"] {
+  --app-font: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+html[data-font="serif"] {
+  --app-font: "Merriweather", Georgia, serif;
 }
 
 * {
@@ -147,8 +164,8 @@ button, input, select, textarea {
 
 .card {
   position: relative;
-  background: var(--card-custom-bg, var(--card));
-  border: 1px solid var(--card-custom-border, var(--border));
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 15px;
   padding: 9px 10px;
   display: none;
@@ -161,17 +178,13 @@ button, input, select, textarea {
 }
 .card.page-visible { display: flex; }
 
-/* Si aucun thème perso n'est actif, la carte météo garde son dégradé bleu signature */
-.sky-weather-card:not(.has-custom-bg) {
-  background: linear-gradient(160deg, #1d568d 0%, #11355b 52%, #0e1420 100%);
-  border-color: rgba(56, 189, 248, 0.32);
+/* Si l'utilisateur personnalise l'arrière-plan d'une carte (y compris météo), son choix prime */
+.card.has-custom-bg {
+  background: var(--custom-card-bg) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
-
-/* Sous-blocs légèrement translucides lorsqu'un fond personnalisé est actif */
-.card.has-custom-bg .trash-zone,
+.card.has-custom-bg .card-soft,
 .card.has-custom-bg .mms-row,
-.card.has-custom-bg .air-main-row,
-.card.has-custom-bg .p-chip,
 .card.has-custom-bg .mid-slot,
 .card.has-custom-bg .shutter-stage-wrap,
 .card.has-custom-bg .spark-box,
@@ -179,12 +192,14 @@ button, input, select, textarea {
 .card.has-custom-bg .bday-row,
 .card.has-custom-bg .rdv-row,
 .card.has-custom-bg .bday-empty,
-.card.has-custom-bg .rdv-empty {
-  background: rgba(10, 12, 18, 0.48);
+.card.has-custom-bg .rdv-empty,
+.card.has-custom-bg .air-main-row,
+.card.has-custom-bg .p-chip {
+  background: rgba(8, 12, 20, 0.46);
 }
 
 .app-shell.edit-mode .card.page-visible {
-  border-color: rgba(56, 189, 248, 0.65);
+  border-color: rgba(56, 189, 248, 0.65) !important;
   box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
 }
 .card.dragging { z-index: 50; border-color: var(--yellow) !important; opacity: 0.9; }
@@ -197,6 +212,14 @@ button, input, select, textarea {
   color: var(--accent); font-size: 0.65rem; cursor: grab; touch-action: none; flex-shrink: 0;
 }
 .app-shell.edit-mode .drag-handle { display: inline-flex; }
+
+.style-widget-btn {
+  display: none; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 5px;
+  background: rgba(167, 139, 250, 0.2); border: 1px solid rgba(167, 139, 250, 0.55);
+  color: var(--violet); font-size: 0.6rem; cursor: pointer; flex-shrink: 0;
+}
+.app-shell.edit-mode .style-widget-btn { display: inline-flex; }
 
 .remove-widget-btn {
   display: none; align-items: center; justify-content: center;
@@ -244,12 +267,12 @@ button, input, select, textarea {
 .card-title-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 
 .cfg-btn {
-  background: rgba(22, 25, 36, 0.75); border: 1px solid var(--border); border-radius: 6px;
-  color: var(--muted); font-size: clamp(0.54rem, 1.25vw, 0.74rem); padding: 1px 4px; cursor: pointer; margin-left: 1px;
+  background: var(--card-soft); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--muted); font-size: clamp(0.56rem, 1.3vw, 0.76rem); padding: 1px 5px; cursor: pointer; margin-left: 2px;
 }
 .cfg-btn:active { transform: scale(0.93); }
 
-/* Horloge numérique */
+/* Horloge numérique + modes + taille de police ajustable (--clock-scale) */
 .card-clock {
   --clock-scale: 1;
 }
@@ -321,6 +344,7 @@ button, input, select, textarea {
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.76; } }
 
 /* Météo carte */
+.sky-weather-card { background: linear-gradient(160deg, #1d568d 0%, #11355b 52%, #0e1420 100%); border-color: rgba(56, 189, 248, 0.32); }
 .sky-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 4px; flex-shrink: 0; }
 .sky-sub-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sky-city-line { font-size: clamp(0.5rem, 1.2vw, 0.7rem); font-weight: 700; color: rgba(243, 244, 246, 0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -450,444 +474,39 @@ button, input, select, textarea {
 .rdv-ico { width: 20px; height: 20px; border-radius: 6px; background: rgba(167, 139, 250, 0.2); color: var(--violet); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; flex-shrink: 0; }
 .rdv-kicker { font-size: clamp(0.42rem, 0.95vw, 0.54rem); text-transform: uppercase; letter-spacing: 0.05em; color: var(--violet); font-weight: 700; }
 .rdv-title { font-size: clamp(0.58rem, 1.3vw, 0.78rem); font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rdv-meta { font-size: clamp(0.46rem, 1.05vw, 0.6rem); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow:Voici les 4 fichiers complets mis à jour pour ton dépôt GitHub Pages, intégrant les trois nouvelles options de personnalisation sans écraser tes réglages existants :
+.rdv-meta { font-size: clamp(0.46rem, 1.05vw, 0.6rem); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rdv-pill { padding: 1px 5px; border-radius: 999px; font-size: clamp(0.46rem, 1.05vw, 0.58rem); font-weight: 800; background: rgba(167, 139, 250, 0.22); color: var(--violet); flex-shrink: 0; }
+.rdv-today .rdv-pill { background: var(--accent); color: #091018; }
+.rdv-row-tag { font-size: clamp(0.46rem, 1vw, 0.56rem); font-weight: 700; padding: 1px 4px; border-radius: 4px; background: #0c0e14; color: var(--violet); flex-shrink: 0; }
 
-* **Arrière-plan personnalisable par widget (`🎨`)** : chaque carte dispose d'un bouton **`🎨`** (affiché en mode **`✏️ Modifier`**) permettant de choisir parmi une sélection de thèmes et dégradés (*Par défaut, Noir OLED, Ardoise, Bleu Océan, Émeraude, Ambre, Violet Cosmique, Rubis*) ou d'appliquer **n'importe quelle couleur personnalisée** avec un sélecteur de couleur.
-* **Titre personnalisable sur chaque carte (`🎨`)** : depuis cette même fenêtre d'apparence, tu peux saisir un **titre sur mesure** pour n'importe quel exemplaire de widget (ou laisser vide pour conserver le titre dynamique automatique comme `Météo • Cugnaux` ou `Air Liquide • AI`).
-* **Police globale sur l'ensemble de la page HTML (`⚙️ Page`)** : la modale des paramètres de page inclut un sélecteur parmi 5 polices lisibles et contrastées (*Système Moderne, Inter, Space Grotesk, JetBrains Mono, Merriweather*), chargées proprement via Google Fonts et sauvegardées dans `localStorage`.
+/* Grille responsive multi-écrans (smartphones & tablettes en paysage) */
+@media (orientation: landscape) and (min-width: 560px) {
+  .app-shell { padding: 4px max(7px, env(safe-area-inset-right)) 4px max(7px, env(safe-area-inset-left)); gap: 4px; }
+  .bottom-nav { display: none !important; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--page-cols, 48), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--page-rows, 12), minmax(0, 1fr));
+    gap: 3px;
+    overflow: hidden;
+  }
+  .app-shell.edit-mode .grid {
+    overflow-y: auto;
+  }
+  .card.page-visible { display: flex; padding: 4px 6px; border-radius: 10px; min-height: 0; }
+}
 
----
-
-### 1. `index.html`
-
-```html
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dashboard Multi-Écrans</title>
-<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-<link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Merriweather:wght@400;700;900&family=Space+Grotesk:wght@400;600;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Merriweather:wght@400;700;900&family=Space+Grotesk:wght@400;600;700&display=swap)" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-
-<div class="app-shell" id="appShell" data-tab="home">
-
-  <div class="top-toolbar" id="topToolbar">
-    <div class="pages-bar" id="pagesBar"></div>
-    <div class="toolbar-right">
-      <button class="tool-btn" id="btnOpenStock" title="Ajouter des exemplaires de widgets">+ Widgets</button>
-      <button class="tool-btn" id="btnOpenPageCfg" title="Titre, police globale et sections de grille">⚙️ Page</button>
-      <button class="tool-btn" id="btnNewPage" title="Créer une nouvelle page">+ Page</button>
-      <button class="tool-btn" id="btnEditLayout">✏️ Modifier</button>
-      <button class="tool-btn" id="btnFullscreen" title="Plein écran">⛶</button>
-      <button class="tool-btn" id="btnResetPage" title="Réinitialiser la page active">↺</button>
-    </div>
-  </div>
-
-  <!-- Grille dynamique : les instances de widgets sont générées ici -->
-  <div class="grid" id="appGrid">
-    <div class="ghost-preview" id="ghostPreview"></div>
-  </div>
-
-  <!-- Barre de navigation en mode portrait -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Tout</span></button>
-    <button class="nav-btn" data-target="meteo"><span class="ico">⛅</span><span>Météo</span></button>
-    <button class="nav-btn" data-target="prev"><span class="ico">🎂</span><span>Dates</span></button>
-    <button class="nav-btn" data-target="domo"><span class="ico">🪟</span><span>Volet</span></button>
-    <button class="nav-btn" data-target="fin"><span class="ico">📈</span><span>Bourse</span></button>
-  </nav>
-
-</div>
-
-<!-- MODALE APPARENCE & TITRE DE CARTE (ARRIÈRE-PLAN + TITRE SUR MESURE) -->
-<div class="modal-backdrop" id="cardStyleModal">
-  <div class="modal">
-    <h3>🎨 Apparence & titre de la carte</h3>
-
-    <label>Titre personnalisé de la carte (laisser vide pour le titre par défaut)</label>
-    <input id="cfgCardCustomTitle" placeholder="Ex : Salon, Météo Mer, Portefeuille PEA...">
-
-    <label>Thème d'arrière-plan</label>
-    <select id="cfgCardBgPreset">
-      <option value="default">Par défaut du widget</option>
-      <option value="oled">Noir pur OLED (#000000)</option>
-      <option value="slate">Ardoise profonde</option>
-      <option value="ocean">Bleu Océan (dégradé)</option>
-      <option value="emerald">Émeraude sombre (dégradé)</option>
-      <option value="amber">Ambre chaud (dégradé)</option>
-      <option value="violet">Violet cosmique (dégradé)</option>
-      <option value="ruby">Rubis nocturne (dégradé)</option>
-      <option value="custom">Couleur unie personnalisée...</option>
-    </select>
-
-    <div id="customColorRow" style="display:none;margin-top:8px">
-      <label>Couleur d'arrière-plan personnalisée</label>
-      <div style="display:flex;align-items:center;gap:10px">
-        <input type="color" id="cfgCardBgColor" value="#121826" style="width:56px;height:38px;padding:2px;cursor:pointer">
-        <span id="cfgCardBgHex" style="font-size:0.82rem;color:var(--muted)">#121826</span>
-      </div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveCardStyle">Appliquer</button>
-      <button class="btn" style="padding:9px 12px" id="btnResetCardStyle" title="Remettre par défaut">Par défaut</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseCardStyle">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE HORLOGE NUMÉRIQUE (TITRE + FUSEAU + MODES + TAILLE DE POLICE) -->
-<div class="modal-backdrop" id="clockModal">
-  <div class="modal">
-    <h3>🕒 Horloge numérique</h3>
-    <label>Sous-titre / Ville par défaut</label>
-    <input id="cfgClockTitle" placeholder="Cugnaux, New York, Bureau...">
-
-    <label>Fuseau horaire</label>
-    <select id="cfgClockTz">
-      <option value="Europe/Paris">Europe / Paris (France)</option>
-      <option value="UTC">UTC / Londres</option>
-      <option value="America/New_York">Amérique / New York</option>
-      <option value="America/Los_Angeles">Amérique / Los Angeles</option>
-      <option value="Asia/Tokyo">Asie / Tokyo</option>
-      <option value="Asia/Dubai">Asie / Dubaï</option>
-      <option value="Australia/Sydney">Australie / Sydney</option>
-    </select>
-
-    <label>Mode d'affichage</label>
-    <select id="cfgClockMode">
-      <option value="standard">Standard (heure, secondes, date)</option>
-      <option value="compact">Compact (heure & date uniquement)</option>
-      <option value="full">Complet (avec fuseau horaire affiché)</option>
-    </select>
-
-    <label>Taille de police : <strong id="clockScaleVal" style="color:var(--accent)">100%</strong></label>
-    <input type="range" id="cfgClockScale" min="50" max="200" step="5" value="100" style="padding:4px 0;accent-color:var(--accent)">
-
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveClockCfg">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseClockCfg">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE HORLOGE MÉCANIQUE -->
-<div class="modal-backdrop" id="analogModal">
-  <div class="modal">
-    <h3>🕰️ Horloge mécanique</h3>
-    <label>Titre par défaut</label>
-    <input id="cfgAnalogTitle" placeholder="Mécanique">
-
-    <label>Fuseau horaire</label>
-    <select id="cfgAnalogTz">
-      <option value="Europe/Paris">Europe / Paris (France)</option>
-      <option value="UTC">UTC / Londres</option>
-      <option value="America/New_York">Amérique / New York</option>
-      <option value="America/Los_Angeles">Amérique / Los Angeles</option>
-      <option value="Asia/Tokyo">Asie / Tokyo</option>
-      <option value="Asia/Dubai">Asie / Dubaï</option>
-      <option value="Australia/Sydney">Australie / Sydney</option>
-    </select>
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveAnalogCfg">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseAnalogCfg">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE VILLE MÉTÉO / AIR -->
-<div class="modal-backdrop" id="weatherCityModal">
-  <div class="modal">
-    <h3>🌍 Ville • <span id="weatherCityModalTarget">Météo</span></h3>
-    <label>Nom de ville (recherche automatique Open-Meteo)</label>
-    <input id="cfgWeatherCityInput" placeholder="Ex : Cugnaux, Toulouse, Lyon, Tokyo...">
-    <div class="status-msg" id="weatherCityStatus" style="margin-top:6px"></div>
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveWeatherCity">Appliquer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseWeatherCity">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE CHOIX ACTION BOURSIÈRE -->
-<div class="modal-backdrop" id="stockPickerModal">
-  <div class="modal">
-    <h3>📈 Choix de l'action</h3>
-    <label>Action dans la liste</label>
-    <select id="cfgStockPreset">
-      <option value="EURONEXT:AI|Air Liquide">Air Liquide (EURONEXT:AI)</option>
-      <option value="EURONEXT:MC|LVMH">LVMH (EURONEXT:MC)</option>
-      <option value="EURONEXT:TTE|TotalEnergies">TotalEnergies (EURONEXT:TTE)</option>
-      <option value="EURONEXT:RMS|Hermès">Hermès (EURONEXT:RMS)</option>
-      <option value="EURONEXT:SU|Schneider Electric">Schneider Electric (EURONEXT:SU)</option>
-      <option value="EURONEXT:SAN|Sanofi">Sanofi (EURONEXT:SAN)</option>
-      <option value="EURONEXT:AIR|Airbus">Airbus (EURONEXT:AIR)</option>
-      <option value="NASDAQ:AAPL|Apple">Apple (NASDAQ:AAPL)</option>
-      <option value="NASDAQ:MSFT|Microsoft">Microsoft (NASDAQ:MSFT)</option>
-      <option value="NASDAQ:NVDA|Nvidia">Nvidia (NASDAQ:NVDA)</option>
-      <option value="CUSTOM|Action perso">Symbole personnalisé...</option>
-    </select>
-    <label>Symbole personnalisé TradingView (si sélectionné)</label>
-    <input id="cfgStockCustomSymbol" placeholder="Ex : EURONEXT:BNP ou NYSE:ORCL">
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveStockPick">Appliquer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseStockPick">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE POUBELLES -->
-<div class="modal-backdrop" id="trashModal">
-  <div class="modal">
-    <h3>🗑️ Jour & fréquence des poubelles</h3>
-    <p style="font-size:0.74rem;font-weight:700;color:var(--yellow);margin-top:8px">🟡 Bac 1 (Jaune)</p>
-    <div class="modal-two-cols">
-      <div>
-        <label>Jour</label>
-        <select id="cfgYellowWeekday">
-          <option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option>
-          <option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option>
-        </select>
-      </div>
-      <div>
-        <label>Fréquence</label>
-        <select id="cfgYellowWeeks">
-          <option value="1">Toutes les semaines</option><option value="2">Toutes les 2 semaines</option>
-          <option value="3">Toutes les 3 semaines</option><option value="4">Toutes les 4 semaines</option>
-        </select>
-      </div>
-    </div>
-    <label>Date de référence Bac 1 (cycles 2–4 sem.)</label>
-    <input id="cfgYellowAnchor" type="date">
-
-    <p style="font-size:0.74rem;font-weight:700;color:#cbd5e1;margin-top:12px">⚫ Bac 2 (Noir)</p>
-    <div class="modal-two-cols">
-      <div>
-        <label>Jour</label>
-        <select id="cfgBlackWeekday">
-          <option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option>
-          <option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option>
-        </select>
-      </div>
-      <div>
-        <label>Fréquence</label>
-        <select id="cfgBlackWeeks">
-          <option value="1">Toutes les semaines</option><option value="2">Toutes les 2 semaines</option>
-          <option value="3">Toutes les 3 semaines</option><option value="4">Toutes les 4 semaines</option>
-        </select>
-      </div>
-    </div>
-    <label>Date de référence Bac 2 (cycles 2–4 sem.)</label>
-    <input id="cfgBlackAnchor" type="date">
-
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveTrash">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseTrash">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE STOCK DE WIDGETS (AJOUT ILLIMITÉ D'EXEMPLAIRES) -->
-<div class="modal-backdrop" id="stockModal">
-  <div class="modal">
-    <h3>🧩 Catalogue de widgets • <span id="stockPageName">Page</span></h3>
-    <p style="font-size:0.75rem;color:var(--muted);line-height:1.35">
-      Ajoute autant d'exemplaires que souhaité. En mode <strong>✏️ Modifier</strong>, utilise <strong>🎨</strong> pour personnaliser le fond/titre d'une carte et <strong>✕</strong> pour la retirer.
-    </p>
-    <div id="stockList"></div>
-    <div class="modal-actions">
-      <button class="btn" style="flex:1;padding:9px" id="btnCloseStock">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE PARAMÈTRES PAGE & POLICE GLOBALE -->
-<div class="modal-backdrop" id="pageSettingsModal">
-  <div class="modal">
-    <h3>⚙️ Paramètres de la page & Police globale</h3>
-
-    <label>Police de caractères (appliquée à toute l'application)</label>
-    <select id="cfgGlobalFont">
-      <option value="system">Système Moderne (par défaut)</option>
-      <option value="inter">Inter (Épurée & lisible)</option>
-      <option value="space">Space Grotesk (Tech & géométrique)</option>
-      <option value="mono">JetBrains Mono (Tableau de bord / chiffres)</option>
-      <option value="serif">Merriweather (Classique & éditorial)</option>
-    </select>
-
-    <label>Titre de la page active</label>
-    <input id="cfgPageTitle" placeholder="Accueil">
-
-    <div class="modal-two-cols">
-      <div>
-        <label>Colonnes (24 à 96)</label>
-        <input id="cfgPageCols" type="number" min="24" max="96" step="2">
-      </div>
-      <div>
-        <label>Lignes (6 à 48)</label>
-        <input id="cfgPageRows" type="number" min="6" max="48" step="1">
-      </div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSavePageCfg">Appliquer</button>
-      <button class="btn" style="padding:9px 12px;border-color:rgba(248,113,113,0.6);color:var(--red)" id="btnDeletePage">Supprimer page</button>
-      <button class="btn" style="padding:9px 12px" id="btnClosePageCfg">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE RENDEZ-VOUS -->
-<div class="modal-backdrop" id="rdvModal">
-  <div class="modal">
-    <h3>📌 Rendez-vous • Agenda & Dates</h3>
-    <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
-      Lie une URL <code>.ics</code> / JSON ou saisis tes rendez-vous localement.
-    </p>
-    <label>URL Agenda RDV (.ics ou JSON)</label>
-    <input id="cfgRdvUrl" placeholder="https://...">
-    <label>Rendez-vous manuels (1 par ligne : JJ/MM HH:MM Titre @ Lieu)</label>
-    <textarea id="cfgRdvManual" rows="4" placeholder="10/12 09:30 Dentiste @ Cabinet Médical"></textarea>
-    <div class="status-msg" id="rdvModalMsg" style="margin-top:8px"></div>
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveRdv">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseRdv">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE ANNIVERSAIRES -->
-<div class="modal-backdrop" id="bdayModal">
-  <div class="modal">
-    <h3>🎂 Anniversaires • Agenda & Dates</h3>
-    <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
-      Lie une URL <code>.ics</code> / JSON ou saisis tes dates localement.
-    </p>
-    <label>URL Agenda (.ics ou JSON)</label>
-    <input id="cfgBdayUrl" placeholder="https://...">
-    <label>Filtre des événements</label>
-    <select id="cfgBdayFilter">
-      <option value="all">Agenda dédié (tous les événements)</option>
-      <option value="keyword">Agenda mixte (Anniversaire, Anniv, 🎂)</option>
-    </select>
-    <label>Dates manuelles (1 par ligne : JJ/MM Prénom Année optionnelle)</label>
-    <textarea id="cfgBdayManual" rows="4" placeholder="14/03 Evan 2016"></textarea>
-    <div class="status-msg" id="bdayModalMsg" style="margin-top:8px"></div>
-    <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveBday">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseBday">Fermer</button>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { LayoutManager, WIDGET_CATALOG } from './js/layout-manager.js';
-  import { DashboardServices } from './js/widgets-services.js';
-
-  const services = new DashboardServices({
-    defaultLat: 43.5386,
-    defaultLon: 1.3456,
-    defaultCity: 'Cugnaux'
-  });
-
-  const layout = new LayoutManager({
-    shellId: 'appShell',
-    gridId: 'appGrid',
-    ghostId: 'ghostPreview',
-    pagesBarId: 'pagesBar',
-    editBtnId: 'btnEditLayout',
-    catalog: WIDGET_CATALOG,
-    onBuildWidgetBody: function(card, inst) {
-      services.buildWidgetCardContent(card, inst);
-    },
-    onAfterPageRender: function(page) {
-      services.refreshAllVisibleInstances(page);
-    },
-    onInstanceRemoved: function(instId) {
-      services.cleanupRemovedInstance(instId);
-    }
-  });
-
-  services.attachLayout(layout);
-  layout.init();
-  services.init();
-
-  // Barre d'outils principale
-  document.getElementById('btnOpenStock').addEventListener('click', function() { layout.openStockModal(); });
-  document.getElementById('btnCloseStock').addEventListener('click', function() { layout.closeStockModal(); });
-  document.getElementById('btnOpenPageCfg').addEventListener('click', function() { layout.openPageSettingsModal(); });
-  document.getElementById('btnClosePageCfg').addEventListener('click', function() { layout.closePageSettingsModal(); });
-  document.getElementById('btnSavePageCfg').addEventListener('click', function() { layout.savePageSettings(); });
-  document.getElementById('btnNewPage').addEventListener('click', function() { layout.createNewPage(); });
-  document.getElementById('btnDeletePage').addEventListener('click', function() { layout.deleteCurrentPage(); });
-  document.getElementById('btnEditLayout').addEventListener('click', function() { layout.toggleEditMode(); });
-  document.getElementById('btnResetPage').addEventListener('click', function() { layout.resetCurrentPageLayout(); });
-
-  document.getElementById('btnFullscreen').addEventListener('click', function() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {});
-    else document.exitFullscreen().catch(function() {});
-  });
-
-  // Catalogue : ajout ou retrait d'exemplaires
-  document.getElementById('stockList').addEventListener('click', function(e) {
-    const addBtn = e.target.closest('[data-stock-add]');
-    if (addBtn) {
-      layout.addWidgetInstance(addBtn.dataset.stockAdd);
-      return;
-    }
-    const remBtn = e.target.closest('[data-stock-rem-last]');
-    if (remBtn) {
-      layout.removeLastInstanceOfType(remBtn.dataset.stockRemLast);
-    }
-  });
-
-  // Modale Apparence & Titre de carte
-  document.getElementById('cfgCardBgPreset').addEventListener('change', function(e) {
-    document.getElementById('customColorRow').style.display = e.target.value === 'custom' ? 'block' : 'none';
-  });
-  document.getElementById('cfgCardBgColor').addEventListener('input', function(e) {
-    document.getElementById('cfgCardBgHex').textContent = e.target.value;
-  });
-  document.getElementById('btnSaveCardStyle').addEventListener('click', function() { services.saveCardStyle(); });
-  document.getElementById('btnResetCardStyle').addEventListener('click', function() { services.resetCardStyle(); });
-  document.getElementById('btnCloseCardStyle').addEventListener('click', function() { services.closeCardStyleModal(); });
-
-  // Modales spécifiques des widgets
-  document.getElementById('btnCloseClockCfg').addEventListener('click', function() { services.closeClockModal(); });
-  document.getElementById('btnSaveClockCfg').addEventListener('click', function() { services.saveClockConfig(); });
-  document.getElementById('cfgClockScale').addEventListener('input', function(e) {
-    services.previewClockScale(Number(e.target.value) || 100);
-  });
-
-  document.getElementById('btnCloseAnalogCfg').addEventListener('click', function() { services.closeAnalogModal(); });
-  document.getElementById('btnSaveAnalogCfg').addEventListener('click', function() { services.saveAnalogConfig(); });
-
-  document.getElementById('btnCloseWeatherCity').addEventListener('click', function() { services.closeWeatherCityModal(); });
-  document.getElementById('btnSaveWeatherCity').addEventListener('click', function() { services.saveWeatherCity(); });
-
-  document.getElementById('btnCloseStockPick').addEventListener('click', function() { services.closeStockPickerModal(); });
-  document.getElementById('btnSaveStockPick').addEventListener('click', function() { services.saveStockPicker(); });
-
-  document.getElementById('btnCloseTrash').addEventListener('click', function() { services.closeTrashModal(); });
-  document.getElementById('btnSaveTrash').addEventListener('click', function() { services.saveTrashConfig(); });
-
-  document.getElementById('btnCloseBday').addEventListener('click', function() { services.closeBdayModal(); });
-  document.getElementById('btnSaveBday').addEventListener('click', function() { services.saveBdayConfig(); });
-
-  document.getElementById('btnCloseRdv').addEventListener('click', function() { services.closeRdvModal(); });
-  document.getElementById('btnSaveRdv').addEventListener('click', function() { services.saveRdvConfig(); });
-
-  document.querySelectorAll('.nav-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { layout.switchTab(btn.dataset.target); });
-  });
-</script>
-</body>
-</html>
+/* Modales */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
+.modal { background: #151821; border: 1px solid var(--border); border-radius: 16px; padding: 16px; max-width: 460px; width: 100%; max-height: 90dvh; overflow-y: auto; user-select: text; }
+.modal h3 { margin-bottom: 8px; font-size: 1rem; }
+.modal label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
+.modal input, .modal select, .modal textarea { width: 100%; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border); background: #0d0f14; color: var(--text); font-size: 0.84rem; font-family: inherit; user-select: text; }
+.modal-two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+.stock-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 0.8rem; }
+.stock-item-meta { display: flex; align-items: center; gap: 6px; }
+.stock-count-badge { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+.stock-btn { border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; background: var(--card-soft); color: var(--text); }
+.stock-btn-add { border-color: rgba(74, 222, 128, 0.55); color: var(--green); }
+.stock-btn-rem { border-color: rgba(248, 113, 113, 0.55); color: var(--red); }
