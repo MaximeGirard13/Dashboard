@@ -32,6 +32,14 @@ export function bearer(request) {
   return auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
 }
 
+/** Limite par adresse IP, sans code d'accès (routes publiques). @returns {Promise<Response|null>} */
+export async function rateLimit(request, env, limiterKey) {
+  if (!env.AUTH_LIMITER) return null;
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const { success } = await env.AUTH_LIMITER.limit({ key: limiterKey + ':' + ip });
+  return success ? null : json(429, { error: 'Trop de requêtes, réessaie dans une minute' }, { 'retry-after': '60' });
+}
+
 /**
  * @returns {Promise<Response|null>} une réponse d'erreur, ou null si l'accès est accordé.
  */

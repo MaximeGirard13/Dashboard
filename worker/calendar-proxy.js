@@ -4,6 +4,8 @@
  * internes, taille et durée bornées, et seul un contenu qui ressemble à un
  * agenda est renvoyé (le proxy ne peut pas servir à relayer n'importe quoi).
  */
+import { rateLimit } from './auth.js';
+
 const MAX_BYTES = 2 * 1024 * 1024;
 const CACHE_SECONDS = 15 * 60;
 
@@ -52,8 +54,30 @@ const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 });
 
-export async function handleCalendar(request, ctx) {
+const MAX_REDIRECTS = 3;
+
+/** Suit les redirections à la main pour valider chaque adresse (pas de rebond vers une adresse interne). */
+async function fetchValidated(startUrl) {
+  let current = startUrl;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const res = await fetch(current.href, {
+      headers: { 'user-agent': 'Dashboard-PWA/2 (+calendar proxy)', accept: 'text/calendar, application/json;q=0.9, */*;q=0.5' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10000)
+    });
+    if (res.status < 300 || res.status >= 400) return res;
+    const next = validateCalendarUrl(new URL(res.headers.get('location') || '', current).href);
+    if (next.error) throw new Error(next.error);
+    current = next.url;
+  }
+  throw new Error('trop de redirections');
+}
+
+export async function handleCalendar(request, ctx, env = {}) {
   if (request.method !== 'GET') return json(405, { error: 'Méthode non autorisée' });
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return json(403, { error: 'Origine refusée' });
+  const limited = await rateLimit(request, env, 'calendar');
+  if (limited) return limited;
   const { url, error } = validateCalendarUrl(new URL(request.url).searchParams.get('url'));
   if (error) return json(400, { error });
 
@@ -64,11 +88,7 @@ export async function handleCalendar(request, ctx) {
 
   let upstream;
   try {
-    upstream = await fetch(url.href, {
-      headers: { 'user-agent': 'Dashboard-PWA/2 (+calendar proxy)', accept: 'text/calendar, application/json;q=0.9, */*;q=0.5' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(10000)
-    });
+    upstream = await fetchValidated(url);
   } catch {
     return json(502, { error: 'Agenda injoignable' });
   }
