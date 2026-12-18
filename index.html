@@ -356,6 +356,55 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="holidaysModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>🏫 Vacances scolaires</h3>
+    <label for="cfgHolidaysZone">Zone</label>
+    <select id="cfgHolidaysZone"><option>Zone A</option><option>Zone B</option><option>Zone C</option></select>
+    <p class="modal-hint">Toulouse et la Haute-Garonne sont en zone C.</p>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fuelModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>⛽ Prix des carburants</h3>
+    <label for="cfgFuelCity">Ville</label>
+    <input id="cfgFuelCity" maxlength="60" placeholder="Cugnaux">
+    <div class="modal-two-cols">
+      <div>
+        <label for="cfgFuelType">Carburant</label>
+        <select id="cfgFuelType"><option value="gazole">Gazole</option><option value="sp95">SP95</option><option value="e10">SP95-E10</option><option value="sp98">SP98</option><option value="e85">E85</option><option value="gplc">GPLc</option></select>
+      </div>
+      <div>
+        <label for="cfgFuelRadius">Rayon</label>
+        <select id="cfgFuelRadius"><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option></select>
+      </div>
+    </div>
+    <p class="modal-hint" id="fuelCityStatus"></p>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="linksModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>🔗 Liens rapides</h3>
+    <label for="cfgLinksText">Un lien par ligne : emoji Nom | adresse https</label>
+    <textarea id="cfgLinksText" rows="7" placeholder="🪟 Shelly | https://control.shelly.cloud/"></textarea>
+    <p class="modal-hint">Seules les adresses http(s) sont acceptées.</p>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODALE SHELLY -->
 <div class="modal-backdrop" id="shellyModal">
   <div class="modal" role="dialog" aria-modal="true">

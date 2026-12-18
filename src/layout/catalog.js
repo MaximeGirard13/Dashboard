@@ -18,7 +18,10 @@ export const WIDGET_CATALOG = [
   { type: 'notes',        name: 'Pense-bête / Courses',   tab: 'home',  span: 10, rspan: 5, extraClass: 'card-notes' },
   { type: 'timer',        name: 'Minuteur',               tab: 'home',  span: 8,  rspan: 4, extraClass: 'card-timer' },
   { type: 'countdown',    name: 'Compte à rebours',       tab: 'prev',  span: 8,  rspan: 4, extraClass: 'card-countdown' },
-  { type: 'ephemeris',    name: 'Éphéméride & Lune',      tab: 'meteo', span: 10, rspan: 4, extraClass: 'card-ephemeris' }
+  { type: 'ephemeris',    name: 'Éphéméride & Lune',      tab: 'meteo', span: 10, rspan: 4, extraClass: 'card-ephemeris' },
+  { type: 'holidays',     name: 'Vacances & jours fériés', tab: 'prev',  span: 12, rspan: 5, extraClass: 'card-holidays' },
+  { type: 'fuel',         name: 'Prix des carburants',    tab: 'fin',   span: 14, rspan: 5, extraClass: 'card-fuel' },
+  { type: 'links',        name: 'Liens rapides',          tab: 'domo',  span: 10, rspan: 4, extraClass: 'card-links' }
 ];
 
 export function catalogEntry(type) {
