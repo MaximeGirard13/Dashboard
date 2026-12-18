@@ -51,8 +51,10 @@ jobs:
             exit 1
           fi
 
+      # --keep-vars : sans lui, chaque déploiement effacerait les variables ajoutées
+      # dans le tableau de bord Cloudflare (ex. SHELLY_DEVICES en type « Texte »).
       - name: Déployer le Worker et la PWA
-        run: npx wrangler deploy --var "APP_VERSION:$APP_VERSION"
+        run: npx wrangler deploy --keep-vars --var "APP_VERSION:$APP_VERSION"
 
       - name: Appliquer les migrations de la base D1
         run: npx wrangler d1 migrations apply dashboard --remote
