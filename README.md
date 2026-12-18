@@ -87,6 +87,7 @@ Les volets sont pilotés **par le serveur de l'appli** via l'API Shelly Cloud : 
    - `SHELLY_AUTH_KEY` : la clé
    - `SHELLY_HOST` : le serveur
    - `SHELLY_DEVICES` : `Salon:a8032ab12345,Chambre:b48a0a1cd978` (un nom puis l'identifiant, séparés par des virgules ; `:1` après l'identifiant pour la voie n°2 d'un Shelly Plus 2PM)
+   - Préfère le type *Secret* pour `SHELLY_AUTH_KEY` (la clé ne sera plus jamais affichée). Les variables de type *Texte* sont conservées au déploiement grâce à `--keep-vars`.
 4. Dans le widget Volet : ⚙️ → choisir le volet.
 
 Limite : Shelly Cloud accepte 1 requête par seconde ; l'état se rafraîchit toutes les 15 s (2,5 s pendant un mouvement).
