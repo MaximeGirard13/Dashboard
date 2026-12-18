@@ -51,11 +51,17 @@ export function parseCommand(body) {
   return null;
 }
 
-function config(env) {
-  const host = String(env.SHELLY_HOST || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-  if (!env.SHELLY_AUTH_KEY || !HOST_RE.test(host)) return null;
-  const devices = parseDevices(env.SHELLY_DEVICES);
-  return devices.length ? { host, key: env.SHELLY_AUTH_KEY, devices } : null;
+/** Retourne { cfg } ou { problems: [noms des réglages manquants/invalides] } (jamais les valeurs). */
+export function readConfig(env) {
+  const problems = [];
+  const host = String(env.SHELLY_HOST || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!env.SHELLY_AUTH_KEY) problems.push('SHELLY_AUTH_KEY manquant');
+  if (!env.SHELLY_HOST) problems.push('SHELLY_HOST manquant');
+  else if (!HOST_RE.test(host)) problems.push('SHELLY_HOST invalide (attendu : xxx.shelly.cloud)');
+  if (!env.SHELLY_DEVICES) problems.push('SHELLY_DEVICES manquant');
+  else if (!parseDevices(env.SHELLY_DEVICES).length) problems.push('SHELLY_DEVICES invalide (attendu : Nom:identifiant, 6 à 32 caractères a-f 0-9)');
+  if (problems.length) return { problems };
+  return { cfg: { host, key: env.SHELLY_AUTH_KEY, devices: parseDevices(env.SHELLY_DEVICES) } };
 }
 
 async function shellyCall(cfg, path, body) {
@@ -107,8 +113,8 @@ export async function handleShelly(request, env, ctx) {
   const denied = await authorize(request, env, env.SYNC_SECRET, { limiterKey: 'shelly' });
   if (denied) return denied;
 
-  const cfg = config(env);
-  if (!cfg) return json(503, { error: 'Shelly Cloud non configuré (voir README)' });
+  const { cfg, problems } = readConfig(env);
+  if (!cfg) return json(503, { error: 'Shelly Cloud non configuré : ' + problems.join(' ; ') });
 
   const url = new URL(request.url);
   const route = url.pathname.replace(/^\/api\/shelly\/?/, '');

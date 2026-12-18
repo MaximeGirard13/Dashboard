@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseCommand, parseDevices, readCoverStatus, handleShelly } from '../worker/shelly.js';
+import { parseCommand, parseDevices, readConfig, readCoverStatus, handleShelly } from '../worker/shelly.js';
 
 describe('configuration des volets', () => {
   it('lit « Nom:identifiant » et ignore les entrées invalides', () => {
@@ -16,6 +16,14 @@ describe('configuration des volets', () => {
     for (const bad of [{ action: 'reboot' }, { position: 101 }, { position: -1 }, { position: '50' }, { position: 1.5 }, null, 'open']) {
       expect(parseCommand(bad), JSON.stringify(bad)).toBeNull();
     }
+  });
+
+  it('indique quel réglage est faux, sans jamais afficher de valeur', () => {
+    expect(readConfig({}).problems).toEqual(['SHELLY_AUTH_KEY manquant', 'SHELLY_HOST manquant', 'SHELLY_DEVICES manquant']);
+    const bad = readConfig({ SHELLY_AUTH_KEY: 'secret-x', SHELLY_HOST: 'evil.example.com', SHELLY_DEVICES: 'Salon:shellyplus2pm-a8032ab12345' });
+    expect(bad.problems.join('|')).toMatch(/SHELLY_HOST invalide.*SHELLY_DEVICES invalide/);
+    expect(JSON.stringify(bad)).not.toContain('secret-x');
+    expect(readConfig({ SHELLY_AUTH_KEY: 'k', SHELLY_HOST: 'https://shelly-1-eu.shelly.cloud/', SHELLY_DEVICES: 'Salon:a8032ab12345' }).cfg.host).toBe('shelly-1-eu.shelly.cloud');
   });
 
   it('lit l\'état d\'un volet', () => {
