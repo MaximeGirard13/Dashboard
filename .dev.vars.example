@@ -1,0 +1,2 @@
+# Copier en .dev.vars pour le développement local (npm run worker:dev)
+SYNC_SECRET=change-moi-avec-un-code-long-et-aleatoire

@@ -1,0 +1,24 @@
+name: Fusion auto Dependabot
+
+# Les mises à jour mineures/correctives proposées par Dependabot sont fusionnées
+# automatiquement une fois la CI verte (puis déployées par « Déploiement »).
+# Prérequis : Settings → General → « Allow auto-merge » coché.
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
