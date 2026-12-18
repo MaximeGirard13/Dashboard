@@ -15,6 +15,9 @@ import notes from './notes.js';
 import countdown from './countdown.js';
 import timer from './timer.js';
 import ephemeris from './ephemeris.js';
+import holidays from './holidays.js';
+import fuel from './fuel.js';
+import links from './links.js';
 
 /**
  * @typedef {Object} WidgetDef
@@ -32,6 +35,6 @@ import ephemeris from './ephemeris.js';
 /** @type {Record<string, WidgetDef>} */
 export const WIDGETS = Object.fromEntries(
   [clock, analogClock, trash, today, forecast, airquality, banner, shutter, stock, bitcoin, birthdays, appointments,
-    notes, countdown, timer, ephemeris]
+    notes, countdown, timer, ephemeris, holidays, fuel, links]
     .map((w) => [w.type, w])
 );
