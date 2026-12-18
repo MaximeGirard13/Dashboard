@@ -9,7 +9,8 @@ import { handleShelly } from './shelly.js';
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
-  'x-frame-options': 'DENY'
+  'x-frame-options': 'DENY',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains'
 };
 
 function withHeaders(res) {
@@ -22,7 +23,7 @@ export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     try {
-      if (pathname === '/api/calendar') return withHeaders(await handleCalendar(request, ctx));
+      if (pathname === '/api/calendar') return withHeaders(await handleCalendar(request, ctx, env));
       if (pathname === '/api/sync') return withHeaders(await handleSync(request, env));
       if (pathname === '/api/shelly' || pathname.startsWith('/api/shelly/')) return withHeaders(await handleShelly(request, env, ctx));
       if (pathname === '/api/health') return withHeaders(Response.json({ ok: true, version: env.APP_VERSION || 'dev' }));
