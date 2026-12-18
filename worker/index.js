@@ -4,6 +4,7 @@
  */
 import { handleCalendar } from './calendar-proxy.js';
 import { handleSync } from './sync.js';
+import { handleShelly } from './shelly.js';
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -23,6 +24,7 @@ export default {
     try {
       if (pathname === '/api/calendar') return withHeaders(await handleCalendar(request, ctx));
       if (pathname === '/api/sync') return withHeaders(await handleSync(request, env));
+      if (pathname === '/api/shelly' || pathname.startsWith('/api/shelly/')) return withHeaders(await handleShelly(request, env, ctx));
       if (pathname === '/api/health') return withHeaders(Response.json({ ok: true, version: env.APP_VERSION || 'dev' }));
       if (pathname.startsWith('/api/')) return withHeaders(Response.json({ error: 'Introuvable' }, { status: 404 }));
     } catch (e) {

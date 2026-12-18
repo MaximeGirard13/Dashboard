@@ -31,7 +31,8 @@ export class WidgetHost {
         card.dataset.defaultTitle = title;
         applyCardStyle(card, host.store.cardStyle(inst.id));
       },
-      refresh(inst, opts) { return host.refreshOne(inst.id, opts); }
+      refresh(inst, opts) { return host.refreshOne(inst.id, opts); },
+      configure(inst) { host.configure(inst.id); }
     };
   }
 

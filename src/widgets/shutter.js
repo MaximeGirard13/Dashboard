@@ -1,129 +1,101 @@
 /*
- * Volet roulant Shelly Plus 2PM (API RPC locale).
- * Limite : depuis une PWA servie en HTTPS, le navigateur bloque les appels
- * HTTP vers une IP locale (contenu mixte). Le widget le signale clairement
- * et reste utilisable en ouvrant l'appli en local (http://) sur le réseau.
+ * Volet roulant Shelly, piloté via l'API Shelly Cloud par le Worker de l'appli
+ * (HTTPS de bout en bout, clé Shelly jamais exposée au navigateur).
  */
 import { cardHeader, cfgButton } from './common.js';
-import { role, setText } from '../lib/dom.js';
-import { fetchWithTimeout } from '../lib/http.js';
+import { role, setText, escapeHtml } from '../lib/dom.js';
 import { hhmm } from '../lib/format.js';
 import { openModal, field } from '../ui/modal.js';
+import { getStatus, hasAccessCode, listShutters, sendCommand, ShellyError } from '../services/shelly.js';
 
-const runtime = new Map(); // instId -> { pct, move, timer, poll }
-const IP_RE = /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$|^[a-z0-9.-]+\.local(:\d+)?$/i;
-const localAllowed = () => location.protocol === 'http:';
+const runtime = new Map(); // instId -> { pct, state, timer, busy, lastPoll }
+const POLL_IDLE = 15000;
+const POLL_MOVING = 2500;
 
-function state(inst, ctx) {
-  if (!runtime.has(inst.id)) runtime.set(inst.id, { pct: ctx.cfg(inst).openPct, move: 0, timer: null, poll: null });
-  return runtime.get(inst.id);
-}
+const st = (id) => {
+  if (!runtime.has(id)) runtime.set(id, { pct: null, state: 'stopped', timer: null, lastPoll: 0 });
+  return runtime.get(id);
+};
 
-function paint(card, st) {
-  st.pct = Math.max(0, Math.min(100, st.pct));
-  const pct = Math.round(st.pct);
+function paint(card, s) {
+  const known = typeof s.pct === 'number';
+  const pct = known ? Math.max(0, Math.min(100, Math.round(s.pct))) : 100;
+  const moving = s.state === 'opening' || s.state === 'closing';
   const curtain = role(card, 'curtain');
-  curtain.style.height = (100 - st.pct).toFixed(1) + '%';
-  curtain.className = st.move !== 0 ? 'shutter-curtain moving' : 'shutter-curtain';
+  curtain.style.height = (100 - pct) + '%';
+  curtain.className = moving ? 'shutter-curtain moving' : 'shutter-curtain';
   role(card, 'vfill').style.height = pct + '%';
-  setText(card, 'pct', pct + ' %');
-  setText(card, 'sub', 'Ouvert ' + pct + '%');
-  setText(card, 'lbl', st.move === 1 ? '▲ Ouverture' : st.move === -1 ? '▼ Fermeture'
-    : st.pct >= 98 ? '☀️ Ouvert' : st.pct <= 2 ? '🌙 Fermé' : '■ Mi-course');
+  setText(card, 'pct', known ? pct + ' %' : '-- %');
+  setText(card, 'sub', known ? 'Ouvert ' + pct + '%' : 'État inconnu');
+  setText(card, 'lbl', s.state === 'opening' ? '▲ Ouverture' : s.state === 'closing' ? '▼ Fermeture'
+    : !known ? '…' : pct >= 98 ? '☀️ Ouvert' : pct <= 2 ? '🌙 Fermé' : '■ Mi-course');
 }
 
-function setDirection(card, inst, ctx, dir) {
-  const st = state(inst, ctx);
-  st.move = dir;
-  clearInterval(st.timer);
-  st.timer = null;
-  paint(card, st);
-  if (dir === 0) {
-    ctx.setCfg(inst, { ...ctx.cfg(inst), openPct: Math.round(st.pct) });
-    return;
-  }
-  const step = (100 / 320) * dir; // ~32 s pour une course complète
-  st.timer = setInterval(() => {
-    st.pct += step;
-    if (st.pct >= 100 || st.pct <= 0) { setDirection(card, inst, ctx, 0); return; }
-    paint(card, st);
-  }, 100);
-}
+function status(card, text) { setText(card, 'status', text); }
 
-async function syncFromDevice(card, inst, ctx) {
-  const { ip } = ctx.cfg(inst);
-  if (!ip || !localAllowed()) return;
+async function poll(card, inst, ctx) {
+  const cfg = ctx.cfg(inst);
+  if (!cfg.device) { status(card, '⚙️ pour choisir le volet'); return; }
+  if (!hasAccessCode()) { status(card, '🔒 Active la synchro ☁️ (code d\'accès)'); return; }
+  const s = st(inst.id);
   try {
-    const data = await (await fetchWithTimeout('http://' + ip + '/rpc/Cover.GetStatus?id=0', 2500)).json();
-    if (typeof data.current_pos !== 'number') return;
-    const st = state(inst, ctx);
-    st.pct = data.current_pos;
-    const dir = data.state === 'opening' ? 1 : data.state === 'closing' ? -1 : 0;
-    if (dir !== st.move) setDirection(card, inst, ctx, dir); else paint(card, st);
-  } catch {
-    setText(card, 'status', '⚠️ Shelly injoignable');
+    const r = await getStatus(cfg.device);
+    if (!r.online) { status(card, '⚠️ Volet hors ligne'); return; }
+    s.pct = r.position;
+    s.state = r.state;
+    paint(card, s);
+    status(card, 'Shelly connecté • ' + hhmm(new Date()));
+    schedule(card, inst, ctx, r.state === 'opening' || r.state === 'closing' ? POLL_MOVING : POLL_IDLE);
+  } catch (e) {
+    status(card, '⚠️ ' + (e instanceof ShellyError ? e.message : 'Erreur'));
+    schedule(card, inst, ctx, POLL_IDLE * 2);
   }
+}
+
+function schedule(card, inst, ctx, ms) {
+  const s = st(inst.id);
+  clearTimeout(s.timer);
+  s.timer = setTimeout(() => { if (card.isConnected && !document.hidden) poll(card, inst, ctx); else if (card.isConnected) schedule(card, inst, ctx, POLL_IDLE); }, ms);
 }
 
 async function command(card, inst, ctx, action) {
-  const { ip } = ctx.cfg(inst);
-  if (!ip) { configure(inst, ctx); return; }
-  setDirection(card, inst, ctx, action === 'Open' ? 1 : action === 'Close' ? -1 : 0);
-  if (!localAllowed()) {
-    setText(card, 'status', '🔒 Commande locale impossible en HTTPS (voir README)');
-    return;
-  }
-  setText(card, 'status', 'Envoi : ' + action + '…');
-  try {
-    await fetch('http://' + ip + '/rpc/Cover.' + action + '?id=0', { mode: 'no-cors', cache: 'no-store' });
-    setText(card, 'status', '✅ ' + action + ' (' + hhmm(new Date()) + ')');
-  } catch {
-    setText(card, 'status', '❌ Erreur connexion');
-  }
-}
-
-function configure(inst, ctx) {
   const cfg = ctx.cfg(inst);
-  openModal('shellyModal', {
-    fill() {
-      field('cfgShellyIp').value = cfg.ip || '';
-      field('shellyStatus').textContent = '';
-    },
-    save() {
-      const ip = field('cfgShellyIp').value.trim();
-      if (ip && !IP_RE.test(ip)) { field('shellyStatus').textContent = 'Adresse invalide (ex : 192.168.1.42)'; return true; }
-      ctx.setCfg(inst, { ...cfg, ip });
-      ctx.refresh(inst);
-    }
-  });
+  if (!cfg.device) { ctx.configure(inst); return; }
+  const s = st(inst.id);
+  if (s.busy) return;
+  s.busy = true;
+  card.querySelectorAll('[data-cmd]').forEach((b) => { b.disabled = true; });
+  status(card, 'Envoi : ' + action + '…');
+  try {
+    await sendCommand(cfg.device, { action: action.toLowerCase() });
+    s.state = action === 'Open' ? 'opening' : action === 'Close' ? 'closing' : 'stopped';
+    paint(card, s);
+    status(card, '✅ ' + action + ' (' + hhmm(new Date()) + ')');
+    schedule(card, inst, ctx, 1500);
+  } catch (e) {
+    status(card, '❌ ' + (e instanceof ShellyError ? e.message : 'Erreur'));
+  } finally {
+    setTimeout(() => { s.busy = false; card.querySelectorAll('[data-cmd]').forEach((b) => { b.disabled = false; }); }, 1100); // Shelly Cloud : 1 requête/s
+  }
 }
 
 export default {
   type: 'shutter',
-  defaults: () => ({ ip: '', openPct: 100 }),
-  normalize: (c) => ({ ...c, openPct: Number.isFinite(c.openPct) ? c.openPct : 100 }),
+  defaults: () => ({ device: '' }),
+  normalize: (c) => ({ device: String(c.device || '') }),
 
   render(card, inst, ctx) {
     card.innerHTML = cardHeader('Volet Roulant', cfgButton())
       + '<div class="shutter-block"><div class="shutter-stage-wrap"><div class="window-frame" data-role="frame"><div class="shutter-hood"></div><div class="window-sun"></div><div class="window-panes"></div><div class="shutter-curtain" data-role="curtain"></div></div>'
-      + '<div class="shutter-meta"><div class="shutter-state-label" data-role="lbl">☀️ Ouvert</div><div class="shutter-pct-num" data-role="pct">100 %</div><div class="shutter-sub" data-role="sub">Ouvert 100%</div></div>'
+      + '<div class="shutter-meta"><div class="shutter-state-label" data-role="lbl">…</div><div class="shutter-pct-num" data-role="pct">-- %</div><div class="shutter-sub" data-role="sub">État inconnu</div></div>'
       + '<div class="v-gauge-col"><span class="v-gauge-mark">100</span><div class="v-gauge-track"><div class="v-gauge-fill" data-role="vfill"></div></div><span class="v-gauge-mark">0</span></div></div>'
       + '<div class="shelly-btns"><button class="btn btn-open" data-cmd="Open">▲ Ouv</button><button class="btn btn-stop" data-cmd="Stop">■ Stop</button><button class="btn btn-close" data-cmd="Close">▼ Ferm</button></div>'
-      + '<div class="status-msg" data-role="status">⚙️ pour régler le Shelly</div></div>';
+      + '<div class="status-msg" data-role="status">…</div></div>';
     card.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => command(card, inst, ctx, b.dataset.cmd)));
-    paint(card, state(inst, ctx));
+    paint(card, st(inst.id));
   },
 
-  refresh(card, inst, ctx) {
-    const { ip } = ctx.cfg(inst);
-    const st = state(inst, ctx);
-    setText(card, 'status', !ip ? '⚙️ pour régler le Shelly' : localAllowed() ? 'Shelly prêt' : '🔒 Shelly local : ouvrir en http:// sur le réseau');
-    clearInterval(st.poll);
-    if (ip && localAllowed()) {
-      st.poll = setInterval(() => syncFromDevice(card, inst, ctx), 5000);
-      syncFromDevice(card, inst, ctx);
-    }
-  },
+  refresh(card, inst, ctx) { return poll(card, inst, ctx); },
 
   tick(card, inst, ctx, now) {
     const h = now.getHours();
@@ -131,10 +103,34 @@ export default {
   },
 
   dispose(inst) {
-    const st = runtime.get(inst.id);
-    if (st) { clearInterval(st.timer); clearInterval(st.poll); }
+    clearTimeout(runtime.get(inst.id)?.timer);
     runtime.delete(inst.id);
   },
 
-  configure
+  configure(inst, ctx, card) {
+    const cfg = ctx.cfg(inst);
+    openModal('shellyModal', {
+      async fill() {
+        const select = field('cfgShellyDevice');
+        const msg = field('shellyStatus');
+        select.innerHTML = '<option value="">Chargement…</option>';
+        msg.textContent = '';
+        try {
+          const list = await listShutters();
+          select.innerHTML = list.map((d) => '<option value="' + escapeHtml(d.key) + '">' + escapeHtml(d.name) + '</option>').join('');
+          if (cfg.device) select.value = cfg.device;
+        } catch (e) {
+          select.innerHTML = '<option value="">—</option>';
+          msg.textContent = e instanceof ShellyError ? e.message : 'Erreur';
+        }
+      },
+      save() {
+        const device = field('cfgShellyDevice').value;
+        if (!device) { field('shellyStatus').textContent = 'Choisis un volet.'; return true; }
+        ctx.setCfg(inst, { device });
+        ctx.refresh(inst);
+      }
+    });
+    return card;
+  }
 };
