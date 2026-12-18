@@ -4,13 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="description" content="Tableau de bord maison : météo, horloges, agenda, bourse et domotique.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dashboard Multi-Écrans</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<title>Dashboard</title>
+<script>
+  // Ancienne adresse (GitHub Pages) : redirige vers la page de transfert des réglages.
+  if (location.hostname.endsWith('github.io')) location.replace('./migrer.html');
+</script>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&family=Merriweather:wght@400;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
@@ -19,6 +27,8 @@
   <div class="top-toolbar" id="topToolbar">
     <div class="pages-bar" id="pagesBar"></div>
     <div class="toolbar-right">
+      <button class="tool-btn" id="btnInstall" title="Installer l'application" hidden>⬇️ Installer</button>
+      <button class="tool-btn" id="btnSync" title="Synchronisation entre appareils">☁️</button>
       <button class="tool-btn" id="btnOpenStock" title="Ajouter des exemplaires de widgets">+ Widgets</button>
       <button class="tool-btn" id="btnOpenPageCfg" title="Titre, police globale et sections de grille">⚙️ Page</button>
       <button class="tool-btn" id="btnNewPage" title="Créer une nouvelle page">+ Page</button>
@@ -32,7 +42,7 @@
     <div class="ghost-preview" id="ghostPreview"></div>
   </div>
 
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Catégories">
     <button class="nav-btn active" data-target="home"><span class="ico">🏠</span><span>Tout</span></button>
     <button class="nav-btn" data-target="meteo"><span class="ico">⛅</span><span>Météo</span></button>
     <button class="nav-btn" data-target="prev"><span class="ico">🎂</span><span>Dates</span></button>
@@ -44,7 +54,7 @@
 
 <!-- MODALE APPARENCE & TITRE DE CARTE -->
 <div class="modal-backdrop" id="cardStyleModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🎨 Apparence & titre de la carte</h3>
 
     <label>Titre personnalisé de la carte (laisser vide pour le titre par défaut)</label>
@@ -63,7 +73,7 @@
       <option value="custom">Couleur unie personnalisée...</option>
     </select>
 
-    <div id="customColorRow" style="display:none;margin-top:8px">
+    <div id="customColorRow" style="margin-top:8px" hidden>
       <label>Couleur d'arrière-plan personnalisée</label>
       <div style="display:flex;align-items:center;gap:10px">
         <input type="color" id="cfgCardBgColor" value="#121826" style="width:56px;height:38px;padding:2px;cursor:pointer">
@@ -72,16 +82,16 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveCardStyle">Appliquer</button>
-      <button class="btn" style="padding:9px 12px" id="btnResetCardStyle" title="Remettre par défaut">Par défaut</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseCardStyle">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Appliquer</button>
+      <button class="btn" style="padding:9px 12px" data-modal-reset title="Remettre par défaut">Par défaut</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE HORLOGE NUMÉRIQUE -->
 <div class="modal-backdrop" id="clockModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🕒 Horloge numérique</h3>
     <label>Sous-titre / Ville par défaut</label>
     <input id="cfgClockTitle" placeholder="Cugnaux, New York, Bureau...">
@@ -108,15 +118,15 @@
     <input type="range" id="cfgClockScale" min="50" max="200" step="5" value="100" style="padding:4px 0;accent-color:var(--accent)">
 
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveClockCfg">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseClockCfg">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE HORLOGE MÉCANIQUE -->
 <div class="modal-backdrop" id="analogModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🕰️ Horloge mécanique</h3>
     <label>Titre par défaut</label>
     <input id="cfgAnalogTitle" placeholder="Mécanique">
@@ -132,29 +142,29 @@
       <option value="Australia/Sydney">Australie / Sydney</option>
     </select>
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveAnalogCfg">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseAnalogCfg">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE VILLE MÉTÉO / AIR -->
 <div class="modal-backdrop" id="weatherCityModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🌍 Ville • <span id="weatherCityModalTarget">Météo</span></h3>
     <label>Nom de ville (recherche automatique Open-Meteo)</label>
     <input id="cfgWeatherCityInput" placeholder="Ex : Cugnaux, Toulouse, Lyon, Tokyo...">
     <div class="status-msg" id="weatherCityStatus" style="margin-top:6px"></div>
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveWeatherCity">Appliquer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseWeatherCity">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Appliquer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE CHOIX ACTION BOURSIÈRE -->
 <div class="modal-backdrop" id="stockPickerModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>📈 Choix de l'action</h3>
     <label>Action dans la liste</label>
     <select id="cfgStockPreset">
@@ -173,15 +183,15 @@
     <label>Symbole personnalisé TradingView (si sélectionné)</label>
     <input id="cfgStockCustomSymbol" placeholder="Ex : EURONEXT:BNP ou NYSE:ORCL">
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveStockPick">Appliquer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseStockPick">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Appliquer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE POUBELLES -->
 <div class="modal-backdrop" id="trashModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🗑️ Jour & fréquence des poubelles</h3>
     <p style="font-size:0.74rem;font-weight:700;color:var(--yellow);margin-top:8px">🟡 Bac 1 (Jaune)</p>
     <div class="modal-two-cols">
@@ -224,29 +234,29 @@
     <input id="cfgBlackAnchor" type="date">
 
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveTrash">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseTrash">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE STOCK DE WIDGETS -->
 <div class="modal-backdrop" id="stockModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🧩 Catalogue de widgets • <span id="stockPageName">Page</span></h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.35">
       Ajoute autant d'exemplaires que souhaité. En mode <strong>✏️ Modifier</strong>, utilise <strong>🎨</strong> pour personnaliser le fond/titre d'une carte et <strong>✕</strong> pour la retirer.
     </p>
     <div id="stockList"></div>
     <div class="modal-actions">
-      <button class="btn" style="flex:1;padding:9px" id="btnCloseStock">Fermer</button>
+      <button class="btn" style="flex:1;padding:9px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE PARAMÈTRES PAGE & POLICE GLOBALE -->
 <div class="modal-backdrop" id="pageSettingsModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>⚙️ Paramètres de la page & Police globale</h3>
 
     <label>Police de caractères (appliquée à toute l'application)</label>
@@ -273,16 +283,16 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSavePageCfg">Appliquer</button>
-      <button class="btn" style="padding:9px 12px;border-color:rgba(248,113,113,0.6);color:var(--red)" id="btnDeletePage">Supprimer page</button>
-      <button class="btn" style="padding:9px 12px" id="btnClosePageCfg">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Appliquer</button>
+      <button class="btn btn-danger" style="padding:9px 12px" id="btnDeletePage">Supprimer page</button>
+      <button class="btn" style="padding:9px 12px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE RENDEZ-VOUS -->
 <div class="modal-backdrop" id="rdvModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>📌 Rendez-vous • Agenda & Dates</h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
       Lie une URL <code>.ics</code> / JSON ou saisis tes rendez-vous localement.
@@ -293,15 +303,15 @@
     <textarea id="cfgRdvManual" rows="4" placeholder="10/12 09:30 Dentiste @ Cabinet Médical"></textarea>
     <div class="status-msg" id="rdvModalMsg" style="margin-top:8px"></div>
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveRdv">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseRdv">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
 <!-- MODALE ANNIVERSAIRES -->
 <div class="modal-backdrop" id="bdayModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3>🎂 Anniversaires • Agenda & Dates</h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
       Lie une URL <code>.ics</code> / JSON ou saisis tes dates localement.
@@ -317,109 +327,74 @@
     <textarea id="cfgBdayManual" rows="4" placeholder="14/03 Evan 2016"></textarea>
     <div class="status-msg" id="bdayModalMsg" style="margin-top:8px"></div>
     <div class="modal-actions">
-      <button class="btn btn-open" style="flex:1;padding:9px" id="btnSaveBday">Enregistrer</button>
-      <button class="btn" style="padding:9px 14px" id="btnCloseBday">Fermer</button>
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
     </div>
   </div>
 </div>
 
-<script type="module">
-  import { LayoutManager, WIDGET_CATALOG } from './js/layout-manager.js';
-  import { DashboardServices } from './js/widgets-services.js';
+<!-- MODALE COMPTE À REBOURS -->
+<div class="modal-backdrop" id="countdownModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>⏳ Compte à rebours</h3>
+    <label for="cfgCountdownTitle">Événement</label>
+    <input id="cfgCountdownTitle" maxlength="40" placeholder="Vacances, Noël, anniversaire d'Evan…">
+    <div class="modal-two-cols">
+      <div>
+        <label for="cfgCountdownDate">Date</label>
+        <input id="cfgCountdownDate" type="date">
+      </div>
+      <div>
+        <label for="cfgCountdownEmoji">Emoji</label>
+        <input id="cfgCountdownEmoji" maxlength="4" placeholder="🏖️">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+  </div>
+</div>
 
-  const services = new DashboardServices({
-    defaultLat: 43.5386,
-    defaultLon: 1.3456,
-    defaultCity: 'Cugnaux'
-  });
+<!-- MODALE SHELLY -->
+<div class="modal-backdrop" id="shellyModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>🪟 Volet Shelly</h3>
+    <label for="cfgShellyIp">Adresse IP locale du Shelly Plus 2PM</label>
+    <input id="cfgShellyIp" placeholder="192.168.1.42" inputmode="decimal">
+    <p class="modal-hint">Les commandes locales ne fonctionnent que si l'appli est ouverte en <code>http://</code> sur le même réseau (les navigateurs bloquent l'accès au réseau local depuis une appli HTTPS).</p>
+    <div class="status-msg" id="shellyStatus"></div>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+  </div>
+</div>
 
-  const layout = new LayoutManager({
-    shellId: 'appShell',
-    gridId: 'appGrid',
-    ghostId: 'ghostPreview',
-    pagesBarId: 'pagesBar',
-    editBtnId: 'btnEditLayout',
-    catalog: WIDGET_CATALOG,
-    onBuildWidgetBody: function(card, inst) {
-      services.buildWidgetCardContent(card, inst);
-    },
-    onAfterPageRender: function(page) {
-      services.refreshAllVisibleInstances(page);
-    },
-    onInstanceRemoved: function(instId) {
-      services.cleanupRemovedInstance(instId);
-    }
-  });
+<!-- MODALE SYNCHRO -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>☁️ Synchronisation entre appareils</h3>
+    <p class="modal-hint">Saisis le même code secret sur ton téléphone et ta tablette : pages, widgets et réglages seront identiques partout. Le code est défini une fois côté serveur (voir README).</p>
+    <label for="cfgSyncCode">Code de synchro</label>
+    <input id="cfgSyncCode" type="password" autocomplete="current-password" placeholder="Laisser vide pour forcer une synchro">
+    <label for="cfgSyncProfile">Profil (permet d'avoir plusieurs dashboards)</label>
+    <input id="cfgSyncProfile" placeholder="main" autocapitalize="off">
+    <div class="status-msg" id="syncStatus" style="margin-top:8px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Synchroniser</button>
+      <button class="btn btn-danger" style="padding:9px 12px" id="btnSyncDisable" hidden>Désactiver</button>
+      <button class="btn" style="padding:9px 14px" data-modal-close>Fermer</button>
+    </div>
+    <h3 style="margin-top:16px">💾 Sauvegarde</h3>
+    <div class="modal-actions">
+      <button class="btn" style="flex:1;padding:9px" id="btnExport">Exporter (.json)</button>
+      <label class="btn file-btn" style="flex:1;padding:9px">Importer…<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="app-version" id="appVersion"></p>
+  </div>
+</div>
 
-  services.attachLayout(layout);
-  services.loadAllInstanceConfigs();
-  layout.init();
-  services.startTimers();
-
-  document.getElementById('btnOpenStock').addEventListener('click', function() { layout.openStockModal(); });
-  document.getElementById('btnCloseStock').addEventListener('click', function() { layout.closeStockModal(); });
-  document.getElementById('btnOpenPageCfg').addEventListener('click', function() { layout.openPageSettingsModal(); });
-  document.getElementById('btnClosePageCfg').addEventListener('click', function() { layout.closePageSettingsModal(); });
-  document.getElementById('btnSavePageCfg').addEventListener('click', function() { layout.savePageSettings(); });
-  document.getElementById('btnNewPage').addEventListener('click', function() { layout.createNewPage(); });
-  document.getElementById('btnDeletePage').addEventListener('click', function() { layout.deleteCurrentPage(); });
-  document.getElementById('btnEditLayout').addEventListener('click', function() { layout.toggleEditMode(); });
-  document.getElementById('btnResetPage').addEventListener('click', function() { layout.resetCurrentPageLayout(); });
-
-  document.getElementById('btnFullscreen').addEventListener('click', function() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {});
-    else document.exitFullscreen().catch(function() {});
-  });
-
-  document.getElementById('stockList').addEventListener('click', function(e) {
-    const addBtn = e.target.closest('[data-stock-add]');
-    if (addBtn) {
-      layout.addWidgetInstance(addBtn.dataset.stockAdd);
-      return;
-    }
-    const remBtn = e.target.closest('[data-stock-rem-last]');
-    if (remBtn) {
-      layout.removeLastInstanceOfType(remBtn.dataset.stockRemLast);
-    }
-  });
-
-  document.getElementById('cfgCardBgPreset').addEventListener('change', function(e) {
-    document.getElementById('customColorRow').style.display = e.target.value === 'custom' ? 'block' : 'none';
-  });
-  document.getElementById('cfgCardBgColor').addEventListener('input', function(e) {
-    document.getElementById('cfgCardBgHex').textContent = e.target.value;
-  });
-  document.getElementById('btnSaveCardStyle').addEventListener('click', function() { services.saveCardStyle(); });
-  document.getElementById('btnResetCardStyle').addEventListener('click', function() { services.resetCardStyle(); });
-  document.getElementById('btnCloseCardStyle').addEventListener('click', function() { services.closeCardStyleModal(); });
-
-  document.getElementById('btnCloseClockCfg').addEventListener('click', function() { services.closeClockModal(); });
-  document.getElementById('btnSaveClockCfg').addEventListener('click', function() { services.saveClockConfig(); });
-  document.getElementById('cfgClockScale').addEventListener('input', function(e) {
-    services.previewClockScale(Number(e.target.value) || 100);
-  });
-
-  document.getElementById('btnCloseAnalogCfg').addEventListener('click', function() { services.closeAnalogModal(); });
-  document.getElementById('btnSaveAnalogCfg').addEventListener('click', function() { services.saveAnalogConfig(); });
-
-  document.getElementById('btnCloseWeatherCity').addEventListener('click', function() { services.closeWeatherCityModal(); });
-  document.getElementById('btnSaveWeatherCity').addEventListener('click', function() { services.saveWeatherCity(); });
-
-  document.getElementById('btnCloseStockPick').addEventListener('click', function() { services.closeStockPickerModal(); });
-  document.getElementById('btnSaveStockPick').addEventListener('click', function() { services.saveStockPicker(); });
-
-  document.getElementById('btnCloseTrash').addEventListener('click', function() { services.closeTrashModal(); });
-  document.getElementById('btnSaveTrash').addEventListener('click', function() { services.saveTrashConfig(); });
-
-  document.getElementById('btnCloseBday').addEventListener('click', function() { services.closeBdayModal(); });
-  document.getElementById('btnSaveBday').addEventListener('click', function() { services.saveBdayConfig(); });
-
-  document.getElementById('btnCloseRdv').addEventListener('click', function() { services.closeRdvModal(); });
-  document.getElementById('btnSaveRdv').addEventListener('click', function() { services.saveRdvConfig(); });
-
-  document.querySelectorAll('.nav-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { layout.switchTab(btn.dataset.target); });
-  });
-</script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
