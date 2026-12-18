@@ -69,7 +69,28 @@ Les réglages de l'ancienne version sont stockés dans le navigateur, à l'adres
 
 Le bouton ☁️ propose aussi **Exporter / Importer** une sauvegarde `.json`.
 
+## Volets Shelly (Shelly Cloud, HTTPS)
+
+Les volets sont pilotés **par le serveur de l'appli** via l'API Shelly Cloud : tout reste en HTTPS, ça marche depuis n'importe où (pas seulement chez toi), et la clé Shelly n'est jamais envoyée au navigateur.
+
+**Sécurité**
+- La clé Shelly et les identifiants des volets sont des *secrets Cloudflare*, invisibles côté appli.
+- Chaque appel exige ton **code d'accès** (le même que la synchro, bouton ☁️), comparé en temps constant, limité à 60 requêtes/minute par adresse IP, et refusé s'il vient d'un autre site.
+- Seules les actions *ouvrir / fermer / stop / position 0-100* sont possibles, et uniquement sur les volets déclarés ; le serveur Shelly doit être en `*.shelly.cloud`.
+- Chaque commande est **journalisée** (date, volet, action, IP) dans D1, les 500 dernières sont gardées.
+- Conseil : choisis un code d'accès long (≥ 20 caractères, gestionnaire de mots de passe) et active, si tu veux aller plus loin, *Cloudflare Access* devant l'appli.
+
+**Configuration (une fois)**
+1. Application Shelly → *Paramètres utilisateur → Autorisation cloud → Obtenir la clé*. Note la **clé** et le **serveur** (ex. `shelly-123-eu.shelly.cloud`).
+2. Identifiant de chaque volet : application Shelly → appareil → *Paramètres → Infos sur l'appareil* (12 caractères hexadécimaux).
+3. Dans Cloudflare (*Workers & Pages → dashboard → Settings → Variables and Secrets*), ajouter 3 secrets :
+   - `SHELLY_AUTH_KEY` : la clé
+   - `SHELLY_HOST` : le serveur
+   - `SHELLY_DEVICES` : `Salon:a8032ab12345,Chambre:b48a0a1cd978` (un nom puis l'identifiant, séparés par des virgules ; `:1` après l'identifiant pour la voie n°2 d'un Shelly Plus 2PM)
+4. Dans le widget Volet : ⚙️ → choisir le volet.
+
+Limite : Shelly Cloud accepte 1 requête par seconde ; l'état se rafraîchit toutes les 15 s (2,5 s pendant un mouvement).
+
 ## Limites connues
 
-- **Volet Shelly** : depuis une appli en HTTPS, les navigateurs bloquent les appels vers une adresse locale (`http://192.168.x.x`). Le widget fonctionne si l'appli est ouverte en `http://` sur le réseau local. Pour un pilotage à distance, il faudrait passer par l'API Shelly Cloud (via le Worker).
 - **Bourse** : le widget TradingView nécessite une connexion.

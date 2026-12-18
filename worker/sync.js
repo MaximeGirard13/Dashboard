@@ -5,26 +5,12 @@
  * Résolution des conflits : la version la plus récente (updatedAt) gagne ;
  * si le serveur a plus récent, il répond 409 avec sa version.
  */
+import { authorize, json, tokenMatches } from './auth.js';
+
+export { tokenMatches };
+
 const MAX_BODY = 512 * 1024;
 const PROFILE_RE = /^[a-z0-9_-]{1,32}$/i;
-
-const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
-  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }
-});
-
-async function sha256(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return new Uint8Array(buf);
-}
-
-/** Comparaison en temps constant (via empreintes de même longueur). */
-export async function tokenMatches(given, expected) {
-  if (!given || !expected) return false;
-  const [a, b] = await Promise.all([sha256(given), sha256(expected)]);
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
-}
 
 export function isValidState(data) {
   return Boolean(data && typeof data === 'object' && Array.isArray(data.pages) && data.pages.length > 0
@@ -36,12 +22,9 @@ async function readRow(env, id) {
 }
 
 export async function handleSync(request, env) {
-  if (!env.SYNC_SECRET) return json(503, { error: 'Synchro non configurée (SYNC_SECRET manquant)' });
   if (!env.DB) return json(503, { error: 'Base D1 non liée' });
-
-  const auth = request.headers.get('authorization') || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!(await tokenMatches(token, env.SYNC_SECRET))) return json(401, { error: 'Code de synchro invalide' });
+  const denied = await authorize(request, env, env.SYNC_SECRET, { limiterKey: 'sync' });
+  if (denied) return denied;
 
   const profile = new URL(request.url).searchParams.get('profile') || 'main';
   if (!PROFILE_RE.test(profile)) return json(400, { error: 'Profil invalide' });

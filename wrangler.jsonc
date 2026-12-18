@@ -13,6 +13,12 @@
   // Base SQL gratuite (D1). Elle est créée automatiquement au premier déploiement.
   "d1_databases": [
     { "binding": "DB", "database_name": "dashboard", "migrations_dir": "migrations" }
+  ],
+  // Anti force brute : 60 requêtes protégées par minute et par adresse IP.
+  "ratelimits": [
+    { "name": "AUTH_LIMITER", "namespace_id": "718203", "simple": { "limit": 60, "period": 60 } }
   ]
-  // Secret à définir une fois : npx wrangler secret put SYNC_SECRET
+  // Secrets (Cloudflare → Workers & Pages → dashboard → Settings → Variables and Secrets) :
+  //   SYNC_SECRET      code d'accès (synchro + volets)
+  //   SHELLY_AUTH_KEY  clé Shelly Cloud, SHELLY_HOST serveur Shelly, SHELLY_DEVICES « Nom:identifiant,… »
 }

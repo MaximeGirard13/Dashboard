@@ -360,9 +360,9 @@
 <div class="modal-backdrop" id="shellyModal">
   <div class="modal" role="dialog" aria-modal="true">
     <h3>🪟 Volet Shelly</h3>
-    <label for="cfgShellyIp">Adresse IP locale du Shelly Plus 2PM</label>
-    <input id="cfgShellyIp" placeholder="192.168.1.42" inputmode="decimal">
-    <p class="modal-hint">Les commandes locales ne fonctionnent que si l'appli est ouverte en <code>http://</code> sur le même réseau (les navigateurs bloquent l'accès au réseau local depuis une appli HTTPS).</p>
+    <label for="cfgShellyDevice">Volet à piloter</label>
+    <select id="cfgShellyDevice"></select>
+    <p class="modal-hint">Les volets sont déclarés côté serveur (Shelly Cloud). Les commandes passent en HTTPS par le serveur de l'appli et exigent le code d'accès de la synchro (bouton ☁️).</p>
     <div class="status-msg" id="shellyStatus"></div>
     <div class="modal-actions">
       <button class="btn btn-open" style="flex:1;padding:9px" data-modal-save>Enregistrer</button>
