@@ -39,7 +39,7 @@ export class WidgetHost {
   /** Construit le contenu d'une carte (appelé par le LayoutManager). */
   build(card, inst) {
     const def = WIDGETS[inst.type];
-    if (!def) { card.innerHTML = '<div class="status-msg">Widget inconnu : ' + inst.type + '</div>'; return; }
+    if (!def) { card.textContent = 'Widget inconnu : ' + inst.type; card.classList.add('status-msg'); return; }
     def.render(card, inst, this.ctx);
     if (!card.dataset.defaultTitle) {
       card.dataset.defaultTitle = card.querySelector('[data-role="card-header-title"]')?.textContent || '';

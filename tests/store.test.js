@@ -68,3 +68,20 @@ describe('import / export', () => {
     expect(s.importData({ foo: 1 })).toBe(false);
   });
 });
+
+import { sanitizeSynced } from '../src/core/validate.js';
+
+describe('validation des données importées', () => {
+  const base = { schema: 3, pages: [], configs: {}, cardStyles: {}, font: 'system', updatedAt: 0 };
+  it('rejette un état sans page exploitable', () => {
+    expect(sanitizeSynced({ pages: [{ items: 'x' }] }, base)).toBeNull();
+    expect(sanitizeSynced(null, base)).toBeNull();
+  });
+  it('borne les coordonnées, retire les éléments invalides et les doublons', () => {
+    const r = sanitizeSynced({ pages: [{ id: 'p', title: 't', items: [
+      { id: 'a', type: 'clock', col: '3; background:red', span: 9999, row: -5, rspan: 2 },
+      { id: 'a', type: 'clock' }, { type: 'x' }, 'n\'importe quoi'
+    ] }] }, base);
+    expect(r.pages[0].items).toEqual([{ id: 'a', type: 'clock', col: 1, span: 200, row: 1, rspan: 2 }]);
+  });
+});
