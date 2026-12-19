@@ -1,11 +1,12 @@
 /*
  * Store central de l'application : une seule source de vérité, persistée en
- * localStorage et (optionnellement) synchronisée avec Supabase.
+ * localStorage et (optionnellement) synchronisée via le Worker Cloudflare (D1).
  *
  *  - `synced`  : ce qui suit l'utilisateur d'un appareil à l'autre
  *                (pages, configuration des widgets, styles, police).
  *  - `device`  : ce qui reste propre à l'appareil (page/onglet actifs).
  */
+import { sanitizeSynced } from './validate.js';
 import { defaultPages } from '../layout/catalog.js';
 import { readLegacyState } from './migrations.js';
 
@@ -30,7 +31,7 @@ export class Store {
   load() {
     const saved = this.readSaved();
     if (saved) {
-      this.synced = { ...emptySynced(), ...saved.synced };
+      this.synced = sanitizeSynced(saved.synced, emptySynced()) || emptySynced();
       this.device = { ...this.device, ...saved.device };
     } else {
       const legacy = readLegacyState(this.storage, this.defaults);
@@ -134,8 +135,9 @@ export class Store {
 
   /** Remplace l'état synchronisé par une version distante plus récente. */
   applyRemote(remoteSynced) {
-    if (!remoteSynced || !Array.isArray(remoteSynced.pages) || !remoteSynced.pages.length) return false;
-    this.synced = { ...emptySynced(), ...clone(remoteSynced) };
+    const clean = sanitizeSynced(remoteSynced, emptySynced());
+    if (!clean) return false;
+    this.synced = clean;
     this.ensureActivePage();
     this.persist();
     this.emit('remote');
@@ -158,7 +160,7 @@ export class Store {
   importData(data) {
     let synced = null;
     if (data?.synced && Array.isArray(data.synced.pages)) {
-      synced = { ...emptySynced(), ...data.synced };
+      synced = sanitizeSynced(data.synced, emptySynced());
     } else if (data?.legacy && typeof data.legacy === 'object') {
       const mem = new Map(Object.entries(data.legacy).map(([k, v]) => [k, String(v)]));
       const legacy = readLegacyState({ getItem: (k) => (mem.has(k) ? mem.get(k) : null) }, this.defaults);
