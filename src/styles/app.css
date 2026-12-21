@@ -145,9 +145,11 @@ button, input, select, textarea {
   position: relative;
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
   gap: 7px;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -177,6 +179,14 @@ button, input, select, textarea {
   overflow: hidden;
 }
 .card.page-visible { display: flex; }
+
+/* Portrait : cartes empilées, largeur en quarts d'écran et hauteur choisies en mode édition */
+@media not all and (orientation: landscape) and (min-width: 560px) {
+  .card { grid-column: span var(--m-span, 4); order: var(--m-order, 0); }
+  .card.has-height { height: var(--m-height); min-height: 0; }
+  .app-shell.edit-mode .card .drag-handle { display: none; }
+  .select-frame :is(.rz-left, .rz-bl) { display: none; }
+}
 
 /* Si l'utilisateur personnalise l'arrière-plan d'une carte (y compris météo), son choix prime */
 .card.has-custom-bg {
@@ -229,20 +239,58 @@ button, input, select, textarea {
 }
 .app-shell.edit-mode .remove-widget-btn { display: inline-flex; }
 
-.rz-handle { display: none; position: absolute; touch-action: none; z-index: 25; }
-.app-shell.edit-mode .rz-handle { display: flex; }
-.rz-right { top: 20%; right: 0; width: 11px; height: 60%; cursor: ew-resize; align-items: center; justify-content: center; }
-.rz-right::after { content: ""; width: 3px; height: 22px; border-radius: 999px; background: rgba(74, 222, 128, 0.78); }
-.rz-left { top: 20%; left: 0; width: 11px; height: 60%; cursor: ew-resize; align-items: center; justify-content: center; }
-.rz-left::after { content: ""; width: 3px; height: 22px; border-radius: 999px; background: rgba(56, 189, 248, 0.78); }
-.rz-bottom { left: 20%; bottom: 0; width: 60%; height: 11px; cursor: ns-resize; align-items: center; justify-content: center; }
-.rz-bottom::after { content: ""; width: 26px; height: 3px; border-radius: 999px; background: rgba(74, 222, 128, 0.78); }
-.rz-corner {
-  right: 1px; bottom: 1px; width: 19px; height: 19px; border-radius: 5px 0 11px 0;
-  background: rgba(74, 222, 128, 0.25); border-top: 1px solid rgba(74, 222, 128, 0.7);
-  border-left: 1px solid rgba(74, 222, 128, 0.7); color: var(--green);
-  font-size: 0.6rem; font-weight: 800; align-items: center; justify-content: center; cursor: nwse-resize;
+/* Cadre de l'élément sélectionné : grandes zones tactiles, à cheval sur ses bords */
+.select-frame { position: absolute; z-index: 60; border: 2px solid var(--green); border-radius: 12px; pointer-events: none; }
+.select-frame.blocked { border-color: var(--red); }
+.rz-handle { --out: -22px; position: absolute; pointer-events: auto; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.rz-handle::after { content: ""; border-radius: 999px; background: var(--green); box-shadow: 0 0 0 2px #000; }
+.select-frame.blocked .rz-handle::after { background: var(--red); }
+/* Rien en haut : les boutons de la carte (⚙️ 🎨 ✕) doivent rester accessibles. */
+.rz-left, .rz-right { top: 30px; bottom: 14px; width: 44px; cursor: ew-resize; }
+.rz-left::after, .rz-right::after { width: 7px; height: min(38px, 70%); }
+.rz-bottom { left: 14px; right: 14px; height: 44px; cursor: ns-resize; }
+.rz-bottom::after { height: 7px; width: min(38px, 70%); }
+.rz-corner { width: 44px; height: 44px; z-index: 1; }
+.rz-corner::after { width: 17px; height: 17px; }
+.rz-br { cursor: nwse-resize; }
+.rz-bl { cursor: nesw-resize; }
+.rz-left, .rz-bl { left: var(--out); }
+.rz-right, .rz-br { right: var(--out); }
+.rz-bottom, .rz-bl, .rz-br { bottom: var(--out); }
+/* Contre le bord de l'écran, la poignée rentre dans la carte pour rester attrapable. */
+.select-frame.at-left :is(.rz-left, .rz-bl) { left: -8px; }
+.select-frame.at-right :is(.rz-right, .rz-br) { right: -8px; }
+.select-frame.at-bottom :is(.rz-bottom, .rz-bl, .rz-br) { bottom: -8px; }
+
+.size-bar {
+  display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; flex-shrink: 0;
+  background: #0b0d13; border: 1px solid var(--border); border-radius: 12px; padding: 4px 8px; min-height: 50px;
 }
+.app-shell.edit-mode .size-bar { display: flex; }
+.size-name { font-size: 0.8rem; font-weight: 700; color: var(--green); }
+.size-bar.empty .size-name { color: var(--muted); }
+.size-bar.empty .size-group { display: none; }
+.size-group { display: flex; align-items: center; gap: 4px; font-size: 0.74rem; color: var(--muted); }
+.size-bar button {
+  min-width: 42px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card-soft); color: var(--text); font-size: 1.1rem; font-weight: 800; cursor: pointer;
+}
+.size-bar .size-undo { font-size: 0.78rem; padding: 0 10px; }
+.size-bar button:active { background: #2d3548; }
+.size-bar button:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 559px) {
+  /* Téléphone : nom et « Annuler » sur une ligne, les trois réglages dessous */
+  .size-bar { display: none; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 8px; }
+  .app-shell.edit-mode .size-bar { display: grid; }
+  .size-name { grid-column: 1 / 3; }
+  .size-undo { grid-column: 3; grid-row: 1; }
+  .size-group { flex-wrap: wrap; width: 90px; justify-content: center; gap: 2px 4px; }
+  .size-group > span { width: 100%; text-align: center; }
+}
+
+/* En édition, on manipule la carte entière : son contenu ne capte plus les gestes. */
+.app-shell.edit-mode .card { cursor: pointer; }
+.app-shell.edit-mode .card > :not(.card-title) { pointer-events: none; }
 
 .bottom-nav {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
@@ -487,12 +535,13 @@ button, input, select, textarea {
     display: grid;
     grid-template-columns: repeat(var(--page-cols, 48), minmax(0, 1fr));
     grid-template-rows: repeat(var(--page-rows, 12), minmax(0, 1fr));
-    gap: 3px;
+    align-content: stretch;
+    gap: 0; /* l'espace vient des marges : il ne dépend pas du nombre de lignes */
     overflow: hidden;
   }
-  .app-shell.edit-mode .grid {
-    overflow-y: auto;
-  }
+  .card, .ghost-preview { grid-column: var(--g-col); grid-row: var(--g-row); margin: 1.5px; }
+  .app-shell.edit-mode .card { touch-action: none; }
+  .size-order { display: none; }
   .card.page-visible { display: flex; padding: 4px 6px; border-radius: 10px; min-height: 0; }
 }
 

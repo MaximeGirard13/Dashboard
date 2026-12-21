@@ -3,6 +3,7 @@
  * pour que la mise à jour vers la PWA ne fasse rien perdre.
  */
 import { sanitizeUrl } from '../lib/http.js';
+import { sanitizeBirthdays } from './validate.js';
 
 const LEGACY_LAYOUT_KEYS = [
   'mi10_boards_state', 'mi10_multi_boards_v6', 'mi10_multi_boards_v5', 'mi10_multi_boards_v4',
@@ -90,4 +91,32 @@ export function readLegacyState(storage, defaults) {
     cardStyles,
     prefs: { ...(font ? { font } : {}), ...(activeTab ? { activeTab } : {}) }
   };
+}
+
+/** Format 3 -> 4 : lignes deux fois plus fines, sans changer l'aspect de la page. */
+export function doubleRows(page) {
+  return {
+    ...page,
+    rows: Math.min(48, page.rows) * 2, // 48 : ancien maximum
+    items: page.items.map((it) => ({ ...it, row: (it.row - 1) * 2 + 1, rspan: it.rspan * 2 }))
+  };
+}
+
+/** Réunit deux jeux d'anniversaires sans rien perdre (`a` est prioritaire). */
+export function mergeBirthdays(a, b) {
+  const lines = (a.manual + '\n' + b.manual).split('\n').map((l) => l.trim()).filter(Boolean);
+  const extra = b.manual.split('\n').some((l) => l.trim() && !a.manual.split('\n').some((x) => x.trim() === l.trim()));
+  return {
+    url: a.url || b.url,
+    filter: a.url || !b.url ? a.filter : b.filter,
+    manual: extra ? [...new Set(lines)].join('\n') : a.manual
+  };
+}
+
+/** Rassemble les réglages des widgets Anniversaires, autrefois propres à chaque widget. */
+export function collectBirthdays(state) {
+  const ids = state.pages.flatMap((p) => p.items).filter((it) => it.type === 'birthdays').map((it) => it.id);
+  return [...new Set([...ids, 'birthdays'])]
+    .map((id) => sanitizeBirthdays(state.configs[id]))
+    .reduce(mergeBirthdays, sanitizeBirthdays(null));
 }

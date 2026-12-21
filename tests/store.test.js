@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Store, STORAGE_KEY } from '../src/core/store.js';
+import { Store, STORAGE_KEY, V3_KEY } from '../src/core/store.js';
 
 class MemoryStorage {
   constructor(init = {}) { this.data = new Map(Object.entries(init)); }
@@ -28,26 +28,86 @@ describe('store', () => {
     expect(s.config('stock').preset).toBe('NASDAQ:AAPL|Apple');
     expect(s.config('shutter').ip).toBe('192.168.1.42');
     expect(s.font).toBe('mono');
-    expect(JSON.parse(storage.getItem(STORAGE_KEY)).synced.font).toBe('mono');
+    expect(JSON.parse(storage.getItem(STORAGE_KEY)).local.font).toBe('mono');
   });
 
   it('notifie et horodate les modifications', () => {
     const s = new Store({ storage: new MemoryStorage() }).load();
     const events = [];
-    s.subscribe((e) => events.push(e.origin));
+    s.subscribe((e) => events.push(e.origin + ':' + e.scope));
     s.setConfig('clock', { tz: 'UTC' });
-    expect(events).toEqual(['local']);
-    expect(s.synced.updatedAt).toBeGreaterThan(0);
+    expect(s.shared.updatedAt).toBe(0);
+    s.setShared('birthdays', { manual: '14/03 Evan' });
+    expect(events).toEqual(['local:local', 'local:shared']);
+    expect(s.shared.updatedAt).toBeGreaterThan(0);
   });
 
-  it('applique une version distante sans toucher à l\'état de l\'appareil', () => {
+  it('reçoit les anniversaires sans toucher à l\'organisation de l\'appareil', () => {
     const s = new Store({ storage: new MemoryStorage() }).load();
+    s.update((l) => { l.pages[0].title = 'Ma tablette'; });
     s.updateDevice({ activeTab: 'meteo' });
-    const remote = { ...s.snapshot(), font: 'serif', updatedAt: Date.now() + 1000 };
-    expect(s.applyRemote(remote)).toBe(true);
-    expect(s.font).toBe('serif');
+    const before = JSON.stringify(s.local);
+    expect(s.applyRemote({ birthdays: { manual: '14/03 Evan' }, updatedAt: 5, pages: [], font: 'serif' })).toBe(true);
+    expect(s.shared).toEqual({ birthdays: { url: '', filter: 'all', manual: '14/03 Evan' }, updatedAt: 5 });
+    expect(JSON.stringify(s.local)).toBe(before);
     expect(s.device.activeTab).toBe('meteo');
-    expect(s.applyRemote({ pages: [] })).toBe(false);
+    expect(s.applyRemote({ pages: [], updatedAt: 9 })).toBe(false); // ancien format
+  });
+
+  it('réunit les anniversaires au premier contact avec la synchro', () => {
+    const s = new Store({ storage: new MemoryStorage() }).load();
+    expect(s.joinShared({ birthdays: { manual: '14/03 Evan' }, updatedAt: 5 })).toBe(false);
+    s.setShared('birthdays', { manual: '02/01 Zoé' });
+    expect(s.joinShared({ birthdays: { manual: '14/03 Evan' }, updatedAt: 5 })).toBe(true);
+    expect(s.shared.birthdays.manual).toBe('14/03 Evan\n02/01 Zoé');
+  });
+
+  const v3 = () => ({
+    synced: {
+      schema: 3, font: 'serif', updatedAt: 1000, cardStyles: { c: { title: 'X' } },
+      configs: { b1: { url: 'https://a/x.ics', filter: 'keyword', manual: '14/03 Evan' }, b2: { url: '', filter: 'all', manual: '02/01 Zoé' }, c: { tz: 'UTC' } },
+      pages: [{ id: 'p', title: 'Salon', cols: 48, rows: 12, items: [
+        { id: 'b1', type: 'birthdays', col: 1, span: 10, row: 1, rspan: 4 },
+        { id: 'b2', type: 'birthdays', col: 11, span: 10, row: 5, rspan: 3 },
+        { id: 'c', type: 'clock', col: 21, span: 10, row: 1, rspan: 4 }
+      ] }]
+    },
+    device: { activePageId: 'p', activeTab: 'prev' }
+  });
+
+  it('reprend l\'organisation du format 3 sans rien perdre', () => {
+    const storage = new MemoryStorage({ [V3_KEY]: JSON.stringify(v3()) });
+    const s = new Store({ storage }).load();
+    expect(s.activePage()).toMatchObject({ title: 'Salon', rows: 24 });
+    expect(s.activePage().items[1]).toMatchObject({ row: 9, rspan: 6, col: 11, span: 10 });
+    expect(s.config('c').tz).toBe('UTC');
+    expect(s.cardStyle('c').title).toBe('X');
+    expect(s.font).toBe('serif');
+    expect(s.device.activeTab).toBe('prev');
+    expect(s.shared).toEqual({ birthdays: { url: 'https://a/x.ics', filter: 'keyword', manual: '14/03 Evan\n02/01 Zoé' }, updatedAt: 1000 });
+    // Second démarrage : la conversion n'est pas refaite.
+    expect(new Store({ storage }).load().activePage().rows).toBe(24);
+  });
+
+  it('un appareil sans anniversaire n\'écrasera pas ceux des autres', () => {
+    const old = v3();
+    old.synced.configs = {};
+    const s = new Store({ storage: new MemoryStorage({ [V3_KEY]: JSON.stringify(old) }) }).load();
+    expect(s.shared.updatedAt).toBe(0);
+  });
+
+  it('retirer un widget Anniversaires garde les anniversaires', () => {
+    const s = new Store({ storage: new MemoryStorage({ [V3_KEY]: JSON.stringify(v3()) }) }).load();
+    s.removeInstanceData('b1');
+    expect(s.shared.birthdays.manual).toContain('Evan');
+  });
+
+  it('importe une sauvegarde au format 3 en complétant les anniversaires', () => {
+    const s = new Store({ storage: new MemoryStorage() }).load();
+    s.setShared('birthdays', { manual: '30/06 Léa' });
+    expect(s.importData({ app: 'dashboard', format: 3, synced: v3().synced })).toBe(true);
+    expect(s.activePage()).toMatchObject({ title: 'Salon', rows: 24 });
+    expect(s.shared.birthdays.manual).toBe('30/06 Léa\n14/03 Evan\n02/01 Zoé');
   });
 });
 
@@ -64,21 +124,21 @@ describe('import / export', () => {
     const s = new Store({ storage: new MemoryStorage() }).load();
     expect(s.importData({ legacy: { mi10_global_font: 'serif', bday_manual: '14/03 Evan 2016' } })).toBe(true);
     expect(s.font).toBe('serif');
-    expect(s.config('birthdays').manual).toBe('14/03 Evan 2016');
+    expect(s.shared.birthdays.manual).toBe('14/03 Evan 2016');
     expect(s.importData({ foo: 1 })).toBe(false);
   });
 });
 
-import { sanitizeSynced } from '../src/core/validate.js';
+import { sanitizeLocal } from '../src/core/validate.js';
 
 describe('validation des données importées', () => {
-  const base = { schema: 3, pages: [], configs: {}, cardStyles: {}, font: 'system', updatedAt: 0 };
+  const base = { schema: 4, pages: [], configs: {}, cardStyles: {}, font: 'system' };
   it('rejette un état sans page exploitable', () => {
-    expect(sanitizeSynced({ pages: [{ items: 'x' }] }, base)).toBeNull();
-    expect(sanitizeSynced(null, base)).toBeNull();
+    expect(sanitizeLocal({ pages: [{ items: 'x' }] }, base)).toBeNull();
+    expect(sanitizeLocal(null, base)).toBeNull();
   });
   it('borne les coordonnées, retire les éléments invalides et les doublons', () => {
-    const r = sanitizeSynced({ pages: [{ id: 'p', title: 't', items: [
+    const r = sanitizeLocal({ pages: [{ id: 'p', title: 't', items: [
       { id: 'a', type: 'clock', col: '3; background:red', span: 9999, row: -5, rspan: 2 },
       { id: 'a', type: 'clock' }, { type: 'x' }, 'n\'importe quoi'
     ] }] }, base);

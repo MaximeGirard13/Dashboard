@@ -15,11 +15,15 @@ export function sanitizeItem(raw) {
   const id = str(raw.id, 80);
   const type = str(raw.type, 40);
   if (!id || !type) return null;
-  return {
+  const item = {
     id, type,
     col: int(raw.col, 1, 200, 1), span: int(raw.span, 1, 200, 12),
     row: int(raw.row, 1, 200, 1), rspan: int(raw.rspan, 1, 200, 4)
   };
+  // Taille en mode portrait (absente = pleine largeur, hauteur automatique).
+  if (raw.mw !== undefined) item.mw = int(raw.mw, 1, 4, 4);
+  if (raw.mh !== undefined) item.mh = int(raw.mh, 60, 900, 160);
+  return item;
 }
 
 export function sanitizePage(raw, index) {
@@ -29,13 +33,13 @@ export function sanitizePage(raw, index) {
   return {
     id: str(raw.id, 80, 'page_' + (index + 1)),
     title: str(raw.title, 60, 'Page ' + (index + 1)),
-    cols: int(raw.cols, 12, 96, 48), rows: int(raw.rows, 4, 60, 12),
+    cols: int(raw.cols, 12, 96, 48), rows: int(raw.rows, 4, 96, 12),
     items
   };
 }
 
-/** @returns {object|null} état synchronisé nettoyé, ou null s'il est inutilisable. */
-export function sanitizeSynced(raw, base) {
+/** @returns {object|null} organisation de l'appareil nettoyée, ou null s'il est inutilisable. */
+export function sanitizeLocal(raw, base) {
   if (!isPlainObject(raw) || !Array.isArray(raw.pages)) return null;
   const pages = raw.pages.slice(0, 50).map(sanitizePage).filter(Boolean);
   if (!pages.length) return null;
@@ -47,7 +51,17 @@ export function sanitizeSynced(raw, base) {
     pages,
     configs: isPlainObject(raw.configs) ? raw.configs : {},
     cardStyles: isPlainObject(raw.cardStyles) ? raw.cardStyles : {},
-    font: str(raw.font, 30, 'system'),
-    updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : 0
+    font: str(raw.font, 30, 'system')
   };
+}
+
+export function sanitizeBirthdays(raw) {
+  const b = isPlainObject(raw) ? raw : {};
+  return { url: str(b.url, 2000), filter: b.filter === 'keyword' ? 'keyword' : 'all', manual: str(b.manual, 50000) };
+}
+
+/** @returns {object|null} données partagées entre appareils, ou null si ce n'en est pas. */
+export function sanitizeShared(raw) {
+  if (!isPlainObject(raw) || !isPlainObject(raw.birthdays)) return null;
+  return { birthdays: sanitizeBirthdays(raw.birthdays), updatedAt: Math.max(0, Number(raw.updatedAt) || 0) };
 }

@@ -1,5 +1,7 @@
 /*
  * Synchronisation entre appareils via l'API /api/sync (Worker + Cloudflare D1).
+ * Seules les données partagées (les anniversaires) circulent : les pages, tailles
+ * et réglages restent propres à chaque appareil.
  *  - au démarrage et au retour au premier plan : récupère la version distante ;
  *  - après chaque modification locale : envoi différé (2 s) ;
  *  - toutes les 60 s quand l'appli est visible : vérifie s'il y a plus récent.
@@ -33,7 +35,7 @@ export class SyncEngine {
   }
 
   url() {
-    return this.endpoint + '?profile=' + encodeURIComponent(this.creds?.profile || 'main');
+    return this.endpoint + '?profile=' + encodeURIComponent(this.creds?.profile || 'main') + '&scope=shared';
   }
 
   headers(extra = {}) {
@@ -48,7 +50,12 @@ export class SyncEngine {
     if (res.status === 503) { this.creds = null; throw new Error((await res.json()).error); }
     localStorage.setItem(CREDS_KEY, JSON.stringify(this.creds));
     if (res.status === 404) await this.push();
-    else if (res.ok) this.merge((await res.json()).state, res.headers.get('etag'));
+    else if (res.ok) {
+      // Premier contact : on réunit les anniversaires des deux côtés, sans rien perdre.
+      this.etag = res.headers.get('etag');
+      if (this.store.joinShared((await res.json()).state)) await this.push();
+      else this.setStatus('ok');
+    }
     this.start();
   }
 
@@ -62,7 +69,7 @@ export class SyncEngine {
   /** Garde la version la plus récente entre locale et distante. */
   merge(remote, etag) {
     if (etag) this.etag = etag;
-    const localAt = this.store.synced.updatedAt || 0;
+    const localAt = this.store.shared.updatedAt;
     if (remote && remote.updatedAt > localAt) {
       this.store.applyRemote(remote);
       this.setStatus('ok', 'Reçu');
@@ -89,13 +96,14 @@ export class SyncEngine {
 
   async push() {
     if (!this.enabled) return;
+    if (!this.store.shared.updatedAt) { this.setStatus('ok'); return; } // aucun anniversaire à envoyer
     if (!navigator.onLine) { this.setStatus('offline'); return; }
     this.setStatus('syncing');
     try {
       const res = await fetch(this.url(), {
         method: 'PUT',
         headers: this.headers({ 'content-type': 'application/json' }),
-        body: JSON.stringify({ state: this.store.snapshot() })
+        body: JSON.stringify({ state: this.store.shared })
       });
       if (res.status === 409) { this.merge((await res.json()).state, res.headers.get('etag')); return; }
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -115,8 +123,8 @@ export class SyncEngine {
   start() {
     if (!this.enabled || this.started) return;
     this.started = true;
-    this.unsubscribe = this.store.subscribe(({ origin }) => {
-      if (origin !== 'remote') this.schedulePush();
+    this.unsubscribe = this.store.subscribe(({ origin, scope }) => {
+      if (scope === 'shared' && origin !== 'remote') this.schedulePush();
     });
     this.onVisible = () => { if (!document.hidden) this.pull(); };
     this.onOnline = () => this.pull();
