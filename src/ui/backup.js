@@ -46,3 +46,18 @@ export function setupBackupButtons(store, exportBtn, importInput) {
     }
   });
 }
+
+/** Liste des organisations mises de côté lors des mises à jour, remplie à l'ouverture de la fenêtre. */
+export function setupLayoutRestore(store, select, button, opener) {
+  const fill = () => {
+    const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    select.replaceChildren(...store.layoutBackups().map((b) => new Option(b.at ? 'Copie du ' + fmt.format(b.at) : 'Copie ancienne', String(b.at))));
+    button.disabled = !select.options.length;
+  };
+  opener.addEventListener('click', fill);
+  button.addEventListener('click', () => {
+    if (!confirm('Remettre cette organisation sur cet appareil ? L\'actuelle sera gardée dans la liste.')) return;
+    toast(store.restoreBackup(Number(select.value)) ? 'Organisation remise en place ✓' : 'Copie introuvable');
+    fill();
+  });
+}
