@@ -1,86 +1,112 @@
-/* Minuteur de cuisine : préréglages, pause, sonnerie et vibration à la fin. */
-import { cardHeader } from './common.js';
+/* Minuteur de cuisine. Le décompte et la sonnerie vivent dans core/timers.js et ui/timer-alerts.js. */
+import { cardHeader, cfgButton } from './common.js';
 import { role, setText } from '../lib/dom.js';
-import { toast } from '../ui/toast.js';
+import { hhmm } from '../lib/format.js';
+import { MAX_DURATION, MINUTE, formatDuration, parsePresets } from '../lib/duration.js';
+import { timers } from '../core/timers.js';
+import { openModal, field } from '../ui/modal.js';
+import { prepareSound, previewSound } from '../ui/alarm-sound.js';
 
-const PRESETS = [1, 3, 5, 10, 15, 30];
-const runtime = new Map(); // instId -> { total, endsAt, remaining, running }
+const DEFAULT_PRESETS = [1, 3, 5, 10, 15, 30];
+const TOGGLE_LABELS = { idle: '▶ Démarrer', running: '⏸ Pause', paused: '▶ Reprendre', ringing: '■ Arrêter' };
+const cards = new Map(); // id -> carte affichée
 
-const fmt = (ms) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(sec).padStart(2, '0');
-};
-
-function beep() {
-  try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.35, 0.7].forEach((t) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = 880;
-      g.gain.setValueAtTime(0.25, ac.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.3);
-      o.connect(g).connect(ac.destination);
-      o.start(ac.currentTime + t);
-      o.stop(ac.currentTime + t + 0.3);
-    });
-    setTimeout(() => ac.close(), 1500);
-  } catch { /* pas de son disponible */ }
-  navigator.vibrate?.([300, 150, 300, 150, 300]);
+function paint(card, id) {
+  const t = timers.get(id), left = timers.left(id), text = formatDuration(left);
+  setText(card, 'time', text).setAttribute('aria-label', t.state === 'idle' ? text + ', choisir une durée' : text);
+  setText(card, 'toggle', TOGGLE_LABELS[t.state]);
+  setText(card, 'end', t.state === 'running' ? '→ ' + hhmm(new Date(t.endsAt)) : '');
+  role(card, 'reset').disabled = t.state === 'idle';
+  role(card, 'minus').disabled = !timers.canAdjust(id, -MINUTE);
+  role(card, 'bar').style.width = Math.min(100, (left / t.total) * 100) + '%';
+  card.classList.toggle('timer-long', left > 60 * MINUTE - 1000);
+  for (const s of ['running', 'paused', 'ringing']) card.classList.toggle('timer-' + s, t.state === s);
 }
 
-function st(id) {
-  if (!runtime.has(id)) runtime.set(id, { total: 0, remaining: 0, endsAt: 0, running: false });
-  return runtime.get(id);
-}
+timers.subscribe(() => cards.forEach((card, id) => paint(card, id)));
 
-function paint(card, s) {
-  const left = s.running ? s.endsAt - Date.now() : s.remaining;
-  setText(card, 'time', fmt(left));
-  role(card, 'toggle').textContent = s.running ? '⏸ Pause' : s.remaining > 0 ? '▶ Reprendre' : '▶ Démarrer';
-  role(card, 'toggle').disabled = !s.running && s.remaining <= 0;
-  const pct = s.total ? Math.max(0, Math.min(100, (left / s.total) * 100)) : 0;
-  role(card, 'bar').style.width = pct + '%';
-  card.classList.toggle('timer-running', s.running);
+function openDuration(id) {
+  openModal('timerDurationModal', {
+    fill(modal) {
+      const s = Math.round(timers.get(id).duration / 1000);
+      field('cfgTimerH').value = Math.floor(s / 3600);
+      field('cfgTimerM').value = Math.floor((s % 3600) / 60);
+      field('cfgTimerS').value = s % 60;
+      for (const name of ['cfgTimerH', 'cfgTimerM', 'cfgTimerS']) {
+        field(name).onfocus = (e) => e.target.select();
+        field(name).onkeydown = (e) => { if (e.key === 'Enter') modal.querySelector('[data-modal-save]').click(); };
+      }
+    },
+    save() {
+      const n = (name) => Math.max(0, Math.trunc(Number(field(name).value)) || 0);
+      const seconds = n('cfgTimerH') * 3600 + n('cfgTimerM') * 60 + n('cfgTimerS');
+      const duration = Math.min(MAX_DURATION, seconds * 1000);
+      if (!duration) return true;
+      prepareSound();
+      timers.startWith(id, duration);
+    }
+  });
+  const minutes = field('cfgTimerM'); // le plus courant : il suffit de taper le nombre de minutes
+  minutes.focus({ preventScroll: true });
+  minutes.select();
 }
 
 export default {
   type: 'timer',
-  defaults: () => ({}),
+  defaults: () => ({ presets: DEFAULT_PRESETS, sound: 'classic' }),
+  normalize(cfg) {
+    const presets = parsePresets(Array.isArray(cfg.presets) ? cfg.presets.join(' ') : '');
+    return { ...cfg, presets: presets.length ? presets : DEFAULT_PRESETS };
+  },
 
-  render(card, inst) {
-    card.innerHTML = cardHeader('Minuteur', '')
-      + '<div class="timer-body"><div class="timer-time" data-role="time">0:00</div>'
+  render(card, inst, ctx) {
+    const id = inst.id;
+    card.innerHTML = cardHeader('Minuteur', '<span class="timer-end" data-role="end"></span>' + cfgButton())
+      + '<div class="timer-body">'
+      + '<div class="timer-dial"><button class="timer-step" data-role="minus" aria-label="Retirer 1 minute">−</button>'
+      + '<button class="timer-time" data-role="time"></button>'
+      + '<button class="timer-step" data-role="plus" aria-label="Ajouter 1 minute">+</button></div>'
       + '<div class="timer-track"><div class="timer-bar" data-role="bar"></div></div>'
-      + '<div class="timer-presets">' + PRESETS.map((m) => '<button class="stock-btn" data-min="' + m + '">' + m + ' min</button>').join('') + '</div>'
-      + '<div class="timer-actions"><button class="btn btn-open" data-role="toggle">▶ Démarrer</button><button class="btn" data-role="reset">↺</button></div></div>';
-    const s = st(inst.id);
-    card.querySelectorAll('[data-min]').forEach((b) => b.addEventListener('click', () => {
-      const add = Number(b.dataset.min) * 60000;
-      if (s.running) { s.endsAt += add; s.total += add; } else { s.remaining += add; s.total = s.remaining; }
-      paint(card, s);
-    }));
-    role(card, 'toggle').addEventListener('click', () => {
-      if (s.running) { s.remaining = s.endsAt - Date.now(); s.running = false; }
-      else if (s.remaining > 0) { s.endsAt = Date.now() + s.remaining; s.running = true; }
-      paint(card, s);
+      + '<div class="timer-presets" data-role="presets">' + ctx.cfg(inst).presets.map((m) =>
+        '<button class="stock-btn" data-min="' + m + '">' + m + '<span class="timer-unit"> min</span></button>').join('') + '</div>'
+      + '<div class="timer-actions"><button class="btn btn-open" data-role="toggle"></button>'
+      + '<button class="btn timer-set" data-role="set" aria-label="Choisir la durée">✏️<span class="timer-set-label">Durée</span></button>'
+      + '<button class="btn" data-role="reset" aria-label="Remettre à zéro">↺</button></div></div>';
+
+    const on = (name, fn) => role(card, name).addEventListener('click', (e) => { prepareSound(); fn(e); });
+    on('presets', (e) => {
+      const duration = Number(e.target.closest('[data-min]')?.dataset.min) * MINUTE;
+      if (!duration) return;
+      if (['running', 'paused'].includes(timers.get(id).state)) timers.adjust(id, duration);
+      else timers.startWith(id, duration);
     });
-    role(card, 'reset').addEventListener('click', () => {
-      Object.assign(s, { total: 0, remaining: 0, endsAt: 0, running: false });
-      paint(card, s);
-    });
-    paint(card, s);
+    on('minus', () => timers.adjust(id, -MINUTE));
+    on('plus', () => timers.adjust(id, MINUTE));
+    on('toggle', () => timers.toggle(id));
+    on('reset', () => timers.reset(id));
+    on('set', () => openDuration(id));
+    on('time', () => { if (timers.get(id).state === 'idle') openDuration(id); else timers.toggle(id); });
+
+    cards.set(id, card);
+    paint(card, id);
   },
 
-  tick(card, inst) {
-    const s = st(inst.id);
-    if (s.running && Date.now() >= s.endsAt) {
-      Object.assign(s, { running: false, remaining: 0 });
-      beep();
-      toast('⏰ Minuteur terminé !', { timeout: 10000 });
-    }
-    paint(card, s);
+  configure(inst, ctx, card) {
+    const cfg = ctx.cfg(inst);
+    openModal('timerModal', {
+      fill() {
+        field('cfgTimerPresets').value = cfg.presets.join(', ');
+        field('cfgTimerSound').value = cfg.sound;
+        field('btnTimerListen').onclick = () => previewSound(field('cfgTimerSound').value);
+      },
+      save: () => {
+        const presets = parsePresets(field('cfgTimerPresets').value);
+        ctx.setCfg(inst, { presets: presets.length ? presets : DEFAULT_PRESETS, sound: field('cfgTimerSound').value });
+        this.render(card, inst, ctx);
+        ctx.setTitle(card, inst, 'Minuteur');
+      }
+    });
   },
 
-  dispose(inst) { runtime.delete(inst.id); }
+  dispose(inst) { cards.delete(inst.id); }
 };
