@@ -30,7 +30,7 @@ export default defineConfig({
         lang: 'fr',
         start_url: '/',
         scope: '/',
-        display: 'standalone',
+        display: 'fullscreen', // Android ne met à jour une appli déjà installée que si `display` change
         display_override: ['fullscreen', 'standalone'],
         orientation: 'any',
         background_color: '#000000',

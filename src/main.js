@@ -8,6 +8,7 @@ import { initCardStyleForm } from './ui/card-style.js';
 import { SyncEngine } from './sync/sync-engine.js';
 import { setupSyncUi } from './sync/sync-ui.js';
 import { setupPwa, setupInstallButton } from './pwa/register.js';
+import { isTablet, setupFullscreen } from './ui/fullscreen.js';
 import { byId } from './lib/dom.js';
 import { handleImportLink, setupBackupButtons } from './ui/backup.js';
 
@@ -35,13 +36,14 @@ sync.start();
 
 setupPwa({ isBusy: () => layout.isEditMode });
 setupInstallButton(byId('btnInstall'));
+setupFullscreen(store, byId('btnFullscreen'));
 
 byId('appVersion').textContent = 'v' + __APP_VERSION__;
 
 // Tablette installée en écran mural : garde l'écran allumé (pas sur téléphone, pour la batterie).
 async function keepAwake() {
   try {
-    const isInstalledTablet = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && Math.min(screen.width, screen.height) >= 600;
+    const isInstalledTablet = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && isTablet();
     if (document.visibilityState === 'visible' && 'wakeLock' in navigator && isInstalledTablet) {
       await navigator.wakeLock.request('screen');
     }

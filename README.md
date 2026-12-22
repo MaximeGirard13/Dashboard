@@ -62,6 +62,8 @@ Pour tester la synchro en local : copier `.dev.vars.example` en `.dev.vars`, pui
 - **Android (Chrome)** : ouvrir l'adresse → bouton « ⬇️ Installer » (ou menu ⋮ → *Installer l'application*).
 - **iPhone / iPad (Safari)** : bouton Partager → *Sur l'écran d'accueil*.
 
+Sur tablette, l'appli s'affiche en plein écran : si les barres d'Android sont visibles à l'ouverture, elles disparaissent au premier toucher. Le bouton ⛶ désactive ou réactive ce comportement sur l'appareil.
+
 Sur une tablette installée, l'écran reste allumé tant que l'appli est affichée (idéal en écran mural).
 
 ### Récupérer les réglages de l'ancienne version
