@@ -37,6 +37,24 @@
 
   <div class="grid" id="appGrid">
     <div class="ghost-preview" id="ghostPreview"></div>
+    <div class="select-frame" id="selectFrame" hidden>
+      <span class="rz-handle rz-bottom" data-rz="bottom"></span>
+      <span class="rz-handle rz-left" data-rz="left"></span>
+      <span class="rz-handle rz-right" data-rz="right"></span>
+      <span class="rz-handle rz-corner rz-bl" data-rz="bottom left"></span>
+      <span class="rz-handle rz-corner rz-br" data-rz="bottom right"></span>
+    </div>
+  </div>
+
+  <div class="size-bar" id="sizeBar" role="toolbar" aria-label="Taille de l'élément">
+    <span class="size-name" id="sizeName"></span>
+    <div class="size-group"><span>Largeur</span>
+      <button data-size="w-" aria-label="Réduire la largeur">−</button><button data-size="w+" aria-label="Augmenter la largeur">+</button></div>
+    <div class="size-group"><span>Hauteur</span>
+      <button data-size="h-" aria-label="Réduire la hauteur">−</button><button data-size="h+" aria-label="Augmenter la hauteur">+</button></div>
+    <div class="size-group size-order"><span>Ordre</span>
+      <button data-size="up" aria-label="Monter">▲</button><button data-size="down" aria-label="Descendre">▼</button></div>
+    <button class="size-undo" data-size="undo" aria-label="Annuler le dernier changement">↶ Annuler</button>
   </div>
 
   <nav class="bottom-nav" aria-label="Catégories">
@@ -274,8 +292,8 @@
         <input id="cfgPageCols" type="number" min="24" max="96" step="2">
       </div>
       <div>
-        <label>Lignes (6 à 48)</label>
-        <input id="cfgPageRows" type="number" min="6" max="48" step="1">
+        <label>Lignes (12 à 96)</label>
+        <input id="cfgPageRows" type="number" min="12" max="96" step="1">
       </div>
     </div>
 
@@ -311,7 +329,7 @@
   <div class="modal" role="dialog" aria-modal="true">
     <h3>🎂 Anniversaires • Agenda & Dates</h3>
     <p style="font-size:0.75rem;color:var(--muted);line-height:1.38">
-      Lie une URL <code>.ics</code> / JSON ou saisis tes dates localement.
+      Lie une URL <code>.ics</code> / JSON ou saisis tes dates. Elles sont partagées avec tes autres appareils si la synchro ☁️ est active.
     </p>
     <label>URL Agenda (.ics ou JSON)</label>
     <input id="cfgBdayUrl" placeholder="Coller l'URL ici...">
@@ -421,10 +439,10 @@
 <div class="modal-backdrop" id="syncModal">
   <div class="modal" role="dialog" aria-modal="true">
     <h3>☁️ Synchronisation entre appareils</h3>
-    <p class="modal-hint">Saisis le même code secret sur ton téléphone et ta tablette : pages, widgets et réglages seront identiques partout. Le code est défini une fois côté serveur (voir README).</p>
+    <p class="modal-hint">Saisis le même code secret sur tes appareils : les <strong>anniversaires</strong> seront les mêmes partout. Les pages, les widgets, leur taille et leurs réglages restent propres à chaque appareil. Le code est défini une fois côté serveur (voir README).</p>
     <label for="cfgSyncCode">Code de synchro</label>
     <input id="cfgSyncCode" type="password" autocomplete="current-password" placeholder="Laisser vide pour forcer une synchro">
-    <label for="cfgSyncProfile">Profil (permet d'avoir plusieurs dashboards)</label>
+    <label for="cfgSyncProfile">Profil (pour séparer plusieurs listes d'anniversaires)</label>
     <input id="cfgSyncProfile" placeholder="main" autocapitalize="off">
     <div class="status-msg" id="syncStatus" style="margin-top:8px"></div>
     <div class="modal-actions">

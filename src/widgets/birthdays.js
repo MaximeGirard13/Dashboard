@@ -26,6 +26,7 @@ export function upcomingBirthdays(items, now = new Date()) {
 
 export default {
   type: 'birthdays',
+  shared: true, // mêmes anniversaires sur tous les appareils synchronisés
   refreshEvery: 60 * 60 * 1000,
   defaults: () => ({ url: '', filter: 'all', manual: '' }),
   normalize: (c) => ({ ...c, url: sanitizeUrl(c.url) }),

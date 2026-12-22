@@ -23,9 +23,9 @@ initCardStyleForm();
 layout.init();
 host.start();
 
-// Une modification arrivée d'un autre appareil (ou un import) : on redessine la page.
-store.subscribe(({ origin }) => {
-  if ((origin === 'remote' || origin === 'import') && !layout.isEditMode) layout.render();
+store.subscribe(({ origin, scope }) => {
+  if (origin === 'import') layout.render();
+  else if (scope === 'shared') host.refreshShared(); // anniversaires modifiés ici ou sur un autre appareil
 });
 setupBackupButtons(store, byId('btnExport'), byId('importFile'));
 

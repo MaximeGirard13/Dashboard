@@ -1,22 +1,45 @@
 /*
  * Store central de l'application : une seule source de vérité, persistée en
- * localStorage et (optionnellement) synchronisée via le Worker Cloudflare (D1).
+ * localStorage.
  *
- *  - `synced`  : ce qui suit l'utilisateur d'un appareil à l'autre
- *                (pages, configuration des widgets, styles, police).
- *  - `device`  : ce qui reste propre à l'appareil (page/onglet actifs).
+ *  - `local`   : l'organisation de CET appareil (pages, tailles, réglages des
+ *                widgets, styles, police). Jamais synchronisée.
+ *  - `shared`  : ce qui est commun à tous les appareils (les anniversaires),
+ *                synchronisé via le Worker Cloudflare (D1) si un code est saisi.
+ *  - `device`  : page et onglet affichés.
  */
-import { sanitizeSynced } from './validate.js';
+import { sanitizeBirthdays, sanitizeLocal, sanitizeShared } from './validate.js';
 import { defaultPages } from '../layout/catalog.js';
-import { readLegacyState } from './migrations.js';
+import { collectBirthdays, doubleRows, mergeBirthdays, readLegacyState } from './migrations.js';
 
-export const STORAGE_KEY = 'dashboard_state_v3';
-const SCHEMA_VERSION = 3;
+export const STORAGE_KEY = 'dashboard_state_v4';
+/** Ancien format, où tout était synchronisé. Lu une fois puis laissé en place, comme sauvegarde. */
+export const V3_KEY = 'dashboard_state_v3';
+const SCHEMA_VERSION = 4;
 
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
+const hasBirthdays = (b) => Boolean(b.url || b.manual.trim());
+const sameBirthdays = (a, b) => a.url === b.url && a.filter === b.filter && a.manual === b.manual;
 
-export function emptySynced() {
-  return { schema: SCHEMA_VERSION, pages: defaultPages(), configs: {}, cardStyles: {}, font: 'system', updatedAt: 0 };
+export function emptyLocal() {
+  return { schema: SCHEMA_VERSION, pages: defaultPages(), configs: {}, cardStyles: {}, font: 'system' };
+}
+
+/** Convertit un état au format 3 (validé) en { local, birthdays }. */
+function fromV3(raw) {
+  const state = sanitizeLocal(raw, emptyLocal());
+  if (!state) return null;
+  return { local: { ...state, pages: state.pages.map(doubleRows) }, birthdays: collectBirthdays(state) };
+}
+
+/** Convertit les réglages d'avant la PWA en { local, birthdays }. */
+function fromLegacy(legacy) {
+  const local = emptyLocal();
+  if (legacy.layout) local.pages = legacy.layout.pages.map(doubleRows);
+  local.configs = legacy.configs;
+  local.cardStyles = legacy.cardStyles;
+  if (legacy.prefs.font) local.font = legacy.prefs.font;
+  return { local, birthdays: collectBirthdays(local) };
 }
 
 export class Store {
@@ -24,39 +47,48 @@ export class Store {
     this.storage = storage;
     this.defaults = defaults;
     this.listeners = new Set();
-    this.synced = emptySynced();
+    this.local = emptyLocal();
+    this.shared = { birthdays: sanitizeBirthdays(null), updatedAt: 0 };
     this.device = { activePageId: 'page_1', activeTab: 'home' };
   }
 
   load() {
-    const saved = this.readSaved();
-    if (saved) {
-      this.synced = sanitizeSynced(saved.synced, emptySynced()) || emptySynced();
+    const saved = this.readJson(STORAGE_KEY);
+    const local = sanitizeLocal(saved?.local, emptyLocal());
+    if (local) {
+      this.local = local;
+      this.shared = sanitizeShared(saved.shared) || this.shared;
       this.device = { ...this.device, ...saved.device };
     } else {
-      const legacy = readLegacyState(this.storage, this.defaults);
-      if (legacy) {
-        if (legacy.layout) {
-          this.synced.pages = legacy.layout.pages;
-          this.device.activePageId = legacy.layout.activePageId;
-        }
-        this.synced.configs = legacy.configs;
-        this.synced.cardStyles = legacy.cardStyles;
-        if (legacy.prefs.font) this.synced.font = legacy.prefs.font;
-        if (legacy.prefs.activeTab) this.device.activeTab = legacy.prefs.activeTab;
-        this.synced.updatedAt = Date.now();
-      }
+      this.loadOlderVersion();
     }
     this.ensureActivePage();
     this.persist();
     return this;
   }
 
-  readSaved() {
+  loadOlderVersion() {
+    const v3 = this.readJson(V3_KEY);
+    let old = v3 && fromV3(v3.synced);
+    let updatedAt = Number(v3?.synced?.updatedAt) || Date.now();
+    if (old) {
+      this.device = { ...this.device, ...v3.device };
+    } else {
+      const legacy = readLegacyState(this.storage, this.defaults);
+      if (!legacy) return;
+      old = fromLegacy(legacy);
+      updatedAt = Date.now();
+      if (legacy.layout) this.device.activePageId = legacy.layout.activePageId;
+      if (legacy.prefs.activeTab) this.device.activeTab = legacy.prefs.activeTab;
+    }
+    this.local = old.local;
+    // Sans anniversaire, la date reste à 0 : cet appareil n'écrasera pas ceux des autres.
+    if (hasBirthdays(old.birthdays)) this.shared = { birthdays: old.birthdays, updatedAt };
+  }
+
+  readJson(key) {
     try {
-      const raw = this.storage.getItem(STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      return parsed && parsed.synced && Array.isArray(parsed.synced.pages) && parsed.synced.pages.length ? parsed : null;
+      return JSON.parse(this.storage.getItem(key) || 'null');
     } catch {
       return null;
     }
@@ -64,15 +96,15 @@ export class Store {
 
   persist() {
     try {
-      this.storage.setItem(STORAGE_KEY, JSON.stringify({ synced: this.synced, device: this.device }));
+      this.storage.setItem(STORAGE_KEY, JSON.stringify({ local: this.local, shared: this.shared, device: this.device }));
     } catch (e) {
       console.warn('Sauvegarde locale impossible', e);
     }
   }
 
   ensureActivePage() {
-    if (!this.synced.pages.some((p) => p.id === this.device.activePageId)) {
-      this.device.activePageId = this.synced.pages[0].id;
+    if (!this.local.pages.some((p) => p.id === this.device.activePageId)) {
+      this.device.activePageId = this.local.pages[0].id;
     }
   }
 
@@ -81,34 +113,32 @@ export class Store {
     return () => this.listeners.delete(fn);
   }
 
-  emit(origin) {
-    for (const fn of this.listeners) fn({ origin, store: this });
+  /** origin : 'local' | 'remote' | 'import' ; scope : 'local' (cet appareil) | 'shared'. */
+  emit(origin, scope) {
+    for (const fn of this.listeners) fn({ origin, scope, store: this });
   }
 
   /* ---------- Lecture ---------- */
 
-  get pages() { return this.synced.pages; }
-  get font() { return this.synced.font || 'system'; }
+  get pages() { return this.local.pages; }
+  get font() { return this.local.font || 'system'; }
 
   activePage() {
-    return this.synced.pages.find((p) => p.id === this.device.activePageId) || this.synced.pages[0];
+    return this.local.pages.find((p) => p.id === this.device.activePageId) || this.local.pages[0];
   }
 
-  config(instId) { return this.synced.configs[instId] || {}; }
-  cardStyle(instId) { return this.synced.cardStyles[instId] || {}; }
+  config(instId) { return this.local.configs[instId] || {}; }
+  cardStyle(instId) { return this.local.cardStyles[instId] || {}; }
 
-  /* ---------- Écriture ---------- */
+  /* ---------- Organisation de l'appareil ---------- */
 
-  /** Modifie les données synchronisées, sauvegarde et notifie (origin 'local'). */
   update(mutator) {
-    mutator(this.synced);
-    this.synced.updatedAt = Date.now();
+    mutator(this.local);
     this.ensureActivePage();
     this.persist();
-    this.emit('local');
+    this.emit('local', 'local');
   }
 
-  /** Modifie uniquement l'état propre à l'appareil (non synchronisé). */
   updateDevice(patch) {
     Object.assign(this.device, patch);
     this.ensureActivePage();
@@ -133,50 +163,76 @@ export class Store {
     });
   }
 
-  /** Remplace l'état synchronisé par une version distante plus récente. */
-  applyRemote(remoteSynced) {
-    const clean = sanitizeSynced(remoteSynced, emptySynced());
-    if (!clean) return false;
-    this.synced = clean;
-    this.ensureActivePage();
+  /* ---------- Données partagées ---------- */
+
+  setShared(key, value) {
+    this.commitShared({ ...this.shared, [key]: value });
+    this.emit('local', 'shared');
+  }
+
+  commitShared(next) {
+    // Toujours plus récent que la version connue, même si l'horloge de l'appareil retarde.
+    const updatedAt = Math.max(Date.now(), this.shared.updatedAt + 1);
+    this.shared = { birthdays: sanitizeBirthdays(next.birthdays), updatedAt };
     this.persist();
-    this.emit('remote');
+  }
+
+  /** Remplace les données partagées par une version distante plus récente. */
+  applyRemote(remote) {
+    const clean = sanitizeShared(remote);
+    if (!clean) return false;
+    this.shared = clean;
+    this.persist();
+    this.emit('remote', 'shared');
     return true;
   }
 
-  snapshot() {
-    return clone(this.synced);
+  /**
+   * Premier contact avec la synchro : réunit les anniversaires du serveur et
+   * de l'appareil. Retourne true s'il y a du nouveau à envoyer au serveur.
+   */
+  joinShared(remote) {
+    const mine = this.shared.birthdays;
+    if (!this.applyRemote(remote)) return this.shared.updatedAt > 0;
+    const merged = mergeBirthdays(this.shared.birthdays, mine);
+    if (sameBirthdays(merged, this.shared.birthdays)) return false;
+    this.setShared('birthdays', merged);
+    return true;
   }
 
-  /** Sauvegarde exportable (fichier JSON). */
+  /* ---------- Sauvegarde ---------- */
+
   exportData() {
-    return { app: 'dashboard', format: SCHEMA_VERSION, exportedAt: new Date().toISOString(), synced: this.snapshot() };
+    return {
+      app: 'dashboard', format: SCHEMA_VERSION, exportedAt: new Date().toISOString(),
+      local: clone(this.local), shared: clone(this.shared)
+    };
   }
 
   /**
-   * Importe soit une sauvegarde exportée, soit un instantané des anciennes
+   * Importe une sauvegarde (format actuel ou 3), ou un instantané des anciennes
    * clés localStorage (`{ legacy: { cle: valeur } }`, cf. migrer.html).
+   * L'organisation est remplacée ; les anniversaires, partagés, sont complétés.
    */
   importData(data) {
-    let synced = null;
-    if (data?.synced && Array.isArray(data.synced.pages)) {
-      synced = sanitizeSynced(data.synced, emptySynced());
+    let imported = null;
+    if (data?.local) {
+      const local = sanitizeLocal(data.local, emptyLocal());
+      if (local) imported = { local, birthdays: sanitizeBirthdays(data.shared?.birthdays) };
+    } else if (data?.synced) {
+      imported = fromV3(data.synced);
     } else if (data?.legacy && typeof data.legacy === 'object') {
       const mem = new Map(Object.entries(data.legacy).map(([k, v]) => [k, String(v)]));
       const legacy = readLegacyState({ getItem: (k) => (mem.has(k) ? mem.get(k) : null) }, this.defaults);
-      if (!legacy) return false;
-      synced = emptySynced();
-      if (legacy.layout) synced.pages = legacy.layout.pages;
-      synced.configs = legacy.configs;
-      synced.cardStyles = legacy.cardStyles;
-      if (legacy.prefs.font) synced.font = legacy.prefs.font;
+      if (legacy) imported = fromLegacy(legacy);
     }
-    if (!synced || !synced.pages.length) return false;
-    this.synced = synced;
-    this.synced.updatedAt = Date.now();
+    if (!imported) return false;
+    this.local = imported.local;
     this.ensureActivePage();
     this.persist();
-    this.emit('import');
+    const merged = mergeBirthdays(this.shared.birthdays, imported.birthdays);
+    if (!sameBirthdays(merged, this.shared.birthdays)) this.setShared('birthdays', merged);
+    this.emit('import', 'local');
     return true;
   }
 }

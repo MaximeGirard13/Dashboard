@@ -23,10 +23,13 @@ export class WidgetHost {
       defaults: this.defaults,
       cfg(inst) {
         const def = WIDGETS[inst.type];
-        const merged = { ...def.defaults(host.defaults), ...host.store.config(inst.id) };
+        const merged = { ...def.defaults(host.defaults), ...(def.shared ? host.store.shared[inst.type] : host.store.config(inst.id)) };
         return def.normalize ? def.normalize(merged, host.defaults) : merged;
       },
-      setCfg(inst, cfg) { host.store.setConfig(inst.id, cfg); },
+      setCfg(inst, cfg) {
+        if (WIDGETS[inst.type].shared) host.store.setShared(inst.type, cfg);
+        else host.store.setConfig(inst.id, cfg);
+      },
       setTitle(card, inst, title) {
         card.dataset.defaultTitle = title;
         applyCardStyle(card, host.store.cardStyle(inst.id));
@@ -87,6 +90,11 @@ export class WidgetHost {
 
   refreshAll({ force = false } = {}) {
     for (const id of this.mounted.keys()) this.refreshOne(id, { force });
+  }
+
+  /** Actualise les widgets dont les réglages sont partagés entre appareils. */
+  refreshShared() {
+    for (const [id, m] of this.mounted) if (m.def.shared) this.refreshOne(id);
   }
 
   tick() {

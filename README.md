@@ -4,7 +4,8 @@ Tableau de bord maison **installable sur téléphone et tablette** (PWA) : horlo
 
 - 📲 **S'installe comme une appli** (Android, iPhone/iPad, ordinateur), plein écran, fonctionne **hors ligne** avec les dernières données connues.
 - 🔄 **Se met à jour toute seule** : chaque modification fusionnée sur `main` est testée puis mise en ligne ; les appareils récupèrent la nouvelle version en arrière-plan.
-- ☁️ **Synchro entre appareils** (optionnelle) : mêmes pages et réglages sur le téléphone et la tablette.
+- 📐 **Chaque appareil a sa propre organisation** : pages, widgets, tailles et réglages choisis sur la tablette ne changent rien sur le téléphone.
+- ☁️ **Anniversaires partagés** (synchro optionnelle) : saisis une fois, visibles sur tous les appareils.
 - 💸 **100 % gratuit** : Cloudflare Workers + base SQL Cloudflare D1, GitHub Actions.
 
 ## Architecture
@@ -13,7 +14,7 @@ Tableau de bord maison **installable sur téléphone et tablette** (PWA) : horlo
 index.html              Structure de la page + fenêtres de réglage
 src/
   main.js               Démarrage de l'appli
-  core/store.js         Source de vérité unique (localStorage + synchro)
+  core/store.js         Source de vérité unique : `local` (cet appareil) et `shared` (anniversaires, synchronisés)
   core/migrations.js    Reprise des réglages de l'ancienne version
   core/widget-host.js   Cycle de vie des widgets (horloge 1 s, rafraîchissements, pause en arrière-plan)
   layout/               Grille, pages, glisser-déposer, catalogue de widgets
@@ -65,9 +66,13 @@ Sur une tablette installée, l'écran reste allumé tant que l'appli est affich�
 
 ### Récupérer les réglages de l'ancienne version
 
-Les réglages de l'ancienne version sont stockés dans le navigateur, à l'adresse `maximegirard13.github.io`. Pour les transférer : ouvrir l'ancienne adresse sur l'appareil concerné. Elle redirige vers `migrer.html` : y coller la nouvelle adresse, puis *Transférer*. Une fois la synchro activée, les autres appareils récupèrent tout automatiquement. Ensuite, GitHub Pages peut être désactivé (*Settings → Pages*).
+Les réglages de l'ancienne version sont stockés dans le navigateur, à l'adresse `maximegirard13.github.io`. Pour les transférer : ouvrir l'ancienne adresse sur l'appareil concerné. Elle redirige vers `migrer.html` : y coller la nouvelle adresse, puis *Transférer*. Une fois la synchro activée, les autres appareils récupèrent les anniversaires ; pour copier aussi l'organisation, utiliser *Exporter / Importer*. Ensuite, GitHub Pages peut être désactivé (*Settings → Pages*).
 
-Le bouton ☁️ propose aussi **Exporter / Importer** une sauvegarde `.json`.
+Le bouton ☁️ propose aussi **Exporter / Importer** une sauvegarde `.json` (pratique pour copier l'organisation d'un appareil sur un autre).
+
+### Changer la taille des éléments
+
+*✏️ Modifier*, puis toucher un élément : tirer ses bords ou ses coins, ou utiliser les boutons − / + en bas de l'écran. En paysage, les voisins rétrécissent pour laisser la place, et un élément se déplace en le faisant glisser. En portrait, on règle la largeur (moitié ou pleine sur téléphone, au quart près sur tablette), la hauteur et l'ordre. *↶ Annuler* revient en arrière.
 
 ## Volets Shelly (Shelly Cloud, HTTPS)
 

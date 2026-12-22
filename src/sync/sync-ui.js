@@ -6,7 +6,7 @@ const LABELS = {
   off: '☁️', idle: '☁️', syncing: '🔄', ok: '☁️✓', offline: '☁️⚠️', error: '☁️✕'
 };
 const TEXT = {
-  off: 'Synchro désactivée : les réglages restent sur cet appareil.',
+  off: 'Synchro désactivée : les anniversaires restent sur cet appareil.',
   idle: 'Synchro active.',
   syncing: 'Synchronisation en cours…',
   ok: 'Synchro à jour.',

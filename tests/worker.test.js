@@ -30,7 +30,7 @@ class FakeDB {
   }
 }
 
-const req = (method, body, token = 'secret-123456789') => new Request('https://x/api/sync?profile=main', {
+const req = (method, body, token = 'secret-123456789', query = '') => new Request('https://x/api/sync?profile=main' + query, {
   method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
   body: body ? JSON.stringify(body) : undefined
 });
@@ -62,5 +62,14 @@ describe('API de synchro', () => {
     const conflict = await handleSync(req('PUT', { state: state(50) }), env);
     expect(conflict.status).toBe(409);
     expect((await conflict.json()).state.updatedAt).toBe(100);
+  });
+
+  it('range les anniversaires partagés à part de l\'ancien état complet', async () => {
+    const shared = (method, body) => handleSync(req(method, body, undefined, '&scope=shared'), env);
+    expect((await shared('GET')).status).toBe(404);
+    expect((await shared('PUT', { state: state(500) })).status).toBe(400);
+    expect((await shared('PUT', { state: { birthdays: { manual: '14/03 Evan' }, updatedAt: 200 } })).status).toBe(200);
+    expect((await (await shared('GET')).json()).state.birthdays.manual).toBe('14/03 Evan');
+    expect((await (await handleSync(req('GET'), env)).json()).state.updatedAt).toBe(100);
   });
 });
