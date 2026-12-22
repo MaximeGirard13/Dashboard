@@ -72,6 +72,8 @@ Les réglages de l'ancienne version sont stockés dans le navigateur, à l'adres
 
 Le bouton ☁️ propose aussi **Exporter / Importer** une sauvegarde `.json` (pratique pour copier l'organisation d'un appareil sur un autre).
 
+Une mise à jour de l'appli **ne change jamais l'organisation** d'un appareil. Par sécurité, une copie est gardée à chaque nouvelle version (☁️ → *Organisation de cet appareil*).
+
 ### Changer la taille des éléments
 
 *✏️ Modifier*, puis toucher un élément : tirer ses bords ou ses coins, ou utiliser les boutons − / + en bas de l'écran. En paysage, les voisins rétrécissent pour laisser la place, et un élément se déplace en le faisant glisser. En portrait, on règle la largeur (moitié ou pleine sur téléphone, au quart près sur tablette), la hauteur et l'ordre. *↶ Annuler* revient en arrière.

@@ -10,11 +10,14 @@ import { setupSyncUi } from './sync/sync-ui.js';
 import { setupPwa, setupInstallButton } from './pwa/register.js';
 import { isTablet, setupFullscreen } from './ui/fullscreen.js';
 import { byId } from './lib/dom.js';
-import { handleImportLink, setupBackupButtons } from './ui/backup.js';
+import { handleImportLink, setupBackupButtons, setupLayoutRestore } from './ui/backup.js';
 
 const DEFAULTS = Object.freeze({ city: 'Cugnaux', lat: 43.5386, lon: 1.3456 });
 
 const store = new Store({ defaults: DEFAULTS }).load();
+store.protectLayout(__APP_VERSION__);
+// Demande au navigateur de ne jamais effacer les réglages pour faire de la place.
+navigator.storage?.persist?.().catch(() => {});
 handleImportLink(store);
 const host = new WidgetHost({ store, defaults: DEFAULTS });
 const layout = new LayoutManager({ store, host });
@@ -29,6 +32,7 @@ store.subscribe(({ origin, scope }) => {
   else if (scope === 'shared') host.refreshShared(); // anniversaires modifiés ici ou sur un autre appareil
 });
 setupBackupButtons(store, byId('btnExport'), byId('importFile'));
+setupLayoutRestore(store, byId('layoutBackup'), byId('btnRestoreLayout'), byId('btnSync'));
 
 const sync = new SyncEngine({ store });
 setupSyncUi(sync, byId('btnSync'));

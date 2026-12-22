@@ -15,6 +15,9 @@ import { collectBirthdays, doubleRows, mergeBirthdays, readLegacyState } from '.
 export const STORAGE_KEY = 'dashboard_state_v4';
 /** Ancien format, où tout était synchronisé. Lu une fois puis laissé en place, comme sauvegarde. */
 export const V3_KEY = 'dashboard_state_v3';
+/** Copies de l'organisation prises à chaque changement de version de l'appli. */
+export const BACKUPS_KEY = 'dashboard_layout_backups';
+const MAX_BACKUPS = 5;
 const SCHEMA_VERSION = 4;
 
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
@@ -197,6 +200,48 @@ export class Store {
     const merged = mergeBirthdays(this.shared.birthdays, mine);
     if (sameBirthdays(merged, this.shared.birthdays)) return false;
     this.setShared('birthdays', merged);
+    return true;
+  }
+
+  /* ---------- Protection lors des mises à jour ---------- */
+
+  /** À chaque nouvelle version de l'appli, met de côté l'organisation en place. */
+  protectLayout(version) {
+    if (this.device.appVersion === version) return;
+    if (!this.device.appVersion) {
+      const v3 = this.readJson(V3_KEY);
+      const old = v3 && fromV3(v3.synced);
+      if (old) this.addBackup(old.local, Number(v3.synced.updatedAt) || 0);
+    }
+    this.addBackup(this.local, Date.now());
+    this.updateDevice({ appVersion: version });
+  }
+
+  /** Copies disponibles, la plus récente d'abord : [{ at, local }]. */
+  layoutBackups() {
+    const list = this.readJson(BACKUPS_KEY);
+    return Array.isArray(list) ? list.filter((b) => sanitizeLocal(b?.local, emptyLocal())) : [];
+  }
+
+  addBackup(local, at) {
+    const list = this.layoutBackups();
+    if (list.length && JSON.stringify(list[0].local) === JSON.stringify(local)) return;
+    try {
+      this.storage.setItem(BACKUPS_KEY, JSON.stringify([{ at, local }, ...list].slice(0, MAX_BACKUPS)));
+    } catch (e) {
+      console.warn('Copie de l\'organisation impossible', e);
+    }
+  }
+
+  /** Remet une copie en place ; l'organisation actuelle est elle-même mise de côté. */
+  restoreBackup(at) {
+    const backup = this.layoutBackups().find((b) => b.at === at);
+    if (!backup) return false;
+    this.addBackup(this.local, Date.now());
+    this.local = sanitizeLocal(backup.local, emptyLocal());
+    this.ensureActivePage();
+    this.persist();
+    this.emit('import', 'local');
     return true;
   }
 

@@ -145,3 +145,33 @@ describe('validation des données importées', () => {
     expect(r.pages[0].items).toEqual([{ id: 'a', type: 'clock', col: 1, span: 200, row: 1, rspan: 2 }]);
   });
 });
+
+describe('mise à jour de l\'appli', () => {
+  // État tel qu'enregistré sur les appareils : ne pas modifier, ajouter une migration si le format change.
+  const saved = {
+    local: {
+      schema: 4, font: 'inter', configs: { c: { tz: 'UTC' } }, cardStyles: { c: { title: 'X' } },
+      pages: [{ id: 'p', title: 'Salon', cols: 48, rows: 24, items: [{ id: 'c', type: 'clock', col: 3, span: 9, row: 5, rspan: 7, mw: 2, mh: 180 }] }]
+    },
+    shared: { birthdays: { url: '', filter: 'all', manual: '14/03 Evan' }, updatedAt: 7 },
+    device: { activePageId: 'p', activeTab: 'home', appVersion: '1' }
+  };
+  const boot = (storage, version) => { const s = new Store({ storage }).load(); s.protectLayout(version); return s; };
+
+  it('garde l\'organisation à l\'identique', () => {
+    const s = boot(new MemoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) }), '2');
+    expect(s.local).toEqual(saved.local);
+    expect(s.shared).toEqual(saved.shared);
+  });
+
+  it('garde une copie par version, que l\'on peut remettre en place', () => {
+    const storage = new MemoryStorage({ [STORAGE_KEY]: JSON.stringify(saved) });
+    const s = boot(storage, '2');
+    boot(storage, '2');
+    expect(s.layoutBackups()).toHaveLength(1);
+    s.update((l) => { l.pages[0].title = 'Cassé'; });
+    expect(s.restoreBackup(s.layoutBackups()[0].at)).toBe(true);
+    expect(s.local).toEqual(saved.local);
+    expect(s.layoutBackups()[0].local.pages[0].title).toBe('Cassé');
+  });
+});
