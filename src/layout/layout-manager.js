@@ -271,10 +271,6 @@ export class LayoutManager {
     on('btnDeletePage', () => this.deletePage());
     on('btnEditLayout', () => this.toggleEditMode());
     on('btnResetPage', () => this.resetPage());
-    on('btnFullscreen', () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
-    });
     this.pagesBar.addEventListener('click', (e) => {
       const b = e.target.closest('[data-select-page]');
       if (b) this.selectPage(b.dataset.selectPage);
