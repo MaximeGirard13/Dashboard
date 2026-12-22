@@ -16,6 +16,7 @@ src/
   main.js               Démarrage de l'appli
   core/store.js         Source de vérité unique : `local` (cet appareil) et `shared` (anniversaires, synchronisés)
   core/migrations.js    Reprise des réglages de l'ancienne version
+  core/timers.js        Minuteurs : décompte indépendant des cartes et des pages
   core/widget-host.js   Cycle de vie des widgets (horloge 1 s, rafraîchissements, pause en arrière-plan)
   layout/               Grille, pages, glisser-déposer, catalogue de widgets
   widgets/              Un fichier par widget (rendu, rafraîchissement, réglages)
@@ -73,6 +74,10 @@ Les réglages de l'ancienne version sont stockés dans le navigateur, à l'adres
 Le bouton ☁️ propose aussi **Exporter / Importer** une sauvegarde `.json` (pratique pour copier l'organisation d'un appareil sur un autre).
 
 Une mise à jour de l'appli **ne change jamais l'organisation** d'un appareil. Par sécurité, une copie est gardée à chaque nouvelle version (☁️ → *Organisation de cet appareil*).
+
+### Minuteur
+
+Un appui sur un raccourci (*5 min*…) lance le décompte ; *✏️ Durée* permet de saisir n'importe quelle durée. Pendant le décompte, les raccourcis et − / + ajoutent ou retirent du temps. À la fin, l'appareil sonne sur toutes les pages jusqu'à *Arrêter* (3 minutes de son au maximum). Le minuteur continue si on change de page ou si l'appli se recharge, et l'écran reste allumé. L'appli doit rester affichée pour sonner : une fois quittée, Android peut la mettre en veille. ⚙️ sur la carte : raccourcis et sonnerie.
 
 ### Changer la taille des éléments
 

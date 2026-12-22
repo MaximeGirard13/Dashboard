@@ -9,6 +9,8 @@ import { SyncEngine } from './sync/sync-engine.js';
 import { setupSyncUi } from './sync/sync-ui.js';
 import { setupPwa, setupInstallButton } from './pwa/register.js';
 import { isTablet, setupFullscreen } from './ui/fullscreen.js';
+import { timers } from './core/timers.js';
+import { setupTimerAlerts } from './ui/timer-alerts.js';
 import { byId } from './lib/dom.js';
 import { handleImportLink, setupBackupButtons, setupLayoutRestore } from './ui/backup.js';
 
@@ -26,6 +28,7 @@ initModals();
 initCardStyleForm();
 layout.init();
 host.start();
+setupTimerAlerts({ store, layout, chip: byId('timerChip') });
 
 store.subscribe(({ origin, scope }) => {
   if (origin === 'import') layout.render();
@@ -38,20 +41,29 @@ const sync = new SyncEngine({ store });
 setupSyncUi(sync, byId('btnSync'));
 sync.start();
 
-setupPwa({ isBusy: () => layout.isEditMode });
+setupPwa({ isBusy: () => layout.isEditMode || timers.active });
 setupInstallButton(byId('btnInstall'));
 setupFullscreen(store, byId('btnFullscreen'));
 
 byId('appVersion').textContent = 'v' + __APP_VERSION__;
 
-// Tablette installée en écran mural : garde l'écran allumé (pas sur téléphone, pour la batterie).
+// Garde l'écran allumé sur la tablette installée en écran mural, et partout tant qu'un minuteur
+// tourne (écran éteint, il ne sonnerait pas). Sinon, l'écran s'éteint normalement, pour la batterie.
+let wakeLock = null;
+let wakeLockPending = false;
 async function keepAwake() {
+  if (!('wakeLock' in navigator) || document.hidden || wakeLockPending) return;
+  const isInstalledTablet = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && isTablet();
+  const wanted = isInstalledTablet || timers.active;
+  const held = Boolean(wakeLock && !wakeLock.released);
+  if (wanted === held) return;
+  wakeLockPending = true;
   try {
-    const isInstalledTablet = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches && isTablet();
-    if (document.visibilityState === 'visible' && 'wakeLock' in navigator && isInstalledTablet) {
-      await navigator.wakeLock.request('screen');
-    }
+    if (wanted) wakeLock = await navigator.wakeLock.request('screen');
+    else await wakeLock.release();
   } catch { /* refusé : sans gravité */ }
+  wakeLockPending = false;
 }
 document.addEventListener('visibilitychange', keepAwake);
+timers.subscribe(keepAwake);
 keepAwake();

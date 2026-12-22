@@ -553,6 +553,7 @@ button, input, select, textarea {
 .modal label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 8px; margin-bottom: 3px; }
 .modal input, .modal select, .modal textarea { width: 100%; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border); background: #0d0f14; color: var(--text); font-size: 0.84rem; font-family: inherit; user-select: text; }
 .modal-two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modal-three-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
 .stock-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0d0f14; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 0.8rem; }
 .stock-item-meta { display: flex; align-items: center; gap: 6px; }
@@ -618,14 +619,77 @@ button, input, select, textarea {
 .countdown-label { font-size: 0.8rem; margin-top: 4px; }
 .card-countdown.countdown-soon .countdown-num { color: var(--yellow); }
 
-.timer-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.timer-time { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+/* Minuteur : en portrait la hauteur suit le contenu ; sinon le contenu s'adapte à la carte (container queries) */
+.card-timer .cfg-btn { margin-block: -4px; }
+.timer-end { font-size: 0.7rem; line-height: 0; color: var(--green); text-transform: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-timer .card-title { container: timer-head / inline-size; }
+@container timer-head (max-width: 165px) { .timer-end { display: none; } }
+.timer-body { container: timer / inline-size; position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.timer-dial { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+.timer-time { border: none; background: none; color: inherit; cursor: pointer; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.timer-step { flex: none; width: 40px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-soft); color: var(--text); font-size: 1.2rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.timer-step:active { background: #2d3548; }
+.timer-body button:disabled { opacity: 0.35; cursor: default; }
 .card-timer.timer-running .timer-time { color: var(--green); }
-.timer-track { width: 100%; height: 5px; border-radius: 99px; background: var(--card-soft); overflow: hidden; }
-.timer-bar { height: 100%; width: 0; background: var(--green); transition: width 0.9s linear; }
+.card-timer.timer-paused .timer-time { color: var(--yellow); }
+.card-timer.timer-paused .timer-bar { background: var(--yellow); }
+.card-timer.timer-ringing { border-color: var(--red); }
+.card-timer.timer-ringing .timer-time { color: var(--red); animation: pulse 1s infinite; }
+.timer-track { flex: none; width: 100%; height: 5px; border-radius: 99px; background: var(--card-soft); overflow: hidden; }
+.timer-bar { height: 100%; width: 0; background: var(--green); transition: width 0.3s linear; }
 .timer-presets { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .timer-actions { display: flex; gap: 6px; }
-.timer-actions .btn { padding: 7px 14px; }
+.timer-actions .btn { padding: 7px 14px; line-height: 1.2; white-space: nowrap; }
+@container timer (max-width: 215px) { .timer-set-label { display: none; } .timer-actions .btn { padding-inline: 10px; } }
+@container timer (max-width: 189px) { .timer-step { display: none; } }
+@container timer (max-width: 165px) { .timer-set { display: none; } } /* un appui sur le temps fait la même chose */
+.timer-set { gap: 4px; }
+.modal .timer-fields input { font-size: 1.6rem; font-weight: 800; text-align: center; padding: 12px 4px; }
+
+.card-timer.has-height .timer-body { container-type: size; }
+@media (orientation: landscape) and (min-width: 560px) { .card-timer .timer-body { container-type: size; } }
+/* Ces règles ne s'appliquent qu'aux cartes de hauteur fixée : « min-height » n'existe pas sinon. */
+@container timer (min-height: 0px) {
+  .timer-time { --digits: 3; font-size: clamp(1.3rem, min((100cqw - 110px) / var(--digits), 30cqh), 9rem); }
+  .timer-long .timer-time { --digits: 4.3; }
+}
+@container timer (min-height: 0px) and (max-width: 215px) {
+  .timer-step, .timer-unit { display: none; }
+  .timer-time { font-size: clamp(1.1rem, min(94cqw / var(--digits), 30cqh), 9rem); }
+  .timer-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
+@container timer (max-height: 159px) { .timer-dial, .timer-track { margin-bottom: -3px; } }
+@container timer (max-height: 114px) { .timer-presets { display: none; } }
+@container timer (max-height: 144px) and (max-width: 215px) { .timer-presets { display: none; } }
+@container timer (max-height: 84px) {
+  .timer-track { display: none; }
+  .timer-dial, .timer-actions { position: absolute; top: 0; bottom: 0; align-items: center; margin: 0; }
+  .timer-dial { left: 0; max-width: none; }
+  .timer-actions { right: 0; }
+  .timer-time { font-size: clamp(1.1rem, 55cqh, 2rem); }
+}
+@container timer (max-height: 84px) and (max-width: 390px) { .timer-step { display: none; } }
+@container timer (max-height: 84px) and (max-width: 215px) {
+  .timer-actions { display: none; }
+  .timer-dial { right: 0; }
+}
+@container timer (min-height: 260px) and (min-width: 300px) {
+  .timer-step { width: 52px; height: 52px; font-size: 1.6rem; }
+  .timer-presets { gap: 8px; margin-block: 6px; }
+  .timer-presets .stock-btn { padding: 10px 14px; font-size: 0.95rem; }
+  .timer-actions .btn { padding: 12px 22px; font-size: 1rem; }
+}
+
+/* Alarme et temps restant, visibles sur toutes les pages */
+.timer-chip { flex-shrink: 0; border-color: rgba(74, 222, 128, 0.6); color: var(--green); font-variant-numeric: tabular-nums; }
+.timer-alerts { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2100; width: min(94vw, 520px); display: flex; flex-direction: column; gap: 8px; }
+.timer-alert { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; background: #151821; border: 2px solid var(--red); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); }
+.timer-alert-ico { font-size: 1.8rem; line-height: 1; animation: pulse 1s infinite; }
+.timer-alert-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.timer-alert-text strong { overflow-wrap: anywhere; }
+.timer-alert-text span { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.timer-alert .btn { padding: 13px 14px; font-size: 0.85rem; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .timer-alert-ico, .card-timer.timer-ringing .timer-time { animation: none; } }
 
 .eph-body { flex: 1; display: flex; align-items: center; gap: 14px; }
 .eph-date { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 8px 10px; border-radius: 12px; background: var(--card-soft); border: 1px solid var(--border); }

@@ -131,6 +131,15 @@ export class LayoutManager {
     this.render();
   }
 
+  /** Affiche la page et l'onglet où se trouve un élément. */
+  reveal(instId) {
+    const page = this.store.pages.find((p) => p.items.some((it) => it.id === instId));
+    if (!page) return;
+    if (page.id !== this.store.activePage().id) this.selectPage(page.id);
+    if (!this.cardOf(instId).classList.contains('page-visible')) this.switchTab('home');
+    this.cardOf(instId).scrollIntoView({ block: 'nearest' });
+  }
+
   createPage() {
     const id = 'page_' + Date.now().toString(36);
     this.store.update((s) => {
