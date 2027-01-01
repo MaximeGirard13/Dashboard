@@ -1,3 +1,5 @@
+import { isMarketHoliday } from './market-holidays.js';
+
 /**
  * Calcule le prochain passage d'une collecte (poubelles) tous les `weeksInterval`
  * semaines, le jour `weekday` (0 = dimanche), à partir d'une date d'ancrage AAAA-MM-JJ.
@@ -29,15 +31,16 @@ export function nextBirthday(today, month, day) {
   return { date, year, daysUntil: Math.round((date.getTime() - today.getTime()) / 86400000) };
 }
 
-/** Marché ouvert ? (Euronext 9h–17h30 Paris, US 9h30–16h New York). */
+/** Marché ouvert ? (Euronext 9h–17h30 Paris, US 9h30–16h New York), hors jours fériés de Bourse. */
 export function isMarketOpen(symbol, now = new Date()) {
   const isUs = /^(NASDAQ|NYSE|AMEX):/.test(symbol);
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: isUs ? 'America/New_York' : 'Europe/Paris',
-    weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
   }).formatToParts(now);
   const g = (t) => (parts.find((p) => p.type === t) || {}).value || '';
   const wd = g('weekday');
+  if (isMarketHoliday(g('year') + '-' + g('month') + '-' + g('day'), isUs)) return false;
   const mins = Number(g('hour')) * 60 + Number(g('minute'));
   return wd !== 'Sat' && wd !== 'Sun' && mins >= (isUs ? 570 : 540) && mins <= (isUs ? 960 : 1050);
 }
